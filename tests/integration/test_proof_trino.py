@@ -78,7 +78,7 @@ def test_trino_results_equal_reference_sql(cursor, compiler, query) -> None:
 
     assert expected, "the reference returned no rows: is BioGuardia Gold built for the period?"
     assert_rows_match(query.key, actual, expected)
-    # Counts and timings only; no values leave the test.
+    # On a pass, counts and timings only; a failure message shows the differing aggregate rows.
     print(
         f"{query.key}: {len(actual)} rows equal; compile {compiled - started:.3f}s,"
         f" Trino {ran - compiled:.3f}s"

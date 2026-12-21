@@ -13,6 +13,7 @@ import pytest
 from fixtures.proof import END, MANIFEST_PATH, PROOF_QUERIES, START
 from metricflow.protocols.sql_client import SqlEngine
 from metricflow.sql.render.trino import TrinoSqlPlanRenderer
+from metricflow_semantics.errors.error_classes import InvalidManifestException
 
 from governed_metrics_mcp.semantic import engine
 from governed_metrics_mcp.semantic.engine import Dialect, ManifestError, MetricCompiler
@@ -76,6 +77,26 @@ def test_time_range_is_required_and_ordered(compiler) -> None:
 def test_hour_grain_metric_without_hour_group_by_is_refused(compiler, group_by) -> None:
     with pytest.raises(ValueError, match="bioguardia_patrol_minutes has an hour grain: group by"):
         compiler.compile_sql(["bioguardia_patrol_minutes"], group_by, START, END, Dialect.TRINO)
+
+
+def test_measure_without_a_time_dimension_is_refused_at_load() -> None:
+    """MetricFlow refuses it first; the adapter's grain check would also treat it as hourly."""
+    manifest = json.loads(MANIFEST_PATH.read_text())
+    model = next(
+        m for m in manifest["semantic_models"] if m["name"] == "bioguardia_camera_occupancy"
+    )
+    model["defaults"] = None
+    with pytest.raises(InvalidManifestException, match="aggregation time dimension"):
+        MetricCompiler(json.dumps(manifest))
+
+
+def test_legacy_time_spine_configuration_is_refused() -> None:
+    manifest = json.loads(MANIFEST_PATH.read_text())
+    manifest["project_configuration"]["time_spine_table_configurations"] = [
+        {"location": "silver.spine", "column_name": "ds", "grain": "day"}
+    ]
+    with pytest.raises(ManifestError, match="legacy time spine"):
+        MetricCompiler(json.dumps(manifest))
 
 
 def test_day_grain_metrics_need_no_hour_group_by(compiler) -> None:

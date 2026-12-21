@@ -68,12 +68,9 @@ class NoConnectionClient:
 
 
 def _read_relation(relation: PydanticNodeRelation) -> PydanticNodeRelation:
-    if relation.database != SOURCE_CATALOG or not relation.schema_name.startswith(
-        GOLD_SCHEMA_PREFIX
-    ):
-        raise ManifestError(
-            f"relation {relation.relation_name} is not in {SOURCE_CATALOG}.{GOLD_SCHEMA_PREFIX}*"
-        )
+    gold = f"{SOURCE_CATALOG}.{GOLD_SCHEMA_PREFIX}"
+    if not f"{relation.database}.{relation.schema_name}".startswith(gold):
+        raise ManifestError(f"relation {relation.relation_name} is not in {gold}*")
     return PydanticNodeRelation(
         alias=relation.alias, schema_name=relation.schema_name, database=READ_CATALOG
     )
@@ -87,7 +84,7 @@ def _sub_daily_metrics(manifest: PydanticSemanticManifest) -> frozenset[str]:
         default = model.defaults.agg_time_dimension if model.defaults else None
         for measure in model.measures:
             grain = grains.get(measure.agg_time_dimension or default or "")
-            if grain is not None and grain.to_int() < TimeGranularity.DAY.to_int():
+            if grain is None or grain.to_int() < TimeGranularity.DAY.to_int():  # fail closed
                 fine.add(measure.name)
     return frozenset(
         m.name
@@ -99,6 +96,8 @@ def _sub_daily_metrics(manifest: PydanticSemanticManifest) -> frozenset[str]:
 def load_manifest(manifest_json: str) -> PydanticSemanticManifest:
     """Parse a dbt semantic manifest and point every relation at the read-only catalog."""
     manifest = parse_manifest_from_dbt_generated_manifest(manifest_json)
+    if manifest.project_configuration.time_spine_table_configurations:
+        raise ManifestError("legacy time spine configurations are not supported")
     for model in manifest.semantic_models:
         model.node_relation = _read_relation(model.node_relation)
     for spine in manifest.project_configuration.time_spines:

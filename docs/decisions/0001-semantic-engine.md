@@ -28,7 +28,7 @@ Hour-grain metrics (the three patrol metrics) are refused unless the query group
 
 - The numbers come from the same definitions ODP checks live (ODP's `test_bioguardia_metrics_live.py`), so there is one source for each published number (rule 7).
 - Ratios, averages, the semi-additive carbon stock and joins to dimension models are MetricFlow's work, with its own tests. Templates would re-implement each of them, per metric, by hand.
-- The proof passed P1, P2, P3 and P6 with an adapter of 150 lines.
+- The proof passed P1, P2, P3 and P6 with an adapter of 149 lines.
 
 ## Consequences
 
