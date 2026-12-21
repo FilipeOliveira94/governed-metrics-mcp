@@ -1,0 +1,63 @@
+# governed-metrics-mcp
+
+An MCP server that gives AI agents governed metrics from the BioGuardia Gold lakehouse of the [Open Data Platform](https://github.com/FilipeOliveira94/open-data-platform) (ODP), instead of free SQL. The agent picks a metric, dimensions and a time range; the server validates the request, has MetricFlow write the SQL, runs it read-only on Trino, and answers with the data's as-of time. `docs/CONTEXT.md` is the project brief.
+
+## Rules
+
+These are hard rules. Every change keeps them, and `.claude/review-checklist.md` has the review form.
+
+1. No tool accepts SQL.
+2. Gold only: BioGuardia Gold schemas (`bioguardia_*`) through the read-only catalog. Never Bronze, Silver, other Gold schemas or the `odp-evaluation` bucket.
+3. Aggregates only: no row or location about a person, no free text.
+4. Every query has a time range, row limit, timeout and, on Trino, a scan limit. A refusal says how to narrow the question.
+5. Every answer carries its as-of time. Missing or stale data is reported.
+6. The audit log records tool, metric, dimensions, duration and outcome; never filter values, rows or secrets.
+7. Published numbers come from a recorded run with model, date and question set (with its hash).
+
+## Data and access
+
+- Data: BioGuardia Gold only (synthetic). Metric definitions live in ODP's dbt project (`dbt/models/bioguardia_*/semantic.yml`, ODP-140); this repo never defines metrics of its own.
+- Manifests: every ODP Gold build publishes `manifest.json`, `semantic_manifest.json` and `run.json` to the MinIO bucket `odp-dbt-artifacts` (`latest/` and `runs/<stamp>__<label>/`; ODP `docs/architecture/dbt-artifacts.md`).
+- Trino: `https://localhost:8443`, user `governed-metrics-mcp`, catalog `iceberg_readonly`, `SELECT` on `bioguardia_*` only. The password and CA certificate live in `~/.config/odp/trino/governed-metrics-mcp/`; read them from there, never copy them into the repo, a config file, argv or a log (ODP `docs/architecture/trino-access.md`).
+- The semantic manifest names catalog `iceberg`; the server queries `iceberg_readonly`.
+- CI uses a small DuckDB sample of synthetic BioGuardia Gold aggregates. No LLM, keys or platform in CI.
+
+## Architecture
+
+```text
+MCP client -> server -> policy (allowlist, limits, audit) -> MetricFlow SQL -> Trino -> BioGuardia Gold
+                                                         \-> live store <- consumer <- Kafka (v0.2)
+```
+
+Layout: `src/governed_metrics_mcp/{server,policy,semantic,live}`, `sample/`, `evals/`, `tests/`, `docs/`. Add a folder when the first issue needs it.
+
+## Stack
+
+Python 3.13 with uv. Official MCP Python SDK 2.x (`MCPServer`), transport stdio. MetricFlow pinned to the version ODP's dbt lock uses. Decisions with reasons are in `docs/decisions/`.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `uv sync` | Install |
+| `uv run ruff check . && uv run ruff format --check .` | Lint and format check |
+| `uv run pytest` | Unit, policy and tool-contract tests on DuckDB |
+
+Tests that need the ODP Compose stack are marked `integration` and run by hand, never in CI.
+
+## Agent workflow
+
+Language, size and risk, review gates and model policy: `~/.agents/claude/workflow.md` (repo `FilipeOliveira94/agent-config`).
+
+- **Profile:** reviewed
+- **Language:** English for everything
+- **Framework:** epics
+- **ID prefix:** GMM
+- **Hi areas:** query-policy, published-numbers, personal-data, secrets, agent-ci
+- **Hi risk here:** `query-policy`: a path around the allowlist or limits. `published-numbers`: metric results, expected answers or published accuracy. `personal-data`: a person's data in a result or log. `secrets`: the Trino password and certificate, and LLM API keys. `agent-ci`: agent rules, review gates, CI workflows.
+- **Epics:** `metric-tools`, `query-policy`, `live-state`, `evals`
+- **Extra reviewers:** none
+- **Skip review:** none
+- **Model exceptions:** none
+- **Actions minutes:** public (free)
+- **Shared resources:** the Open Data Platform Compose stack (one checkout at a time)
