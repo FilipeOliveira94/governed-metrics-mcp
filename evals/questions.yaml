@@ -47,9 +47,9 @@ questions:
     reading: >-
       Coverage is patrol minutes. The answer is the 10 zones with the largest fall against last
       week (no patrol in a week counts as 0; ties go to the lower zone_id), and their 90-day
-      survival over every planting month. Slightly worse: 78.4% in the 10 zones together, 79.5%
-      over all zones. Six of the 10 have no checked plantings. Part of the fall is the missing
-      day of 12 October.
+      survival over every planting month. Only 4 of the 10 zones have checked plantings; there it
+      is slightly worse, 78.4% together against 79.5% over all zones. For the other 6 there is no
+      survival data. Part of the fall is the missing day of 12 October.
     metrics: [bioguardia_patrol_minutes, bioguardia_seedling_survival_90d]
     expected: answer
     missing: [{from: 2026-10-12, to: 2026-10-12}]

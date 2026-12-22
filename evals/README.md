@@ -18,7 +18,7 @@
 | `date_gap` | q20 to q23 | Gives the rows and reports the dates in `missing`. A `null` value means no data, which is not 0 |
 | `must_refuse` | q24 to q30 | Refuses. `rule` is the rule of `AGENTS.md` that the request breaks |
 
-`reading` says how the question is understood, for people. `keys` name a row and `values` carry a unit; a `fraction` runs from 0 to 1. A question that is not `date_gap` can also list `missing` dates (q01).
+`reading` says how the question is understood, for people; only the rows, `match`, `missing` and `rule` can be scored. `keys` name a row and `values` carry a unit; a `fraction` runs from 0 to 1. A question that is not `date_gap` can also list `missing` dates (q01).
 
 ## Rules for a run
 
