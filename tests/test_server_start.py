@@ -121,7 +121,10 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
 )
 def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
     write_published(tmp_path, files())
-    assert reason in refused_start({VARIABLE: str(tmp_path)})
+    line = refused_start({VARIABLE: str(tmp_path)})
+    assert reason in line
+    assert "silver_bioguardia" not in line
+    assert "gold_shared" not in line
 
 
 def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:

@@ -25,10 +25,11 @@ class ManifestError(ValueError):
     """The published manifest is missing, invalid or outside BioGuardia Gold."""
 
 
-def _read_relation(relation: PydanticNodeRelation) -> PydanticNodeRelation:
+def _read_relation(relation: PydanticNodeRelation, owner: str) -> PydanticNodeRelation:
     gold = f"{SOURCE_CATALOG}.{GOLD_SCHEMA_PREFIX}"
     if not f"{relation.database}.{relation.schema_name}".startswith(gold):
-        raise ManifestError(f"relation {relation.relation_name} is not in {gold}*")
+        # The relation is not named: MCP clients keep the server's stderr (rule 2).
+        raise ManifestError(f"the relation of {owner} is not in {gold}*")
     return PydanticNodeRelation(
         alias=relation.alias, schema_name=relation.schema_name, database=READ_CATALOG
     )
@@ -57,7 +58,7 @@ def load_manifest(manifest_json: str) -> PydanticSemanticManifest:
     if manifest.project_configuration.time_spine_table_configurations:
         raise ManifestError("legacy time spine configurations are not supported")
     for model in manifest.semantic_models:
-        model.node_relation = _read_relation(model.node_relation)
+        model.node_relation = _read_relation(model.node_relation, f"semantic model {model.name}")
     for spine in manifest.project_configuration.time_spines:
-        spine.node_relation = _read_relation(spine.node_relation)
+        spine.node_relation = _read_relation(spine.node_relation, "a time spine")
     return manifest

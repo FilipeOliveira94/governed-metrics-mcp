@@ -13,6 +13,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 
+from governed_metrics_mcp.semantic.catalog import load_catalog
 from governed_metrics_mcp.semantic.manifest import ManifestError
 from governed_metrics_mcp.semantic.published import (
     MANIFEST_FILE,
@@ -25,6 +26,7 @@ from governed_metrics_mcp.semantic.published import (
 CONTAINER = "odp-minio"
 BUCKET = "odp-dbt-artifacts"
 FILES = (MANIFEST_FILE, SEMANTIC_MANIFEST_FILE)
+READ_TIMEOUT_S = 60
 
 # The key arrives as $1, never as shell text.
 MC_CAT = 'MC_HOST_odp="http://$MINIO_ROOT_USER:$MINIO_ROOT_PASSWORD@127.0.0.1:9000" mc cat "odp/$1"'
@@ -34,7 +36,12 @@ ReadKey = Callable[[str], bytes]
 
 def read_from_minio(key: str) -> bytes:
     command = ["docker", "exec", CONTAINER, "sh", "-c", MC_CAT, "sh", f"{BUCKET}/{key}"]
-    result = subprocess.run(command, capture_output=True, check=False)  # noqa: S603
+    try:
+        result = subprocess.run(  # noqa: S603
+            command, capture_output=True, check=False, timeout=READ_TIMEOUT_S
+        )
+    except subprocess.TimeoutExpired:
+        raise ManifestError(f"no answer from {CONTAINER} in {READ_TIMEOUT_S} s") from None
     if result.returncode != 0:
         # mc's own message is left out: it can quote the URL that holds the password.
         raise ManifestError(
@@ -46,7 +53,7 @@ def read_from_minio(key: str) -> bytes:
 
 
 def fetch(read: ReadKey, destination: pathlib.Path) -> Build:
-    """Replace `destination` with the latest build, once every file has passed its hash check."""
+    """Replace `destination` with the latest build, once the server is known to accept it."""
     destination = destination.expanduser().resolve()
     if destination.exists():
         if not destination.is_dir():
@@ -66,6 +73,7 @@ def fetch(read: ReadKey, destination: pathlib.Path) -> Build:
         new.mkdir()
         for name, body in bodies.items():
             (new / name).write_bytes(body)
+        load_catalog(new)
         if destination.exists():
             destination.rename(old)
         try:

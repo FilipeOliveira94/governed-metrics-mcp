@@ -12,11 +12,13 @@ It reads the manifest files that the Open Data Platform publishes with each Gold
 make fetch-manifest
 ```
 
-Then start the server on stdio, or give this command and variable to an MCP client:
+Then start the server on stdio:
 
 ```sh
 GOVERNED_METRICS_MANIFEST_DIR=.artifacts/latest uv run python -m governed_metrics_mcp
 ```
+
+An MCP client starts it from another folder, so give it absolute paths: the command `uv run --directory /path/to/governed-metrics-mcp python -m governed_metrics_mcp`, with `GOVERNED_METRICS_MANIFEST_DIR=/path/to/governed-metrics-mcp/.artifacts/latest`.
 
 The server does not start when the files are missing, invalid or from two different builds, or when they name anything outside BioGuardia Gold. The reason is on stderr. To pick up a newer build, fetch again and restart it.
 

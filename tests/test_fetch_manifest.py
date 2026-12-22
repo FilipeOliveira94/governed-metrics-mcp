@@ -78,8 +78,10 @@ def test_a_first_fetch_creates_the_folder(tmp_path) -> None:
             "could not read .*semantic_manifest.json",
         ),
         (bucket(published_files(run_prefix="runs/$(id)/")), "unexpected run_prefix"),
+        # Complete, but the server would not start on it.
+        (bucket(published_files(b"{}")), "not a valid semantic manifest"),
     ],
-    ids=["nothing_published", "hash_mismatch", "missing_file", "bad_run_prefix"],
+    ids=["nothing_published", "hash_mismatch", "missing_file", "bad_run_prefix", "unusable"],
 )
 def test_a_failed_fetch_keeps_the_old_copy(old_copy, objects, reason) -> None:
     before = contents(old_copy)
@@ -120,6 +122,13 @@ def test_the_credentials_stay_inside_the_container(fake_docker) -> None:
     arguments = (fake_docker / "docker.args").read_text()
     assert "exec odp-minio" in arguments
     assert SECRET not in arguments
+
+
+def test_a_stalled_container_is_reported(fake_docker, monkeypatch) -> None:
+    (fake_docker / "docker").write_text("#!/bin/sh\nexec sleep 30\n")
+    monkeypatch.setattr(fetch_manifest, "READ_TIMEOUT_S", 0.2)
+    with pytest.raises(ManifestError, match="no answer from odp-minio"):
+        fetch_manifest.read_from_minio("latest/run.json")
 
 
 def test_a_failed_read_does_not_repeat_what_mc_printed(fake_docker, tmp_path) -> None:
