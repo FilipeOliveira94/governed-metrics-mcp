@@ -13,7 +13,10 @@ RunSql = Callable[[str], Sequence[tuple]]
 
 @dataclass(frozen=True)
 class ServerContext:
-    """`run_sql` is None in the real server until the policy and its limits exist (v0.1)."""
+    """`run_sql` comes from `server/warehouse.py`, and only `run_request` there may call it.
+
+    It is None in the real server until GMM-11 registers `query_metric`.
+    """
 
     catalog: Catalog
     dialect: Dialect

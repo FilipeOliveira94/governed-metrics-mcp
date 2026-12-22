@@ -7,10 +7,10 @@ import datetime as dt
 from mcp.server.mcpserver import MCPServer
 
 from governed_metrics_mcp.policy.allowlist import Grain, Metric
-from governed_metrics_mcp.policy.prepare import prepare_sql
 from governed_metrics_mcp.policy.request import Dimensions, Filters, MetricRequest
 from governed_metrics_mcp.server.context import ServerContext
 from governed_metrics_mcp.server.registration import add_tool
+from governed_metrics_mcp.server.warehouse import run_request
 
 NAME = "sum_metric"
 # In the DuckDB fixture's proof period. The refused requests change these.
@@ -33,7 +33,6 @@ def register(server: MCPServer, context: ServerContext) -> None:
     ) -> float:
         """The sum of the metric's values over all rows of the answer."""
         request = MetricRequest(metric, grain, start_date, end_date, dimensions, filters)
-        rows = context.run_sql(prepare_sql(request, context.catalog, context.dialect))
-        return sum(row[-1] or 0 for row in rows)
+        return sum(row[-1] or 0 for row in run_request(context, request))
 
     add_tool(server, sum_metric)
