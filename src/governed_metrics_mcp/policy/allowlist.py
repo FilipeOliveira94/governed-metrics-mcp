@@ -58,7 +58,8 @@ PERSONAL_COLUMN = re.compile(
     r"birth_date|cpf|description|detections|email|full_name|home_municipality_code|is_human"
     r"|media_uri|municipality_code|notes|patrol_id|phone|seq"
     r"|(.*_)?(lat|lon|latitude|longitude|staff_id|citizen_id|document|cpf)"
-    r"|(.*_)?(ranger|staff|citizen|leader|reporter|offender|payer|person)_name"
-    r"|(.*_)?(email|phone|address|notes|comments?|remarks)",
+    r"|(.*_)?(ranger|staff|citizen|leader|reporter|offender|payer|person|observer|pilot)"
+    r"(_(id|name|code))?"
+    r"|(.*_)?(email|phone|address|notes|comments?|remarks|geom|geometry|coordinates)|location",
     re.IGNORECASE,
 )

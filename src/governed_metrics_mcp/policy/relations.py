@@ -22,18 +22,6 @@ _GOLD_TABLE = re.compile(
 )
 
 
-def _is_cte(table: exp.Table, ctes: set[str]) -> bool:
-    """A name the statement defines itself, used outside its own definition."""
-    if len(table.parts) != 1 or table.name not in ctes:
-        return False
-    parent = table.find_ancestor(exp.CTE)
-    while parent is not None:
-        if parent.alias == table.name:
-            return False
-        parent = parent.find_ancestor(exp.CTE)
-    return True
-
-
 def _reads_gold_only(statement: exp.Expression | None) -> bool:
     if not isinstance(statement, exp.Select):
         return False
@@ -41,14 +29,23 @@ def _reads_gold_only(statement: exp.Expression | None) -> bool:
     sources = [node.this for node in statement.find_all(exp.From, exp.Join)]
     if not all(isinstance(source, (exp.Table, exp.Subquery)) for source in sources):
         return False
-    ctes = {cte.alias for cte in statement.find_all(exp.CTE)}
+    # MetricFlow writes at most one WITH, at the top. With that alone, a name without a schema is
+    # easy to resolve: every CTE in the main query, and the earlier ones inside a CTE.
+    withs = list(statement.find_all(exp.With))
+    if any(node.parent is not statement or node.recursive for node in withs):
+        return False
+    ctes = [cte.alias for node in withs for cte in node.expressions]
     for table in statement.find_all(exp.Table):
         if not all(isinstance(part, exp.Identifier) for part in table.parts):
             return False
-        name = ".".join(part.name for part in table.parts)
-        if not _GOLD_TABLE.fullmatch(name) or len(table.parts) != 3:
-            if not _is_cte(table, ctes):
+        names = [part.name for part in table.parts]
+        if len(names) == 1:
+            inside = table.find_ancestor(exp.CTE)
+            visible = ctes[: ctes.index(inside.alias)] if inside else ctes
+            if names[0] not in visible:
                 return False
+        elif len(names) != 3 or not _GOLD_TABLE.fullmatch(".".join(names)):
+            return False
     return True
 
 

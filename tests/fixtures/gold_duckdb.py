@@ -25,6 +25,11 @@ TABLES: dict[str, tuple[str, list[tuple]]] = {
             ("Z3", "Z3", "core", 50.0, 300, "low", "RB", "R-B", "reserve", "AM", 2, "M2", 1),
         ],
     ),
+    # Species sp3 has no row, as an orphan species id in Gold.
+    "bioguardia_shared.dim_bioguardia_species": (
+        "species_id VARCHAR, scientific_name VARCHAR, taxon_group VARCHAR",
+        [("sp1", "Coriodon sulina", "bird"), ("sp2", "Bryops serrana", "mammal")],
+    ),
     "bioguardia_operations.mart_bioguardia_patrol_coverage": (
         "zone_id VARCHAR, hour_start TIMESTAMP, event_day DATE, patrol_count BIGINT,"
         " fix_count BIGINT, patrol_minutes DOUBLE",

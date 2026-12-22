@@ -194,6 +194,23 @@ def test_filters_on_duckdb(server) -> None:
     assert patrol_total(server, by_code("in", "Z1", "Z1")) == 30.0
 
 
+@pytest.mark.parametrize(
+    ("operator", "expected"),
+    # Camera days detected / active per week, then summed over the two weeks.
+    [("in", 3 / 14 + 7 / 7), ("not_in", 3 / 14 + 1 / 7)],
+)
+def test_a_species_filter_on_a_ratio(server, operator, expected) -> None:
+    """The filter applies to both sides of the ratio, before it is divided."""
+    result = call(
+        server,
+        metric="bioguardia_naive_occupancy",
+        grain="week",
+        filters=[{"field": "species__taxon_group", "operator": operator, "values": ["bird"]}],
+    )
+    assert not result.is_error, result.content
+    assert result.structured_content["result"] == pytest.approx(expected, abs=1e-9)
+
+
 def test_not_in_counts_rows_whose_value_is_unknown(server) -> None:
     """Filipe's decision: a plain NOT IN would drop them, and give 15.5."""
     outside = patrol_total(server, by_type("not_in", "core"))

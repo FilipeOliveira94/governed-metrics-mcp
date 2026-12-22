@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 
 import pytest
+from fixtures.proof import END, MANIFEST_PATH, START
 from fixtures.published import fixture_manifest, published_files, write_published
 
 from governed_metrics_mcp.policy.allowlist import Dimension, Grain, Metric
@@ -13,7 +14,7 @@ from governed_metrics_mcp.policy.refusal import Refusal
 from governed_metrics_mcp.policy.relations import check_relations
 from governed_metrics_mcp.policy.request import MetricRequest
 from governed_metrics_mcp.semantic.catalog import load_catalog
-from governed_metrics_mcp.semantic.engine import Dialect
+from governed_metrics_mcp.semantic.engine import Dialect, MetricCompiler
 from governed_metrics_mcp.semantic.manifest import ManifestError
 
 GOLD = "iceberg_readonly.bioguardia_shared.dim_zones"
@@ -59,6 +60,12 @@ def test_bioguardia_gold_passes(sql, dialect) -> None:
         (TRINO, f"SELECT 1 FROM {GOLD} UNION SELECT cpf FROM iceberg.silver.staff"),
         (TRINO, "WITH a AS (SELECT * FROM iceberg.silver.staff) SELECT * FROM a"),
         (TRINO, "WITH a AS (SELECT * FROM a) SELECT * FROM a"),
+        # A CTE's name does not excuse the same name where the CTE is not visible.
+        (TRINO, f"WITH b AS (SELECT * FROM a), a AS (SELECT * FROM {GOLD}) SELECT * FROM b"),
+        (TRINO, f"SELECT * FROM {GOLD} WHERE x IN (WITH a AS (SELECT 1) SELECT * FROM a)"),
+        (TRINO, f"SELECT * FROM a JOIN (WITH a AS (SELECT * FROM {GOLD}) SELECT * FROM a) b"),
+        (TRINO, f"WITH RECURSIVE a AS (SELECT * FROM {GOLD}) SELECT * FROM a"),
+        (DUCKDB, f"WITH b AS (SELECT * FROM a), a AS (SELECT * FROM {GOLD}) SELECT * FROM b"),
         (TRINO, "SELECT * FROM TABLE(iceberg_readonly.system.query(query => 'SELECT 1'))"),
         (TRINO, f"SELECT * FROM {GOLD} CROSS JOIN UNNEST(ARRAY[1]) AS t (a)"),
         (TRINO, f"SELECT 1 FROM {GOLD}; SELECT 1 FROM {GOLD}"),
@@ -77,6 +84,20 @@ def test_anything_else_is_refused(dialect, sql) -> None:
     assert refusal.value.rule == "gold-only"
     for name in ("silver", "bronze", "gold_shared", "odp-evaluation", "staff"):
         assert name not in str(refusal.value)
+
+
+@pytest.mark.parametrize("dialect", list(Dialect))
+def test_every_published_metric_passes(dialect) -> None:
+    """With all its dimensions, which is when MetricFlow writes CTEs: GMM-13 can pick any."""
+    compiler = MetricCompiler(MANIFEST_PATH.read_text())
+    with_cte = 0
+    for metric in compiler.manifest.metrics:
+        name = metric.name
+        group_by = [f"metric_time__{compiler.grains(name)[0]}", *sorted(compiler.dimensions(name))]
+        sql = compiler.compile_sql([name], group_by, START, END, dialect)
+        check_relations(sql, dialect)
+        with_cte += "WITH " in sql
+    assert with_cte
 
 
 def find(items: list[dict], name: str) -> dict:
@@ -132,6 +153,10 @@ def test_an_allowlisted_dimension_with_another_column_stops_the_load(tmp_path, e
         ("home_municipality_code", None),
         ("notes", None),
         ("comments", None),
+        ("ranger_id", None),
+        ("observer_name", None),
+        ("location", None),
+        ("track_geom", None),
         ("responsible", "coalesce(leader_staff_id, 'none')"),
     ],
 )
