@@ -14,6 +14,7 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-22: The v0.0 `query_metric` is a proof with no request policy, row limit, timeout, audit log or gap report. No warehouse connection ships before GMM-8, GMM-9, GMM-10 and GMM-11 add them. (GMM-6)
 - 2026-12-22: The server loads one published build at startup and keeps it until a restart. The allowlist is code (`policy/allowlist.py`), not configuration: a metric or dimension that ODP adds stays hidden until a reviewed line names it, and a listed name that ODP drops stops the server. (GMM-7)
 - 2026-12-22: Shared pieces for the v0.1 tools: every tool gets its SQL from `policy/prepare.py`, turns a request down with `policy/refusal.py`, and is registered through `server/registration.py`. The build id is `<stamp>__<run label>` from `run.json`. (GMM-7)
+- 2026-12-22: `explain_metric` starts its lineage from the tables in the generated SQL, so a zone table joined for one request is in it. It names dbt models in `iceberg.bioguardia_*` only. Everything else those models read directly is one count, so the agent sees how much the Gold tables are built from; what is further upstream is not counted, because ODP's `gold_pending_changes` would add tables of other domains (Filipe). (GMM-12)
 
 ## Reports
 

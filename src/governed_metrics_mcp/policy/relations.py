@@ -49,6 +49,13 @@ def _reads_gold_only(statement: exp.Expression | None) -> bool:
     return True
 
 
+def tables_read(sql: str, dialect: Dialect) -> frozenset[str]:
+    """The Gold tables, as `catalog.schema.table`, of SQL that passed `check_relations`."""
+    tables = sqlglot.parse_one(sql, dialect=dialect.value).find_all(exp.Table)
+    # A name in one part is a CTE.
+    return frozenset(".".join(p.name for p in t.parts) for t in tables if len(t.parts) > 1)
+
+
 def check_relations(sql: str, dialect: Dialect) -> None:
     """Raise `Refusal` unless the SQL is one SELECT on `iceberg_readonly.bioguardia_*` tables."""
     try:

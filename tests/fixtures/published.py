@@ -8,6 +8,10 @@ import pathlib
 
 from fixtures.proof import MANIFEST_PATH
 
+# ODP's published `manifest.json` of 2026-12-21, cut to what `semantic/lineage.py` reads: the
+# BioGuardia Gold models, everything upstream of them, and each one's parents.
+DBT_MANIFEST_PATH = MANIFEST_PATH.with_name("manifest.json")
+
 BUILD_ID = "20261222T101500Z__manual__2026-12-22T10_00_00_00_00"
 RUN_PREFIX = f"runs/{BUILD_ID}/"
 PUBLISHED_AT = "2026-12-22T10:15:00.123456Z"
@@ -17,12 +21,21 @@ def fixture_manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text())
 
 
-def published_files(manifest: dict | bytes | None = None, **run_changes) -> dict[str, bytes]:
+def dbt_manifest() -> dict:
+    return json.loads(DBT_MANIFEST_PATH.read_text())
+
+
+def published_files(
+    manifest: dict | bytes | None = None, *, dbt: dict | bytes | None = None, **run_changes
+) -> dict[str, bytes]:
     """The three files by name, with hashes that match unless `run_changes` says otherwise."""
     if manifest is None:
         manifest = MANIFEST_PATH.read_bytes()
     body = manifest if isinstance(manifest, bytes) else json.dumps(manifest).encode()
-    files = {"manifest.json": b'{"metadata": {}}', "semantic_manifest.json": body}
+    if dbt is None:
+        dbt = DBT_MANIFEST_PATH.read_bytes()
+    dbt_body = dbt if isinstance(dbt, bytes) else json.dumps(dbt).encode()
+    files = {"manifest.json": dbt_body, "semantic_manifest.json": body}
     run = {
         "run_label": BUILD_ID.partition("__")[2],
         "run_prefix": RUN_PREFIX,

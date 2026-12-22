@@ -2,7 +2,7 @@
 
 An MCP server that lets AI agents ask for governed metrics instead of writing SQL. Agents pick from metrics defined in dbt; the server checks the request, generates the SQL with MetricFlow, runs it read-only, and returns the numbers with their as-of time. The data is BioGuardia, a synthetic environmental agency on the [Open Data Platform](https://github.com/FilipeOliveira94/open-data-platform).
 
-**Status:** on the way to v0.1. The server starts and lists its metrics (`list_metrics`); it does not answer numbers yet. Querying a metric works in the [test suite](tests/test_mcp_stdio.py) only, on synthetic data ([proof report](docs/proofs/v0.0.md)). The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`) and shows the definition, SQL and Gold models behind a request (`explain_metric`); it does not answer numbers yet. Querying a metric works in the [test suite](tests/test_mcp_stdio.py) only, on synthetic data ([proof report](docs/proofs/v0.0.md)). The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
 
 ## Run the server
 
