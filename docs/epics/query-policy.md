@@ -18,7 +18,7 @@ The checks every request passes before any query reaches the warehouse.
 - 2026-12-22: This server enforces the time and scan limits, not Trino. ODP lets the read-only user set no session property, and resource groups have no per-query limit. Trino could hold per-user defaults in a session property manager, but Filipe decided that a limit of this server belongs here. The server reads the query's elapsed time and bytes at each poll and cancels it. (GMM-9)
 - 2026-12-22: A result over the row limit is refused, not cut, because a cut list reads as complete. The SQL asks for one row more than the limit to tell. (GMM-9)
 - 2026-12-22: Every tool gets its rows from `run_request` in `server/warehouse.py`. A test fails when another module of the server names `run_sql`, a runner or a database client; GMM-11 adds `__main__.py` to its list. (GMM-9)
-- 2026-12-22: Every `tools/call` leaves one audit line, also one the SDK turns down before any tool. The line holds the server's own copy of a name it knows. For any other name it says only which field had one: a client can type a person's name or a password there, and a hash of a short text can be guessed. (GMM-10)
+- 2026-12-22: Every `tools/call` that reaches the SDK's middleware leaves one audit line, also when its arguments are malformed or its tool is unknown ("Limitations" has the calls that do not get that far). The line holds the server's own copy of a name it knows. For any other name it says only which field had one: a client can type a person's name or a password there, and a hash of a short text can be guessed. (GMM-10)
 - 2026-12-22: The audit log is a file, not stderr, because the MCP client decides what happens to stderr. The server does not start until `GOVERNED_METRICS_AUDIT_LOG` names it. Decided by Filipe. (GMM-10)
 - 2026-12-22: When the line cannot be written, the client gets a fixed error instead of the answer, so no answer goes unlogged. A full disk stops the server from answering. Decided by Filipe. (GMM-10)
 - 2026-12-22: Log records on stderr leave out their text, for every library: the SDK, MetricFlow and the database clients put dates, SQL and values in messages and exceptions. Level, logger, exception types and places in the code stay. (GMM-10)
@@ -47,7 +47,8 @@ None yet.
 - MetricFlow widens a range to whole periods: one day at year grain reads the whole year. The range limit counts the days asked for.
 - There is no limit on how many queries run at the same time.
 - The audit log is a local file that its owner can edit, and nothing rotates it (about 300 bytes a call).
-- The audit log misses a message that is not valid JSON or has a broken protocol envelope: the SDK answers it before it becomes a call.
+- The audit log has no line for a message that is not valid JSON, or for a `tools/call` whose protocol envelope (`_meta`) is missing, cut, of an unknown version, or of another protocol version than the connection. The SDK turns these down before its middleware, so no tool runs and the client gets an error; a test checks it.
+- A server that is killed leaves no line for the calls in progress.
 
 ## Risks
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import json
+import logging
 import os
 import pathlib
 import re
@@ -24,6 +25,7 @@ from fixtures.request_tool import ARGUMENTS, NAME
 import governed_metrics_mcp
 from governed_metrics_mcp.policy.allowlist import Dimension
 from governed_metrics_mcp.policy.audit import RULES, AuditError, AuditLog
+from governed_metrics_mcp.server.stderr_log import PlacesOnlyFormatter
 
 TESTS_DIR = pathlib.Path(__file__).parent
 METRIC = ARGUMENTS["metric"]
@@ -252,7 +254,49 @@ def test_stderr_still_says_what_failed_and_where(run) -> None:
     assert re.search(r"RuntimeError: .*audited_server\.py:\d+ in fail", stderr)
     assert re.search(r"ValueError: .*audited_server\.py:\d+ in fail", stderr)
     assert re.search(r"UnableToSatisfyQueryError: .*engine\.py:\d+ in compile_sql", stderr)
-    assert "WARNING py.warnings" in stderr
+    assert re.search(r"WARNING UserWarning audited_server\.py:\d+ \(text left out\)", stderr)
+
+
+def test_the_parts_of_an_exception_group_are_named_without_their_text() -> None:
+    group = ExceptionGroup(SECRET, [ValueError(SECRET), KeyError(SECRET)])
+    record = logging.LogRecord("n", logging.ERROR, "/x/y.py", 1, SECRET, None, (None, group, None))
+    text = PlacesOnlyFormatter().format(record)
+    assert [line.split(":")[0].strip() for line in text.splitlines()[1:]] == [
+        "ExceptionGroup",
+        "ValueError",
+        "KeyError",
+    ]
+    assert SECRET not in text
+
+
+ENVELOPE = "io.modelcontextprotocol/"
+
+
+@pytest.mark.parametrize(
+    ("version", "meta"),
+    [
+        (LEGACY, {f"{ENVELOPE}protocolVersion": MODERN}),
+        (MODERN, {}),
+        (MODERN, {f"{ENVELOPE}protocolVersion": MODERN}),
+        (
+            MODERN,
+            {
+                f"{ENVELOPE}protocolVersion": "1999-01-01",
+                f"{ENVELOPE}clientInfo": {"name": TYPED, "version": "1"},
+                f"{ENVELOPE}clientCapabilities": {},
+            },
+        ),
+    ],
+    ids=["other_protocol", "no_envelope", "cut_envelope", "unknown_version"],
+)
+def test_a_call_with_a_wrong_envelope_has_no_line_and_no_answer(tmp_path, version, meta) -> None:
+    """The known limit: the SDK turns these down before its middleware, so no tool runs either."""
+    with serve(tmp_path, version) as session:
+        session.call(**ask())
+        answer = session.receive(session.send("tools/call", ask() | {"_meta": meta}))
+    assert "error" in answer and "result" not in answer
+    assert [line["outcome"] for line in entries(tmp_path)] == ["answered"]
+    assert TYPED not in (tmp_path / "stderr.txt").read_text()
 
 
 def test_a_cancelled_call_is_logged_as_failed(tmp_path) -> None:
@@ -285,8 +329,16 @@ def test_a_cut_line_does_not_spoil_the_next_one(tmp_path, monkeypatch) -> None:
     with pytest.raises(AuditError):
         log.write({"n": "first"})
     monkeypatch.undo()
-    log.write({"n": "second"})
-    assert path.read_text().splitlines() == ['{"n":', '{"n":"second"}']
+    # Another server, or this one after a restart.
+    AuditLog(path).write({"n": "second"})
+    log.write({"n": "third"})
+    assert path.read_text() == '{"n":\n{"n":"second"}\n{"n":"third"}\n'
+
+
+def test_a_pipe_is_refused_without_waiting_for_a_reader(tmp_path) -> None:
+    os.mkfifo(tmp_path / "pipe")
+    with pytest.raises(AuditError, match="not a regular file"):
+        AuditLog(tmp_path / "pipe")
 
 
 def test_two_servers_can_share_the_file(tmp_path) -> None:

@@ -59,25 +59,26 @@ class AuditLog:
             raise AuditError(f"the audit log needs an absolute path, not {path}")
         try:
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            self._fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+            self._fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, 0o600)
             if not stat.S_ISREG(os.fstat(self._fd).st_mode):
                 raise AuditError(f"the audit log {path} is not a regular file")
             os.fchmod(self._fd, 0o600)
         except OSError as exc:
             raise AuditError(f"cannot open the audit log {path}: {exc.strerror}") from exc
-        self._cut = False
 
     def write(self, entry: Mapping[str, Any]) -> None:
         """Append one line in one write, or raise `AuditError`."""
-        line = json.dumps(entry, separators=(",", ":")) + "\n"
-        # After a cut line, start a new one: the next entry must not be glued to its remains.
-        body = (f"\n{line}" if self._cut else line).encode()
+        body = (json.dumps(entry, separators=(",", ":")) + "\n").encode()
         try:
+            # A full disk can cut a line, also one of an earlier or another server. The next entry
+            # must not be glued to its remains.
+            size = os.fstat(self._fd).st_size
+            if size and os.pread(self._fd, 1, size - 1) != b"\n":
+                body = b"\n" + body
             written = os.write(self._fd, body)
         except OSError as exc:
             raise AuditError(f"cannot write the audit log: {exc.strerror}") from exc
-        self._cut = written != len(body)
-        if self._cut:
+        if written != len(body):
             raise AuditError("cannot write the audit log: the line was cut")
 
 

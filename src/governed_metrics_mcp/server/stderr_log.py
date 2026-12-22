@@ -9,28 +9,45 @@ from __future__ import annotations
 
 import logging
 import pathlib
+import sys
 import traceback
+import warnings
 
 
-def _place(filename: str, line: int, function: str) -> str:
-    return f"{pathlib.PurePath(filename).name}:{line} in {function}"
+def _place(filename: str, line: int) -> str:
+    return f"{pathlib.PurePath(filename).name}:{line}"
+
+
+def _exceptions(exc: BaseException | None, seen: set[int]) -> list[str]:
+    """A line for the exception, its causes and, for a group, its parts."""
+    if exc is None or id(exc) in seen:
+        return []
+    seen.add(id(exc))
+    places = [
+        f"{_place(frame.f_code.co_filename, line)} in {frame.f_code.co_name}"
+        for frame, line in traceback.walk_tb(exc.__traceback__)
+    ]
+    lines = [f"  {type(exc).__name__}: {' > '.join(places)}"]
+    if isinstance(exc, BaseExceptionGroup):
+        for part in exc.exceptions:
+            lines += _exceptions(part, seen)
+    cause = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
+    return lines + _exceptions(cause, seen)
 
 
 class PlacesOnlyFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        place = _place(record.pathname, record.lineno, record.funcName)
-        lines = [f"{record.levelname} {record.name} {place} (text left out)"]
-        exc = record.exc_info[1] if record.exc_info else None
-        seen: set[int] = set()
-        while exc is not None and id(exc) not in seen:
-            seen.add(id(exc))
-            places = [
-                _place(frame.f_code.co_filename, line, frame.f_code.co_name)
-                for frame, line in traceback.walk_tb(exc.__traceback__)
-            ]
-            lines.append(f"  {type(exc).__name__}: {' > '.join(places)}")
-            exc = exc.__cause__ or (None if exc.__suppress_context__ else exc.__context__)
-        return "\n".join(lines)
+        place = f"{_place(record.pathname, record.lineno)} in {record.funcName}"
+        first = f"{record.levelname} {record.name} {place} (text left out)"
+        return "\n".join([first, *_exceptions((record.exc_info or (None, None))[1], set())])
+
+
+def _show_warning(
+    message: object, category: type[Warning], filename: str, lineno: int, *_: object, **__: object
+) -> None:
+    print(
+        f"WARNING {category.__name__} {_place(filename, lineno)} (text left out)", file=sys.stderr
+    )
 
 
 def install() -> None:
@@ -39,4 +56,4 @@ def install() -> None:
     handler.setFormatter(PlacesOnlyFormatter())
     # At INFO, MetricFlow logs every step of every query.
     logging.basicConfig(level=logging.WARNING, handlers=[handler])
-    logging.captureWarnings(True)
+    warnings.showwarning = _show_warning
