@@ -13,7 +13,7 @@ The server answers metric requests from the metric definitions in ODP's dbt proj
 
 ## Decision
 
-Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/governed_metrics_mcp/semantic/engine.py` does four things:
+Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/governed_metrics_mcp/semantic/` (`manifest.py` and `engine.py`) does four things:
 
 - Parses the published manifest.
 - Moves its relations to catalog `iceberg_readonly`, and refuses any relation outside `iceberg.bioguardia_*`.

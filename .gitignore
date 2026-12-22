@@ -16,3 +16,4 @@ password
 .claude/settings.local.json
 change-ledger-*.md
 .claude/worktrees/
+.artifacts/

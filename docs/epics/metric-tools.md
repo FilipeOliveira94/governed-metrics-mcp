@@ -12,6 +12,8 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-21: Metric definitions come from ODP's BioGuardia semantic layer (ODP-140); this repo defines none. BioGuardia only, no Olist data. Transport stdio, official MCP Python SDK 2.x. (repository setup PR)
 - 2026-12-22: MetricFlow writes the metric SQL ([ADR-0001](../decisions/0001-semantic-engine.md), GMM-5, GMM-6).
 - 2026-12-22: The v0.0 `query_metric` is a proof with no request policy, row limit, timeout, audit log or gap report. No warehouse connection ships before GMM-8, GMM-9, GMM-10 and GMM-11 add them. (GMM-6)
+- 2026-12-22: The server loads one published build at startup and keeps it until a restart. The allowlist is code (`policy/allowlist.py`), not configuration: a metric or dimension that ODP adds stays hidden until a reviewed line names it, and a listed name that ODP drops stops the server. (GMM-7)
+- 2026-12-22: Shared pieces for the v0.1 tools: every tool gets its SQL from `policy/prepare.py`, turns a request down with `policy/refusal.py`, and is registered through `server/registration.py`. The build id is `<stamp>__<run label>` from `run.json`. (GMM-7)
 
 ## Reports
 
@@ -31,6 +33,7 @@ None yet.
 
 - The data is synthetic and its history starts on 2026-11-26, with date gaps.
 - Trino access control holds only on the machine that runs the ODP stack.
+- ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.
 
 ## Risks
 
