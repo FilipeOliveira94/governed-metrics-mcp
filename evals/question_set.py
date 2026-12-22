@@ -66,6 +66,20 @@ def load_sql(directory: pathlib.Path = SQL_DIR) -> dict[str, str]:
     return {path.stem: path.read_text() for path in sorted(directory.glob("*.sql"))}
 
 
+def _relations(query: exp.Query) -> set[str]:
+    """Every table the query reads. Only an unqualified name can be a CTE."""
+    ctes = {cte.alias for cte in query.find_all(exp.CTE)}
+    return {
+        ".".join(part.name for part in table.parts)
+        for table in query.find_all(exp.Table)
+        if len(table.parts) > 1 or table.name not in ctes
+    }
+
+
+def relations(sql: str) -> set[str]:
+    return _relations(sqlglot.parse_one(sql, dialect="trino"))
+
+
 def sql_problems(sql: str) -> list[str]:
     """One SELECT whose every relation is a BioGuardia Gold mart or dimension."""
     problems = ["names a secret"] if SECRET.search(sql) else []
@@ -75,14 +89,11 @@ def sql_problems(sql: str) -> list[str]:
         return [*problems, "does not parse as Trino SQL"]
     if len(statements) != 1 or not isinstance(statements[0], exp.Query):
         return [*problems, "is not one SELECT statement"]
-    ctes = {cte.alias for cte in statements[0].find_all(exp.CTE)}
-    relations = {
-        ".".join(part.name for part in table.parts) for table in statements[0].find_all(exp.Table)
-    } - ctes
-    for name in sorted(relations):
+    read = _relations(statements[0])
+    for name in sorted(read):
         if not RELATION.fullmatch(name):
             problems.append(f"reads {name}, not a BioGuardia Gold mart or dimension")
-    if not relations:
+    if not read:
         problems.append("reads no BioGuardia Gold relation")
     return problems
 

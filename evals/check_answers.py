@@ -90,7 +90,7 @@ def snapshot_sql(relation: str) -> str:
 
 def check(data: dict[str, Any], sql: dict[str, str]) -> list[str]:
     snapshots = data["build"]["snapshots"]
-    read = {name.group(0) for text in sql.values() for name in qs.RELATION.finditer(text)}
+    read = set().union(*map(qs.relations, sql.values()))
     problems = [
         f"{name}: read by the SQL, but its snapshot is not recorded"
         for name in sorted(read - {f"iceberg_readonly.{relation}" for relation in snapshots})

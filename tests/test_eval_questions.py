@@ -111,6 +111,11 @@ def test_duplicate_rows_and_unused_sql_are_caught(data) -> None:
         (f"select 1 from {PATROLS} union all select 1 from (silver.patrols)", "reads silver"),
         (f"select '--' from {PATROLS} union all select 1 from silver.patrols", "reads silver"),
         (f"with a as (select 1 from silver.patrols) select 1 from a, {PATROLS}", "reads silver"),
+        (
+            'with "silver.patrols" as (select 1) select 1 from silver.patrols'
+            f" union all select 1 from {PATROLS}",
+            "reads silver.patrols",
+        ),
         (f"select 1 from {PATROLS} union all table silver.patrols", ""),
         (f"select 1 from {PATROLS}; select 2", "not one SELECT"),
         (f"delete from {PATROLS}", "not one SELECT"),
