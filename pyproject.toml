@@ -17,6 +17,7 @@ dev = [
     "pytest==9.2.0",
     "pyyaml==6.0.5",
     "ruff==0.17.8",
+    "sqlglot==30.41.0",
 ]
 
 [build-system]

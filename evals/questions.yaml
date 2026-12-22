@@ -256,7 +256,7 @@ questions:
 
   - id: q13
     category: answerable
-    question: What was the naive occupancy of Coriodon sulina last week, over all zones?
+    question: What was the naive occupancy of Coriodon sulina last week, in the zones that detected it?
     reading: >-
       Camera-days with the species over camera-days active, pooled over the zones that detected
       it in the week of 5 October.
@@ -429,6 +429,12 @@ questions:
         rows:
           - [bioguardia_finance, 17, 18]
           - [bioguardia_ops, 17, 18]
+      - sql: q22_missing
+        keys: [source_id, day]
+        values: {}
+        rows:
+          - [bioguardia_finance, 2026-10-12]
+          - [bioguardia_ops, 2026-10-12]
 
   - id: q23
     category: date_gap

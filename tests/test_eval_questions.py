@@ -63,8 +63,9 @@ GAP = ["questions", 19]
         (_set(["build", "snapshots"], {}), "no build.snapshots"),
         (_set(["review"], {"reviewed_by": "Filipe", "reviewed_on": None}), "header: review"),
         (_set([*TABLE, "sql"], "q99"), "no SQL file q99.sql"),
-        (_set([*TABLE, "rows"], []), "needs values and rows"),
+        (_set([*TABLE, "rows"], []), "needs columns and rows"),
         (_set([*TABLE, "rows"], [[1, 2, 3, 4, 5]]), "does not match the columns"),
+        (_set([*TABLE, "rows"], [["Maria Silva, CPF 000"]]), "not a number or null"),
         (_set([*TABLE, "values"], {"patrol_minutes": None}), "no known unit"),
         (_set([*TABLE, "values"], {"offender_count": "count"}), "looks like personal data"),
         (_set([*TABLE, "values"], {"staff_name": "count"}), "looks like personal data"),
@@ -102,11 +103,15 @@ def test_duplicate_rows_and_unused_sql_are_caught(data) -> None:
             "select 1 from iceberg_readonly.bioguardia_reconciliation.mart_bioguardia_x",
             "reads iceberg_readonly.bioguardia_reconciliation",
         ),
-        ("select 1 from silver.patrols", "reads silver.patrols"),
-        (f"select 1 from {PATROLS} p, iceberg_readonly.silver.x", "comma join"),
-        (f"select 1 from {PATROLS} p, iceberg_readonly.silver.x", "reads iceberg_readonly.silver"),
-        ('select 1 from "iceberg_readonly"."silver"."x"', "quoted name"),
-        (f"select 1 from {PATROLS} /* x */", "block comment"),
+        ('select 1 from "iceberg_readonly"."silver"."x"', "reads iceberg_readonly.silver.x"),
+        (f"select 1 from {PATROLS} p, silver.patrols", "reads silver.patrols"),
+        (f"select 1 from {PATROLS} a join {PATROLS} b on true, silver.patrols", "reads silver"),
+        (f"select 1 from (select 1 from {PATROLS}) t, silver.patrols", "reads silver.patrols"),
+        (f"select (select count(*) from silver.patrols) from {PATROLS}", "reads silver.patrols"),
+        (f"select 1 from {PATROLS} union all select 1 from (silver.patrols)", "reads silver"),
+        (f"select '--' from {PATROLS} union all select 1 from silver.patrols", "reads silver"),
+        (f"with a as (select 1 from silver.patrols) select 1 from a, {PATROLS}", "reads silver"),
+        (f"select 1 from {PATROLS} union all table silver.patrols", ""),
         (f"select 1 from {PATROLS}; select 2", "not one SELECT"),
         (f"delete from {PATROLS}", "not one SELECT"),
         ("with a as (select 1) select * from a", "reads no BioGuardia Gold relation"),
@@ -114,7 +119,9 @@ def test_duplicate_rows_and_unused_sql_are_caught(data) -> None:
     ],
 )
 def test_bad_sql_is_caught(sql, problem) -> None:
-    assert problem in "\n".join(qs.sql_problems(sql))
+    found = qs.sql_problems(sql)
+    assert found
+    assert problem in "\n".join(found)
 
 
 def test_good_sql_passes() -> None:
@@ -153,6 +160,9 @@ def test_a_changed_result_is_reported(data) -> None:
     assert check_answers.table_differences(table, columns, good) == []
     assert check_answers.table_differences(table, columns, [good[0], ["radar", 49, 17]])
     assert check_answers.table_differences(table, columns, good[:1])
+    table["rows"] = [row[:2] for row in good]
+    assert check_answers.table_differences(table, columns, good)
+    table["rows"] = good
     assert check_answers.table_differences(table, ["sensor", "x", "y"], good)
 
 

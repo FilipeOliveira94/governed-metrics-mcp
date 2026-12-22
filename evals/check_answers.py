@@ -76,7 +76,7 @@ def table_differences(table: dict[str, Any], columns: list[str], rows: list[list
     return [
         f"row {number}: {actual}, expected {expected}"
         for number, (expected, actual) in enumerate(zip(table["rows"], rows, strict=True), 1)
-        if not all(map(same, expected, actual))
+        if len(expected) != len(actual) or not all(map(same, expected, actual))
     ]
 
 

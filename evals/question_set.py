@@ -9,9 +9,12 @@ from __future__ import annotations
 import pathlib
 import re
 from collections import Counter
+from types import NoneType
 from typing import Any
 
+import sqlglot
 import yaml
+from sqlglot import exp
 
 EVALS = pathlib.Path(__file__).parent
 QUESTIONS_PATH = EVALS / "questions.yaml"
@@ -64,24 +67,22 @@ def load_sql(directory: pathlib.Path = SQL_DIR) -> dict[str, str]:
 
 
 def sql_problems(sql: str) -> list[str]:
-    """One read-only statement whose every relation is a BioGuardia Gold mart or dimension."""
-    problems = []
-    if SECRET.search(sql):
-        problems.append("names a secret")
-    text = re.sub(r"--[^\n]*", " ", sql)
-    text = re.sub(r"'[^']*'", "''", text).strip().removesuffix(";").lower()
-    if not re.match(r"(select|with)\b", text) or ";" in text:
-        problems.append("is not one SELECT statement")
-    # Quoted names, block comments and comma joins would hide a relation from the checks below.
-    if '"' in text or "/*" in text or re.search(r"\bfrom\s+[\w.]+(\s+(as\s+)?\w+)?\s*,", text):
-        problems.append("uses a quoted name, a block comment or a comma join")
-    ctes = set(re.findall(r"\b(\w+)\s+as\s*\(", text))
-    targets = re.findall(r"\b(?:from|join)\s+([\w.]+|\S)", text)
-    dotted = re.findall(r"\b\w+\.\w+\.\w[\w.]*", text)
-    for name in dict.fromkeys(targets + dotted):
-        if name != "(" and name not in ctes and not RELATION.fullmatch(name):
+    """One SELECT whose every relation is a BioGuardia Gold mart or dimension."""
+    problems = ["names a secret"] if SECRET.search(sql) else []
+    try:
+        statements = sqlglot.parse(sql, dialect="trino")
+    except sqlglot.errors.SqlglotError:
+        return [*problems, "does not parse as Trino SQL"]
+    if len(statements) != 1 or not isinstance(statements[0], exp.Query):
+        return [*problems, "is not one SELECT statement"]
+    ctes = {cte.alias for cte in statements[0].find_all(exp.CTE)}
+    relations = {
+        ".".join(part.name for part in table.parts) for table in statements[0].find_all(exp.Table)
+    } - ctes
+    for name in sorted(relations):
+        if not RELATION.fullmatch(name):
             problems.append(f"reads {name}, not a BioGuardia Gold mart or dimension")
-    if not any(RELATION.fullmatch(name) for name in targets):
+    if not relations:
         problems.append("reads no BioGuardia Gold relation")
     return problems
 
@@ -99,10 +100,12 @@ def table_problems(table: dict[str, Any], sql: dict[str, str]) -> list[str]:
             problems.append(f"value {name} looks like personal data")
         if unit not in UNITS:
             problems.append(f"value {name} has no known unit: {unit}")
-    if not values or not rows:
-        problems.append("a table needs values and rows")
+    if not rows or not (keys or values):
+        problems.append("a table needs columns and rows")
     if any(len(row) != len(keys) + len(values) for row in rows):
         problems.append("a row does not match the columns")
+    if any(type(cell) not in {int, float, NoneType} for row in rows for cell in row[len(keys) :]):
+        problems.append("a value is not a number or null")
     if len({tuple(row[: len(keys)]) for row in rows}) != len(rows):
         problems.append("two rows have the same key")
     return problems
