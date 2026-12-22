@@ -11,15 +11,6 @@ Attributes only. Scope and acceptance live in each GitHub issue; order lives in 
 | live-state | [GMM-3](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/3) | [docs/epics/live-state.md](docs/epics/live-state.md) |
 | evals | [GMM-4](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/4) | [docs/epics/evals.md](docs/epics/evals.md) |
 
-## v0.0.0 One governed metric over MCP
-
-Value: MetricFlow SQL for BioGuardia Gold runs on DuckDB and on Trino 484 as the read-only user, and an MCP client gets one metric over stdio.
-
-| ID | Title | Epic | Type | Milestone | Expected/Seen Risk | Expected/Seen Size | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [GMM-5](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/5) | Proof: MetricFlow SQL for BioGuardia Gold on DuckDB and Trino 484 | metric-tools | research | v0.0.0 One governed metric over MCP | Med/- | Md/- | Planned |
-| [GMM-6](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/6) | Proof: one metric over MCP stdio | metric-tools | planned | v0.0.0 One governed metric over MCP | Med/- | Sm/- | Planned |
-
 ## v0.1.0 Governed batch metrics for agents
 
 Value: an agent answers BioGuardia questions from at least five governed metrics through three tools, inside the policy, and the accuracy against text-to-SQL is published from a recorded run.
@@ -38,3 +29,16 @@ Value: an agent answers BioGuardia questions from at least five governed metrics
 | [GMM-16](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/16) | Evaluation harness: governed tools against text-to-SQL | evals | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Md/- | Planned |
 | [GMM-17](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/17) | First recorded evaluation run and report | evals | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-18](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/18) | README: problem, architecture, results, limits, demo | evals | visibility | v0.1.0 Governed batch metrics for agents | Hi/- | Md/- | Planned |
+
+## Delivered
+
+One table per closed milestone, newest first.
+
+### v0.0.0 One governed metric over MCP
+
+Value: MetricFlow SQL for BioGuardia Gold runs on DuckDB and on Trino 484 as the read-only user, and an MCP client gets one metric over stdio.
+
+| ID | Title | Epic | Type | Milestone | Expected/Seen Risk | Expected/Seen Size | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [GMM-5](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/5) | Proof: MetricFlow SQL for BioGuardia Gold on DuckDB and Trino 484 | metric-tools | research | v0.0.0 One governed metric over MCP | Med/Med | Md/Md | Delivered |
+| [GMM-6](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/6) | Proof: one metric over MCP stdio | metric-tools | planned | v0.0.0 One governed metric over MCP | Med/Med | Sm/Sm | Delivered |
