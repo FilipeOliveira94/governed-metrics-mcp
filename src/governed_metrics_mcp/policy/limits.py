@@ -12,7 +12,7 @@ from enum import StrEnum
 
 from governed_metrics_mcp.policy.allowlist import Grain
 from governed_metrics_mcp.policy.refusal import Refusal
-from governed_metrics_mcp.policy.request import MetricRequest
+from governed_metrics_mcp.policy.request import MAX_FILTERS, MetricRequest
 from governed_metrics_mcp.semantic.catalog import MetricInfo
 
 _FIVE_YEARS = 1830
@@ -86,17 +86,20 @@ def limit_refusal(
         # A coarser grain returns fewer rows but reads as much data.
         if limit is Limit.ROWS and (coarser := _coarser(request, info)):
             ways.append(f"use a coarser grain ({', '.join(coarser)})")
-    if request.dimensions:
+    filtered = {item.field for item in request.filters}
+    unfiltered = [d for d in request.dimensions if d not in filtered]
+    # A filter reads its column too, so dropping only filtered dimensions reads as much data.
+    if unfiltered if limit is Limit.SCAN else request.dimensions:
         ways.append("ask for fewer dimensions")
-        filtered = {item.field for item in request.filters}
-        fields = [d for d in request.dimensions if d not in filtered]
-        if limit is Limit.ROWS and fields:
-            ways.append(f"filter by {' or '.join(fields)}")
+    if limit is Limit.ROWS and unfiltered and len(request.filters) < MAX_FILTERS:
+        ways.append(f"filter by {' or '.join(unfiltered)}")
     if not ways:
+        # Time also passes while a busy warehouse queues the query; rows and bytes do not change.
+        again = "send it once more later" if limit is Limit.TIMEOUT else "do not send it again"
         return Refusal(
             limit,
-            f"{reached} This request cannot be made narrower: do not send it again, and tell the"
-            " user which limit it reached.",
+            f"{reached} This request cannot be made narrower: {again}, and tell the user which"
+            " limit it reached.",
         )
     return Refusal(limit, f"{reached} To narrow the request: {'; or '.join(ways)}.")
 

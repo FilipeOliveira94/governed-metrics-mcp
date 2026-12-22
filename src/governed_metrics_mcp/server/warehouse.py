@@ -7,6 +7,7 @@ each query, count what it reads, and stop it.
 from __future__ import annotations
 
 import contextlib
+import logging
 import pathlib
 import threading
 import time
@@ -25,6 +26,8 @@ from governed_metrics_mcp.server.context import RunSql, ServerContext
 TRINO_USER = "governed-metrics-mcp"
 # Per HTTP request: Trino answers a poll within about a second, also while the query runs.
 _REQUEST_TIMEOUT_SECONDS = 10
+
+_log = logging.getLogger(__name__)
 
 
 def run_request(
@@ -97,9 +100,11 @@ def trino_runner(connect: Callable[[], trino.dbapi.Connection], limits: Limits =
                 cursor.execute(sql)
                 return [tuple(row) for row in cursor.fetchall()]
             except BaseException:
-                # If the cancel fails, Trino drops a query that no client polls on its own.
-                with contextlib.suppress(Exception):
+                try:
                     cursor.cancel()
+                except Exception:
+                    # Trino drops a query that no client polls, after 5 minutes by default.
+                    _log.warning("a stopped query could not be cancelled on Trino")
                 raise
 
     return run

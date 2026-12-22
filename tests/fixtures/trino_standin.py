@@ -33,6 +33,7 @@ class StandIn:
     polls: Sequence[Poll]
     requests: list[str] = field(default_factory=list)
     port: int = 0
+    cancel_status: int = 204
 
     def connect(self) -> trino.dbapi.Connection:
         return trino.dbapi.connect(
@@ -89,7 +90,8 @@ def trino_standin(*polls: Poll) -> Iterator[StandIn]:
 
         def do_DELETE(self) -> None:
             standin.requests.append("DELETE")
-            self.send_response(204)
+            self.send_response(standin.cancel_status)
+            self.send_header("Content-Length", "0")
             self.end_headers()
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)

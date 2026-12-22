@@ -6,6 +6,7 @@ import asyncio
 import base64
 import datetime as dt
 import pathlib
+import re
 import time
 import traceback
 
@@ -166,6 +167,15 @@ def test_a_trino_query_past_a_limit_is_cancelled(polls, limits, limit) -> None:
     assert standin.requests[-1] == "DELETE"
 
 
+def test_a_failed_cancel_is_logged_and_the_limit_is_still_named(caplog) -> None:
+    with trino_standin(Poll(scanned=1001)) as standin:
+        standin.cancel_status = 500
+        with pytest.raises(LimitHit):
+            trino_runner(standin.connect, Limits(max_scan_bytes=1000))("SELECT 1")
+        assert standin.requests[-1] == "DELETE"
+    assert "could not be cancelled" in caplog.text
+
+
 def test_a_trino_query_that_finished_past_the_scan_limit_is_refused() -> None:
     with trino_standin(Poll(scanned=1001, rows=[[1.0]], final=True)) as standin:
         with pytest.raises(LimitHit) as hit:
@@ -216,6 +226,9 @@ def test_only_the_warehouse_module_runs_sql() -> None:
     used = {
         path.relative_to(root).as_posix()
         for path in root.rglob("*.py")
-        if any(name in path.read_text() for name in ("run_sql", "import duckdb", "import trino"))
+        if re.search(
+            r"run_sql|(duckdb|trino)_runner|connect_readonly|\b(import|from) (duckdb|trino)\b",
+            path.read_text(),
+        )
     }
     assert used == {"server/context.py", "server/warehouse.py"}

@@ -12,7 +12,7 @@ from governed_metrics_mcp.policy.allowlist import Dimension, Grain, Metric
 from governed_metrics_mcp.policy.limits import LIMITS, Limit, Limits, check_range, limit_refusal
 from governed_metrics_mcp.policy.prepare import prepare_sql
 from governed_metrics_mcp.policy.refusal import Refusal
-from governed_metrics_mcp.policy.request import MetricFilter, MetricRequest, Operator
+from governed_metrics_mcp.policy.request import MAX_FILTERS, MetricFilter, MetricRequest, Operator
 from governed_metrics_mcp.semantic.catalog import MetricInfo, load_catalog
 from governed_metrics_mcp.semantic.engine import Dialect
 
@@ -145,7 +145,20 @@ ON_ZONE = (MetricFilter(field=ZONE, operator=Operator.IN, values=("Z1",)),)
             request_(OCCUPANCY, Grain.WEEK, 84),
             f"{SCAN} To narrow the request: ask for a shorter range.",
         ),
-        (Limit.TIMEOUT, request_(PATROL, Grain.HOUR, 1), TIME + STUCK),
+        # A sixth filter would be refused.
+        (
+            Limit.ROWS,
+            request_(OCCUPANCY, Grain.WEEK, 84, SPECIES, filters=ON_ZONE * MAX_FILTERS),
+            f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain"
+            " (month, quarter, year); or ask for fewer dimensions.",
+        ),
+        # Without the dimension, the filter still reads its column.
+        (Limit.SCAN, request_(PATROL, Grain.HOUR, 1, ZONE, filters=ON_ZONE), SCAN + STUCK),
+        (
+            Limit.TIMEOUT,
+            request_(PATROL, Grain.HOUR, 1),
+            TIME + STUCK.replace("do not send it again", "send it once more later"),
+        ),
         (Limit.SCAN, request_(OCCUPANCY, Grain.YEAR, 31), SCAN + STUCK),
     ],
 )
