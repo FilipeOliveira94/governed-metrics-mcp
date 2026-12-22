@@ -11,7 +11,7 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 
 - 2026-12-21: Metric definitions come from ODP's BioGuardia semantic layer (ODP-140); this repo defines none. BioGuardia only, no Olist data. Transport stdio, official MCP Python SDK 2.x. (repository setup PR)
 - 2026-12-22: MetricFlow writes the metric SQL ([ADR-0001](../decisions/0001-semantic-engine.md), GMM-5, GMM-6).
-- 2026-12-22: The v0.0 `query_metric` is a proof with no row limit, timeout, audit log or gap report. No warehouse connection ships before GMM-9, GMM-10 and GMM-11 add them. (GMM-6)
+- 2026-12-22: The v0.0 `query_metric` is a proof with no request policy, row limit, timeout, audit log or gap report. No warehouse connection ships before GMM-8, GMM-9, GMM-10 and GMM-11 add them. (GMM-6)
 
 ## Reports
 
