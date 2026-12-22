@@ -47,8 +47,8 @@ None yet.
 - MetricFlow widens a range to whole periods: one day at year grain reads the whole year. The range limit counts the days asked for.
 - There is no limit on how many queries run at the same time.
 - The audit log is a local file that its owner can edit, and nothing rotates it (about 300 bytes a call).
-- The audit log has no line for a message that is not valid JSON, or for a `tools/call` whose protocol envelope (`_meta`) is missing, cut, of an unknown version, or of another protocol version than the connection. The SDK turns these down before its middleware, so no tool runs and the client gets an error; a test checks it.
-- A server that is killed leaves no line for the calls in progress.
+- The audit log has no line for two kinds of message that the SDK stops before its middleware, so no tool runs. One is a message it cannot read as a JSON-RPC request; the client gets no response. The other is a `tools/call` whose protocol envelope (`_meta`) is missing, cut, of an unknown version, or of another protocol version than the connection; the client gets an error, and a test checks it.
+- A server that is killed leaves no line for the calls in progress. When the client disconnects, a call can be logged as `answered` though the answer never arrived.
 
 ## Risks
 

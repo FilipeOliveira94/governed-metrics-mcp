@@ -37,7 +37,8 @@ Every tool call adds one JSON line to the file, whether it was answered, refused
 - Dates, filters, results, SQL and secrets are never logged. Errors on stderr leave out their text for the same reason, and say only what type they are and where in the code they happened.
 - Only the file's owner can read it. Several servers can write to the same file. Nothing rotates it; a line is about 300 bytes.
 - If a line cannot be written, the client gets an error instead of the answer.
-- Two cases leave no line: a message the MCP SDK rejects for a wrong protocol envelope, before any tool runs, and a call in progress when the server is killed.
+- No line is left by a message that the MCP SDK cannot read or rejects for a wrong protocol envelope, before any tool runs, or by a call in progress when the server is killed.
+- After a full disk the file can hold a cut line, and two servers can leave an empty one: skip lines that are not JSON.
 
 ## Repository settings
 
