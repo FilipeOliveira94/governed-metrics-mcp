@@ -43,42 +43,49 @@ PROOF_QUERIES = (
 # MetricFlow uses: hour and week bounds as given, whole months for the semi-additive total.
 # P4 compares MetricFlow with it on Trino; CI checks it on the DuckDB fixture too.
 GOLD = "iceberg_readonly"
-_DAY_START, _DAY_END = START.date().isoformat(), END.date().isoformat()
-REFERENCE_SQL = {
-    "sum_by_hour": f"""
-        SELECT hour_start, SUM(patrol_minutes)
-        FROM {GOLD}.bioguardia_operations.mart_bioguardia_patrol_coverage
-        WHERE hour_start >= timestamp '{START}' AND hour_start <= timestamp '{END}'
-        GROUP BY hour_start ORDER BY hour_start""",
-    "ratio_by_week_species": f"""
-        SELECT week_start, species_id,
-               CAST(SUM(camera_days_detected) AS DOUBLE) / NULLIF(SUM(camera_days_active), 0)
-        FROM {GOLD}.bioguardia_biodiversity.mart_bioguardia_camera_occupancy
-        WHERE week_start BETWEEN date '{_DAY_START}' AND date '{_DAY_END}'
-        GROUP BY week_start, species_id ORDER BY week_start, species_id""",
-    "average_by_week": f"""
-        SELECT week_start, AVG(shannon_index)
-        FROM {GOLD}.bioguardia_biodiversity.mart_bioguardia_zone_diversity
-        WHERE week_start BETWEEN date '{_DAY_START}' AND date '{_DAY_END}'
-        GROUP BY week_start ORDER BY week_start""",
-    "semi_additive_period": f"""
-        WITH stock AS (
-            SELECT zone_id, month_start, total_carbon_stock_mg
-            FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
-            WHERE month_start >= date_trunc('month', date '{_DAY_START}')
-              AND month_start <= date_trunc('month', date '{_DAY_END}')
-        ), latest AS (
-            SELECT zone_id, MAX(month_start) AS month_start FROM stock GROUP BY zone_id
-        )
-        SELECT SUM(s.total_carbon_stock_mg)
-        FROM stock s JOIN latest l ON s.zone_id = l.zone_id AND s.month_start = l.month_start""",
-    "sum_by_hour_reserve": f"""
-        SELECT p.hour_start, z.reserve_name, SUM(p.patrol_minutes)
-        FROM {GOLD}.bioguardia_operations.mart_bioguardia_patrol_coverage p
-        LEFT JOIN {GOLD}.bioguardia_shared.dim_bioguardia_zones z ON p.zone_id = z.zone_id
-        WHERE p.hour_start >= timestamp '{START}' AND p.hour_start <= timestamp '{END}'
-        GROUP BY p.hour_start, z.reserve_name ORDER BY p.hour_start, z.reserve_name""",
-}
+
+
+def reference_sql(start: dt.datetime, end: dt.datetime) -> dict[str, str]:
+    """The reference SQL per query key, for a period of whole ISO weeks."""
+    day_start, day_end = start.date().isoformat(), end.date().isoformat()
+    return {
+        "sum_by_hour": f"""
+            SELECT hour_start, SUM(patrol_minutes)
+            FROM {GOLD}.bioguardia_operations.mart_bioguardia_patrol_coverage
+            WHERE hour_start >= timestamp '{start}' AND hour_start <= timestamp '{end}'
+            GROUP BY hour_start ORDER BY hour_start""",
+        "ratio_by_week_species": f"""
+            SELECT week_start, species_id,
+                   CAST(SUM(camera_days_detected) AS DOUBLE) / NULLIF(SUM(camera_days_active), 0)
+            FROM {GOLD}.bioguardia_biodiversity.mart_bioguardia_camera_occupancy
+            WHERE week_start BETWEEN date '{day_start}' AND date '{day_end}'
+            GROUP BY week_start, species_id ORDER BY week_start, species_id""",
+        "average_by_week": f"""
+            SELECT week_start, AVG(shannon_index)
+            FROM {GOLD}.bioguardia_biodiversity.mart_bioguardia_zone_diversity
+            WHERE week_start BETWEEN date '{day_start}' AND date '{day_end}'
+            GROUP BY week_start ORDER BY week_start""",
+        "semi_additive_period": f"""
+            WITH stock AS (
+                SELECT zone_id, month_start, total_carbon_stock_mg
+                FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
+                WHERE month_start >= date_trunc('month', date '{day_start}')
+                  AND month_start <= date_trunc('month', date '{day_end}')
+            ), latest AS (
+                SELECT zone_id, MAX(month_start) AS month_start FROM stock GROUP BY zone_id
+            )
+            SELECT SUM(s.total_carbon_stock_mg)
+            FROM stock s JOIN latest l
+              ON s.zone_id = l.zone_id AND s.month_start = l.month_start""",
+        "sum_by_hour_reserve": f"""
+            SELECT p.hour_start, z.reserve_name, SUM(p.patrol_minutes)
+            FROM {GOLD}.bioguardia_operations.mart_bioguardia_patrol_coverage p
+            LEFT JOIN {GOLD}.bioguardia_shared.dim_bioguardia_zones z ON p.zone_id = z.zone_id
+            WHERE p.hour_start >= timestamp '{start}' AND p.hour_start <= timestamp '{end}'
+            GROUP BY p.hour_start, z.reserve_name ORDER BY p.hour_start, z.reserve_name""",
+    }
+
+
 # Ratios and averages within 1e-9; counts and sums exact.
 APPROXIMATE = frozenset({"ratio_by_week_species", "average_by_week"})
 

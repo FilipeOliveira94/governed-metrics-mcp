@@ -14,10 +14,10 @@ from fixtures.proof import (
     END,
     MANIFEST_PATH,
     PROOF_QUERIES,
-    REFERENCE_SQL,
     START,
     assert_rows_match,
     fetch_rows,
+    reference_sql,
 )
 
 from governed_metrics_mcp.semantic.engine import Dialect, MetricCompiler
@@ -94,7 +94,7 @@ def test_reference_sql_agrees_on_the_fixture(query) -> None:
     """P4's reference SQL gives the hand-computed values too, so a P4 failure is MetricFlow's."""
     conn = build()
     try:
-        rows = fetch_rows(conn.cursor(), REFERENCE_SQL[query.key])
+        rows = fetch_rows(conn.cursor(), reference_sql(START, END)[query.key])
     finally:
         conn.close()
     expected = sorted(EXPECTED[query.key], key=lambda r: tuple((v is None, v) for v in r))

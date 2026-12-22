@@ -10,20 +10,19 @@ Run: `uv run pytest -m integration -s tests/integration/test_proof_trino.py`
 
 from __future__ import annotations
 
+import datetime as dt
 import os
 import pathlib
 import time
 
 import pytest
 from fixtures.proof import (
-    END,
     GOLD,
     MANIFEST_PATH,
     PROOF_QUERIES,
-    REFERENCE_SQL,
-    START,
     assert_rows_match,
     fetch_rows,
+    reference_sql,
 )
 
 from governed_metrics_mcp.semantic.engine import Dialect, MetricCompiler
@@ -34,6 +33,15 @@ SECRETS_DIR = pathlib.Path(
     os.environ.get("GMM_TRINO_SECRETS_DIR", "~/.config/odp/trino/governed-metrics-mcp")
 ).expanduser()
 USER = "governed-metrics-mcp"
+
+# Two whole ISO weeks that the ODP-175 Gold holds (export dates 2026-10-01 to 10-22).
+START = dt.datetime(2026, 10, 5)
+END = dt.datetime(2026, 10, 18, 23, 59, 59)
+# Carbon has measured values for September only; August has rows without values, so the
+# latest month per zone still has to be picked.
+PERIODS = {
+    "semi_additive_period": (dt.datetime(2026, 8, 1), dt.datetime(2026, 9, 30, 23, 59, 59)),
+}
 
 
 @pytest.fixture(scope="module")
@@ -69,14 +77,17 @@ def test_trino_is_484(cursor) -> None:
 
 @pytest.mark.parametrize("query", PROOF_QUERIES, ids=lambda q: q.key)
 def test_trino_results_equal_reference_sql(cursor, compiler, query) -> None:
+    start, end = PERIODS.get(query.key, (START, END))
     started = time.perf_counter()
-    sql = compiler.compile_sql(query.metrics, query.group_by, START, END, Dialect.TRINO)
+    sql = compiler.compile_sql(query.metrics, query.group_by, start, end, Dialect.TRINO)
     compiled = time.perf_counter()
     actual = fetch_rows(cursor, sql)
     ran = time.perf_counter()
-    expected = fetch_rows(cursor, REFERENCE_SQL[query.key])
+    expected = fetch_rows(cursor, reference_sql(start, end)[query.key])
 
-    assert expected, "the reference returned no rows: is BioGuardia Gold built for the period?"
+    assert any(row[-1] is not None for row in expected), (
+        "the reference returned no values: is BioGuardia Gold built for the period?"
+    )
     assert_rows_match(query.key, actual, expected)
     # On a pass, counts and timings only; a failure message shows the differing aggregate rows.
     print(

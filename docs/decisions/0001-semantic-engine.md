@@ -1,6 +1,6 @@
 # ADR-0001: MetricFlow writes the metric SQL
 
-- Status: Accepted, provisional. P4 (Trino 484) is pending on the stack, and P5 (MCP stdio) is pending in GMM-6. It becomes final when both pass.
+- Status: Accepted, provisional. P4 (Trino 484) passed on 2026-12-22; P5 (MCP stdio) is pending in GMM-6. It becomes final when P5 passes.
 - Date: 2026-12-21
 - Issue: [GMM-5](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/5); evidence in [docs/proofs/v0.0.md](../proofs/v0.0.md)
 
@@ -28,7 +28,7 @@ Hour-grain metrics (the three patrol metrics) are refused unless the query group
 
 - The numbers come from the same definitions ODP checks live (ODP's `test_bioguardia_metrics_live.py`), so there is one source for each published number (rule 7).
 - Ratios, averages, the semi-additive carbon stock and joins to dimension models are MetricFlow's work, with its own tests. Templates would re-implement each of them, per metric, by hand.
-- The proof passed P1, P2, P3 and P6 with an adapter of 149 lines.
+- The proof passed P1, P2, P3, P4 and P6 with an adapter of 149 lines.
 
 ## Consequences
 
@@ -36,4 +36,4 @@ Hour-grain metrics (the three patrol metrics) are refused unless the query group
 - `MetricFlowEngine` is not a declared stable API. The adapter keeps the surface small (`create`, `explain`, `sql_statement.sql`), and the P6 test guards it.
 - MetricFlow widens a time range to whole periods of the query's grain. Answers must state the range actually used (GMM-11).
 - MetricFlow filters are SQL strings. GMM-8 must build them from allowlisted names and bound values, or not use them, to keep rule 1.
-- The time box for the switch rule ends on 2026-12-23. If P4 fails on Trino 484 for a reason a pin does not fix by then, this ADR changes to the YAML registry, and GMM-7 and GMM-12 get a scope comment. A P4 that has not run because the stack has no Gold does not trigger the switch.
+- P4 passed inside the switch rule's time box (2026-12-23), so the YAML registry is not needed.
