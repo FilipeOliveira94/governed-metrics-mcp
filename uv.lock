@@ -206,6 +206,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "mcp" },
     { name = "metricflow" },
+    { name = "sqlglot" },
     { name = "trino" },
 ]
 
@@ -220,6 +221,7 @@ requires-dist = [
     { name = "duckdb", specifier = "==2.0.1" },
     { name = "mcp", specifier = "==2.3.0" },
     { name = "metricflow", specifier = "==0.213.0" },
+    { name = "sqlglot", specifier = "==30.41.0" },
     { name = "trino", specifier = "==0.341.0" },
 ]
 

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import logging
 import pathlib
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from governed_metrics_mcp.policy.allowlist import Dimension, Grain, Metric
+from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Dimension, Grain, Metric
 from governed_metrics_mcp.semantic.engine import MetricCompiler
 from governed_metrics_mcp.semantic.manifest import ManifestError
 from governed_metrics_mcp.semantic.published import (
@@ -36,6 +37,28 @@ class Catalog:
     build: Build
     metrics: Mapping[Metric, MetricInfo]
     compiler: MetricCompiler
+
+
+def _check_columns(compiler: MetricCompiler) -> None:
+    """Refuse a person, a location or free text, and an allowlisted name on another column.
+
+    It reads every semantic model, not only the served metrics' ones: a match means that ODP's own
+    Gold boundary failed. The expression is not named, because it can hold any relation (rule 2).
+    """
+    for model in compiler.manifest.semantic_models:
+        for item in (*model.dimensions, *model.entities):
+            words = [item.name, *re.findall(r"\w+", item.expr or "")]
+            if any(PERSONAL_COLUMN.fullmatch(word) for word in words):
+                raise ManifestError(
+                    f"{item.name} in semantic model {model.name} looks like"
+                    " a person, a location or free text"
+                )
+        prefixes = {entity.name for entity in model.entities} | {model.primary_entity}
+        for dimension in model.dimensions:
+            names = {f"{prefix}__{dimension.name}" for prefix in prefixes}
+            if dimension.expr not in (None, dimension.name) and names.intersection(Dimension):
+                [name] = names.intersection(Dimension)
+                raise ManifestError(f"{name} is not the column {dimension.name} in the manifest")
 
 
 def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
@@ -70,6 +93,7 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
     body = read_published(directory, run, SEMANTIC_MANIFEST_FILE)
     try:
         compiler = MetricCompiler(body.decode())
+        _check_columns(compiler)
         metrics = _describe(compiler)
     except ManifestError:
         raise
