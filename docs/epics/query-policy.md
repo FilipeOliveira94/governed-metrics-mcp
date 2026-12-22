@@ -14,6 +14,10 @@ The checks every request passes before any query reaches the warehouse.
 - 2026-12-22: `not_in` also counts rows whose value is unknown, for every field, so `in` and `not_in` add up to the total. A plain SQL `NOT IN` drops those rows without a word. Decided by Filipe. (GMM-8)
 - 2026-12-22: A dimension or entity that looks like a person, a location or free text stops the server from loading the manifest, even when no served metric uses it. So does an allowlisted dimension that points at another column. Other new dimensions load and stay hidden. (GMM-8)
 - 2026-12-22: Dates go from 2001-01-01 to 2040-12-30, the range MetricFlow handles without a failure or a silent change. (GMM-8)
+- 2026-12-22: The limits are constants in `policy/limits.py`: 31 days by hour, 366 by day, 1,830 by week or coarser; 5,000 rows; 30 s; 1 GB read on Trino. They are not settings, because the MCP client that launches the server could change those. Values approved by Filipe. (GMM-9)
+- 2026-12-22: This server enforces the time and scan limits, not Trino. ODP lets the read-only user set no session property, and resource groups have no per-query limit. Trino could hold per-user defaults in a session property manager, but Filipe decided that a limit of this server belongs here. The server reads the query's elapsed time and bytes at each poll and cancels it. (GMM-9)
+- 2026-12-22: A result over the row limit is refused, not cut, because a cut list reads as complete. The SQL asks for one row more than the limit to tell. (GMM-9)
+- 2026-12-22: Every tool gets its rows from `run_request` in `server/warehouse.py`. A test fails when another module of the server names `run_sql` or imports a database client. (GMM-9)
 
 ## Reports
 
@@ -33,6 +37,10 @@ None yet.
 - Trino has password authentication but runs on one machine; the policy is not a multi-tenant control.
 - The names that mean a person, a location or free text are a copy of ODP's Gold boundary plus a few more (`PERSONAL_COLUMN` in `policy/allowlist.py`). A change in ODP does not reach the copy; the allowlist is the main guard.
 - The values of zone type and taxon group are a copy of ODP's contracts. A new one can be grouped by at once, but filtered by only after the list changes here.
+- The time and scan limits hold only for queries this server sends. Another program that logs in to Trino with the same password has none.
+- On Trino the limits are checked at each poll, about once a second, so a query can read for about a second past the scan limit before it is cancelled. If Trino stops answering, the request fails after 10 s more.
+- MetricFlow widens a range to whole periods: one day at year grain reads the whole year. The range limit counts the days asked for.
+- There is no limit on how many queries run at the same time.
 
 ## Risks
 

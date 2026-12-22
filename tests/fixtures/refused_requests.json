@@ -27,5 +27,7 @@
   {"id": "filter_argument", "rule": "schema", "changes": {"filter": "zone_code = 'Z1'"}, "text": ["filter", "Extra inputs are not permitted"]},
   {"id": "reversed_dates", "rule": "date-order", "changes": {"start_date": "2026-12-14"}, "text": ["end_date is before start_date"]},
   {"id": "start_too_early", "rule": "date-range", "changes": {"start_date": "2000-12-31"}, "text": ["2001-01-01", "2040-12-30"]},
-  {"id": "end_too_late", "rule": "date-range", "changes": {"end_date": "2040-12-31"}, "text": ["2001-01-01", "2040-12-30"]}
+  {"id": "end_too_late", "rule": "date-range", "changes": {"end_date": "2040-12-31"}, "text": ["2001-01-01", "2040-12-30"]},
+  {"id": "hourly_range_too_long", "rule": "time-range-limit", "changes": {"end_date": "2026-12-31"}, "text": ["32 days", "31 days or fewer"]},
+  {"id": "weekly_range_too_long", "rule": "time-range-limit", "changes": {"metric": "bioguardia_naive_occupancy", "grain": "week", "end_date": "2031-12-04"}, "text": ["1,831 days", "1,830 days or fewer"]}
 ]

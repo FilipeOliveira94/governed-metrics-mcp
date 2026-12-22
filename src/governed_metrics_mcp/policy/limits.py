@@ -1,0 +1,128 @@
+"""How much one request may ask for, and what the agent reads when it asks for more (rule 4).
+
+The limits are code, not settings: an MCP client launches the server and could change a setting.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+from governed_metrics_mcp.policy.allowlist import Grain
+from governed_metrics_mcp.policy.refusal import Refusal
+from governed_metrics_mcp.policy.request import MetricRequest
+from governed_metrics_mcp.semantic.catalog import MetricInfo
+
+_FIVE_YEARS = 1830
+_MAX_DAYS = {
+    Grain.HOUR: 31,
+    Grain.DAY: 366,
+    Grain.WEEK: _FIVE_YEARS,
+    Grain.MONTH: _FIVE_YEARS,
+    Grain.QUARTER: _FIVE_YEARS,
+    Grain.YEAR: _FIVE_YEARS,
+}
+
+
+@dataclass(frozen=True)
+class Limits:
+    max_days: Mapping[Grain, int] = field(default_factory=lambda: dict(_MAX_DAYS))
+    max_rows: int = 5_000
+    timeout_seconds: float = 30
+    max_scan_bytes: int = 1_000_000_000
+
+
+LIMITS = Limits()
+
+
+class Limit(StrEnum):
+    """The refusal's `rule` for each limit."""
+
+    TIME_RANGE = "time-range-limit"
+    ROWS = "row-limit"
+    TIMEOUT = "timeout"
+    SCAN = "scan-limit"
+
+
+class LimitHit(Exception):
+    """A running query passed one of `limits` and was stopped."""
+
+    def __init__(self, limit: Limit, limits: Limits) -> None:
+        super().__init__(limit.value)
+        self.limit = limit
+        self.limits = limits
+
+
+def check_range(request: MetricRequest, info: MetricInfo, limits: Limits) -> None:
+    """Raise `Refusal` when the range is longer than its grain allows."""
+    days = (request.end_date - request.start_date).days + 1
+    allowed = limits.max_days[request.grain]
+    if days <= allowed:
+        return
+    message = (
+        f"The range is {days:,} days; the limit at {request.grain} grain is {allowed:,} days."
+        f" Ask for {allowed:,} days or fewer per request"
+    )
+    longer = [g for g in _coarser(request, info) if limits.max_days[g] >= days]
+    if longer:
+        message += f", or use a coarser grain: {', '.join(longer)}"
+    raise Refusal(Limit.TIME_RANGE, f"{message}.")
+
+
+def limit_refusal(
+    limit: Limit, request: MetricRequest, info: MetricInfo, limits: Limits
+) -> Refusal:
+    """The refusal for a query that passed a limit, with the ways to narrow this request."""
+    reached = {
+        Limit.ROWS: f"The answer has more than {limits.max_rows:,} rows, the row limit.",
+        Limit.TIMEOUT: f"The query was stopped at the time limit of {limits.timeout_seconds:g} s.",
+        Limit.SCAN: f"The query read more than the scan limit of {_size(limits.max_scan_bytes)}.",
+    }[limit]
+    ways = []
+    if _period(request.start_date, request.grain) != _period(request.end_date, request.grain):
+        ways.append("ask for a shorter range")
+        # A coarser grain returns fewer rows but reads as much data.
+        if limit is Limit.ROWS and (coarser := _coarser(request, info)):
+            ways.append(f"use a coarser grain ({', '.join(coarser)})")
+    if request.dimensions:
+        ways.append("ask for fewer dimensions")
+        filtered = {item.field for item in request.filters}
+        fields = [d for d in request.dimensions if d not in filtered]
+        if limit is Limit.ROWS and fields:
+            ways.append(f"filter by {' or '.join(fields)}")
+    if not ways:
+        return Refusal(
+            limit,
+            f"{reached} This request cannot be made narrower: do not send it again, and tell the"
+            " user which limit it reached.",
+        )
+    return Refusal(limit, f"{reached} To narrow the request: {'; or '.join(ways)}.")
+
+
+def _coarser(request: MetricRequest, info: MetricInfo) -> list[Grain]:
+    order = list(Grain)
+    return [g for g in info.grains if order.index(g) > order.index(request.grain)]
+
+
+def _period(day: dt.date, grain: Grain) -> tuple[int, ...]:
+    """The period a day is in. Dates cannot split a day, so an hour range narrows by day."""
+    match grain:
+        case Grain.WEEK:
+            return day.isocalendar()[:2]
+        case Grain.MONTH:
+            return (day.year, day.month)
+        case Grain.QUARTER:
+            return (day.year, (day.month - 1) // 3)
+        case Grain.YEAR:
+            return (day.year,)
+        case _:
+            return (day.toordinal(),)
+
+
+def _size(count: int) -> str:
+    for unit, size in (("GB", 10**9), ("MB", 10**6), ("kB", 10**3)):
+        if count >= size:
+            return f"{count / size:g} {unit}"
+    return f"{count} bytes"

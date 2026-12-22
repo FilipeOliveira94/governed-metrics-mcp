@@ -1,7 +1,7 @@
 """The v0.0 proof of `query_metric` (GMM-6), registered only by the test launcher.
 
-It has no row limit, timeout or audit log yet (GMM-9, GMM-10). GMM-11 replaces it, and its
-one-metric enums with the allowlist's.
+It has no audit log yet (GMM-10). GMM-11 replaces it, and its one-metric enums with the
+allowlist's.
 """
 
 from __future__ import annotations
@@ -13,10 +13,10 @@ from enum import StrEnum
 from mcp.server.mcpserver import MCPServer
 
 from governed_metrics_mcp.policy import allowlist
-from governed_metrics_mcp.policy.prepare import prepare_sql
 from governed_metrics_mcp.policy.request import MetricRequest
 from governed_metrics_mcp.server.context import ServerContext
 from governed_metrics_mcp.server.registration import add_tool
+from governed_metrics_mcp.server.warehouse import run_request
 
 
 # StrEnum, not Literal: a one-value Literal becomes `const` in the tool's input schema.
@@ -44,10 +44,6 @@ class MetricAnswer:
 
 
 def register(server: MCPServer, context: ServerContext) -> None:
-    run_sql = context.run_sql
-    if run_sql is None:
-        raise ValueError("query_metric needs a function that runs SQL")
-
     def query_metric(
         metric: Metric, grain: Grain, start_date: dt.date, end_date: dt.date
     ) -> MetricAnswer:
@@ -59,8 +55,9 @@ def register(server: MCPServer, context: ServerContext) -> None:
         request = MetricRequest(
             allowlist.Metric(metric), allowlist.Grain(grain), start_date, end_date
         )
-        sql = prepare_sql(request, context.catalog, context.dialect)
-        rows = [MetricRow(metric_time, value) for metric_time, value in run_sql(sql)]
+        rows = [
+            MetricRow(metric_time, value) for metric_time, value in run_request(context, request)
+        ]
         as_of = max((row.metric_time for row in rows if row.value is not None), default=None)
         note = "No data in this date range." if as_of is None else None
         return MetricAnswer(metric, grain, as_of, rows, note)
