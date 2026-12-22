@@ -4,9 +4,9 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 ## Now
 
-- **Open milestones:** [v0.0.0 One governed metric over MCP](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/1) (current), [v0.1.0 Governed batch metrics for agents](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/2).
-- **Live:** nothing; no release yet.
-- **In progress:** none after the repository setup.
+- **Open milestones:** [v0.1.0 Governed batch metrics for agents](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/2) (current).
+- **Live:** nothing to install or run yet. The v0.0.0 proof runs in the tests ([docs/proofs/v0.0.md](docs/proofs/v0.0.md)).
+- **In progress:** GMM-15 (draft PR #21, on hold).
 - **Upstream:** ODP BioGuardia batch Gold is done (ODP v0.3.0): semantic layer (ODP-140), published manifests (ODP-139) and the read-only Trino user (ODP-141).
 
 ## Health
