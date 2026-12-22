@@ -20,7 +20,7 @@ GOVERNED_METRICS_MANIFEST_DIR=.artifacts/latest uv run python -m governed_metric
 
 An MCP client starts it from another folder, so give it absolute paths: the command `uv run --directory /path/to/governed-metrics-mcp python -m governed_metrics_mcp`, with `GOVERNED_METRICS_MANIFEST_DIR=/path/to/governed-metrics-mcp/.artifacts/latest`.
 
-The server does not start when the files are missing, invalid or from two different builds, or when they name anything outside BioGuardia Gold. The reason is on stderr. To pick up a newer build, fetch again and restart it.
+The server does not start when the files are missing, invalid or from two different builds, or when a metric definition reads anything outside BioGuardia Gold. The reason is on stderr. To pick up a newer build, fetch again and restart it.
 
 ## Repository settings
 
