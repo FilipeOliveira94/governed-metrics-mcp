@@ -24,6 +24,10 @@ from governed_metrics_mcp.semantic.manifest import load_manifest, sub_daily_metr
 
 METRIC_TIME = "metric_time"
 HOUR_GROUP_BY = f"{METRIC_TIME}__hour"
+# MetricFlow fails after LAST_DATE and silently moves a start before 2000 to 2000-01-01, which cuts
+# that week. FIRST_DATE opens a week, a month, a quarter and a year.
+FIRST_DATE = dt.date(2001, 1, 1)
+LAST_DATE = dt.date(2040, 12, 30)
 
 
 class Dialect(StrEnum):
@@ -94,8 +98,12 @@ class MetricCompiler:
         end: dt.datetime,
         dialect: Dialect,
         limit: int | None = None,
+        where: Sequence[str] = (),
     ) -> str:
-        """SQL for the metrics by the group-by items, inside [start, end]."""
+        """SQL for the metrics by the group-by items, inside [start, end].
+
+        `where` holds filters from `policy.validation.where_filter`, never text from a client.
+        """
         if end < start:
             raise ValueError("end is before start")
         # MetricFlow 0.213/0.214 cuts the range end to midnight unless the query groups by
@@ -109,6 +117,7 @@ class MetricCompiler:
             metric_names=list(metrics),
             group_by_names=list(group_by),
             limit=limit,
+            where_constraints=list(where) or None,
             time_constraint_start=start,
             time_constraint_end=end,
             order_by_names=list(group_by),

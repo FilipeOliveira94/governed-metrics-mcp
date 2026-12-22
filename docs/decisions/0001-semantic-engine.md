@@ -35,5 +35,5 @@ Hour-grain metrics (the three patrol metrics) are refused unless the query group
 - `metricflow` is pinned exactly and moves only with ODP's dbt lock. A version change re-runs the proof tests.
 - `MetricFlowEngine` is not a declared stable API. The adapter keeps the surface small (`create`, `explain`, `sql_statement.sql`), and the P6 test guards it.
 - MetricFlow widens a time range to whole periods of the query's grain. Answers must state the range actually used (GMM-11).
-- MetricFlow filters are SQL strings. GMM-8 must build them from allowlisted names and bound values, or not use them, to keep rule 1.
+- MetricFlow filters are SQL strings with inlined values, rendered as Jinja templates. `policy/validation.py` builds them from allowlisted names and quoted values, which keeps rule 1 (GMM-8).
 - P1 to P6 passed inside the switch rule's time box (2026-12-23), so the YAML registry is not needed.

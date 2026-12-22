@@ -46,17 +46,23 @@ def test_a_dimension_added_by_odp_is_not_served(tmp_path) -> None:
 
 @pytest.mark.parametrize("metric", list(Metric))
 def test_listed_grains_are_the_ones_that_run(catalog, metric) -> None:
-    """Each listed grain runs on the DuckDB Gold fixture; each other grain does not compile."""
+    """Each listed grain runs on the DuckDB Gold fixture; each other grain is refused, rightly:
+    the compiler does not accept it either."""
     listed = catalog.metrics[metric].grains
     assert listed
     conn = build()
+    start, end = (dt.datetime.combine(day, dt.time()) for day in (START, END))
     for grain in Grain:
         request = MetricRequest(metric, grain, START, END)
         if grain in listed:
             assert conn.execute(prepare_sql(request, catalog, Dialect.DUCKDB)).fetchall()
         else:
-            with pytest.raises(Exception, match="hour grain|metric_time"):
+            with pytest.raises(Refusal, match="not available at this grain"):
                 prepare_sql(request, catalog, Dialect.DUCKDB)
+            with pytest.raises(Exception, match="hour grain|metric_time"):
+                catalog.compiler.compile_sql(
+                    [metric], [f"metric_time__{grain}"], start, end, Dialect.DUCKDB
+                )
     conn.close()
 
 
