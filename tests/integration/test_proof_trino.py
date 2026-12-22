@@ -37,10 +37,10 @@ USER = "governed-metrics-mcp"
 # Two whole ISO weeks that the ODP-175 Gold holds (export dates 2026-10-01 to 10-22).
 START = dt.datetime(2026, 10, 5)
 END = dt.datetime(2026, 10, 18, 23, 59, 59)
-# Carbon has measured values for September only; August has rows without values, so the
-# latest month per zone still has to be picked.
+# Carbon has measured values for September only, and unmeasured rows in October. The latest
+# month per zone therefore gives another total than a plain sum, which the last test checks.
 PERIODS = {
-    "semi_additive_period": (dt.datetime(2026, 8, 1), dt.datetime(2026, 9, 30, 23, 59, 59)),
+    "semi_additive_period": (dt.datetime(2026, 9, 1), dt.datetime(2026, 10, 31, 23, 59, 59)),
 }
 
 
@@ -94,3 +94,16 @@ def test_trino_results_equal_reference_sql(cursor, compiler, query) -> None:
         f"{query.key}: {len(actual)} rows equal; compile {compiled - started:.3f}s,"
         f" Trino {ran - compiled:.3f}s"
     )
+
+
+def test_semi_additive_period_differs_from_a_plain_sum(cursor) -> None:
+    """Without this, the semi-additive comparison could pass on data that never tests it."""
+    start, end = PERIODS["semi_additive_period"]
+    [(latest_month_total,)] = fetch_rows(cursor, reference_sql(start, end)["semi_additive_period"])
+    [(plain_sum,)] = fetch_rows(
+        cursor,
+        f"""SELECT SUM(total_carbon_stock_mg)
+            FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
+            WHERE month_start BETWEEN date '{start.date()}' AND date '{end.date()}'""",  # noqa: S608 (fixed dates)
+    )
+    assert latest_month_total < plain_sum * 0.99

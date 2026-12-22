@@ -80,12 +80,18 @@ def test_hour_grain_metric_without_hour_group_by_is_refused(compiler, group_by) 
 
 
 def test_measure_without_a_time_dimension_is_refused_at_load() -> None:
-    """MetricFlow refuses it first; the adapter's grain check would also treat it as hourly."""
+    """MetricFlow refuses it, and the adapter's own grain check treats it as hourly."""
     manifest = json.loads(MANIFEST_PATH.read_text())
     model = next(
         m for m in manifest["semantic_models"] if m["name"] == "bioguardia_camera_occupancy"
     )
+    assert "bioguardia_naive_occupancy" not in engine._sub_daily_metrics(
+        engine.load_manifest(json.dumps(manifest))
+    )
     model["defaults"] = None
+    assert "bioguardia_naive_occupancy" in engine._sub_daily_metrics(
+        engine.load_manifest(json.dumps(manifest))
+    )
     with pytest.raises(InvalidManifestException, match="aggregation time dimension"):
         MetricCompiler(json.dumps(manifest))
 
