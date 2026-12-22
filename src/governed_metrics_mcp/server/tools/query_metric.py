@@ -1,7 +1,6 @@
 """The v0.0 proof of `query_metric` (GMM-6), registered only by the test launcher.
 
-It has no audit log yet (GMM-10). GMM-11 replaces it, and its one-metric enums with the
-allowlist's.
+GMM-11 replaces it, and its one-metric enums with the allowlist's.
 """
 
 from __future__ import annotations

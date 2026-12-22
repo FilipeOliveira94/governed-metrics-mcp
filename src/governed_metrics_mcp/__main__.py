@@ -6,6 +6,7 @@ import os
 import pathlib
 import sys
 
+from governed_metrics_mcp.policy.audit import AuditError, AuditLog
 from governed_metrics_mcp.semantic.catalog import Catalog, load_catalog
 from governed_metrics_mcp.semantic.engine import Dialect
 from governed_metrics_mcp.semantic.manifest import ManifestError
@@ -14,6 +15,7 @@ from governed_metrics_mcp.server.context import ServerContext
 from governed_metrics_mcp.server.tools import TOOLS
 
 MANIFEST_DIR_VARIABLE = "GOVERNED_METRICS_MANIFEST_DIR"
+AUDIT_LOG_VARIABLE = "GOVERNED_METRICS_AUDIT_LOG"
 
 
 def _load() -> Catalog:
@@ -23,13 +25,21 @@ def _load() -> Catalog:
     return load_catalog(pathlib.Path(directory).expanduser())
 
 
+def _open_audit_log() -> AuditLog:
+    path = os.environ.get(AUDIT_LOG_VARIABLE)
+    if not path:
+        raise AuditError(f"set {AUDIT_LOG_VARIABLE} to the absolute path of the audit log file")
+    return AuditLog(pathlib.Path(path).expanduser())
+
+
 def main() -> int:
     try:
         catalog = _load()
-    except ManifestError as exc:
+        audit_log = _open_audit_log()
+    except (ManifestError, AuditError) as exc:
         print(f"governed-metrics-mcp: not starting: {exc}", file=sys.stderr)
         return 2
-    create_server(ServerContext(catalog, Dialect.TRINO), TOOLS).run("stdio")
+    create_server(ServerContext(catalog, Dialect.TRINO), TOOLS, audit_log).run("stdio")
     return 0
 
 
