@@ -10,6 +10,8 @@ The question set, recorded runs and reports that measure answer accuracy.
 ## Decisions
 
 - 2026-12-21: The model under test is the MCP client's model, the same for both arms (governed tools and a text-to-SQL baseline). Scoring is deterministic: numbers within a stated tolerance, refusals as structured tool errors; no LLM judge. Default model `claude-sonnet-5-5` at medium effort, confirmed at GMM-16's plan with a measured dry run. (repository setup PR)
+- 2026-12-22: Relative dates in a question ("this week") count from the set's `reference_date`, the last day of the last whole ISO week in the build, and the harness tells the model that date. (GMM-15)
+- 2026-12-22: Each question lists its metrics. A metric outside the server's allowlist makes the governed arm's expected outcome a refusal; the numbers stay for the baseline. (GMM-15)
 
 ## Reports
 
@@ -21,13 +23,15 @@ None yet.
 
 ## Contributing factors
 
-- Expected answers depend on the Gold build; each question set records the build it was computed on.
+- Expected answers depend on the Gold build; each question set records the build it was computed on, down to the Iceberg snapshots.
 
 ## Limitations
 
 - The data is synthetic and the author wrote the questions and answers. Reports say so and show every wrong answer.
+- The first question set uses ODP-175's test Gold (exports of 1 to 22 October 2026, one active reserve until the 21st), not the history from 2026-11-26. No question compares reserves or states.
 
 ## Risks
 
+- The Gold build lives in Docker volumes of one ODP checkout. Without them, the set cannot be run or checked again.
 - Tuning tools on the questions after seeing them, or a number published without a recorded run: `published-numbers`.
 - The API key in a log or a committed transcript: `secrets`.

@@ -18,9 +18,9 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 ## Waiting on Filipe
 
-- Nothing open.
+- Keep the ODP-175 checkout's Docker volumes until the first recorded evaluation run (GMM-17): the expected answers hold only for that Gold build.
 
 ## Known limits
 
-- Synthetic data; BioGuardia history starts on 2026-11-26 and has date gaps.
+- Synthetic data; BioGuardia history starts on 2026-11-26 and has date gaps. The evaluation set uses an earlier test build of Gold (1 to 22 October 2026, [evals/README.md](evals/README.md)).
 - Trino access control holds only on the machine that runs the ODP stack.
