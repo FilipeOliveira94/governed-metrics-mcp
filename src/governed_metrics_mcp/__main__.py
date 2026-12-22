@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import pathlib
 import sys
@@ -25,9 +24,6 @@ def _load() -> Catalog:
 
 
 def main() -> int:
-    # On a bad manifest MetricFlow warns once per metric, which would bury the reason below.
-    for name in ("metricflow_semantics", "metricflow_semantic_interfaces"):
-        logging.getLogger(name).setLevel(logging.ERROR)
     try:
         catalog = _load()
     except ManifestError as exc:

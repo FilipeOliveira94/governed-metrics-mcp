@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import pathlib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -62,6 +63,9 @@ def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
 
 def load_catalog(directory: pathlib.Path) -> Catalog:
     """Load a local copy of ODP's published files, or raise `ManifestError` with the reason."""
+    # On a bad manifest MetricFlow warns once per metric, which would bury the reason raised here.
+    for name in ("metricflow_semantics", "metricflow_semantic_interfaces"):
+        logging.getLogger(name).setLevel(logging.ERROR)
     run = read_run(directory)
     body = read_published(directory, run, SEMANTIC_MANIFEST_FILE)
     try:
