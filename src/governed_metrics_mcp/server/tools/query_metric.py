@@ -110,8 +110,8 @@ def register(server: MCPServer, context: ServerContext) -> None:
         """Values of a governed metric per period and dimension, both dates included.
 
         Report `as_of` with any number, and everything in `notes`: they say when data is missing or
-        old. `covers` are the days asked for, in whole periods, so they can start before start_date
-        and end after end_date. `as_of` is the latest loaded day the values include, and
+        old. `covers` are the days the values include: whole periods, so they can differ from the
+        days asked for at both ends. `as_of` is the latest loaded day the values include, and
         `missing_days` are the days with no loaded export that can leave them incomplete; such a
         day can still hold a few hours of data. Both can be after `covers` for alerts, incidents,
         notices, fines, seedling survival and carbon: later exports change the rows of a past
