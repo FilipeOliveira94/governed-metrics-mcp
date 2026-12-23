@@ -11,6 +11,7 @@ import pytest
 from fixtures import request_tool
 from fixtures.gold_duckdb import build
 from fixtures.published import fixture_manifest, published_files, write_published
+from fixtures.scratch_log import scratch_log
 from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
@@ -56,7 +57,7 @@ def server(catalog, conn):
     context = ServerContext(
         catalog, Dialect.DUCKDB, lambda sql: conn.cursor().execute(sql).fetchall()
     )
-    return create_server(context, [request_tool.register])
+    return create_server(context, [request_tool.register], scratch_log())
 
 
 @pytest.fixture

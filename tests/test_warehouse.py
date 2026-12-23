@@ -16,6 +16,7 @@ import trino
 from fixtures import request_tool
 from fixtures.gold_duckdb import build
 from fixtures.published import write_published
+from fixtures.scratch_log import scratch_log
 from fixtures.trino_standin import PASSWORD, Poll, trino_standin
 from mcp import Client
 
@@ -93,7 +94,9 @@ def test_a_duckdb_error_is_not_taken_for_a_limit(conn) -> None:
 
 def call(run_sql, catalog, **changes):
     """What an MCP client gets from a tool on this runner."""
-    server = create_server(ServerContext(catalog, Dialect.TRINO, run_sql), [request_tool.register])
+    server = create_server(
+        ServerContext(catalog, Dialect.TRINO, run_sql), [request_tool.register], scratch_log()
+    )
 
     async def session():
         async with Client(server) as client:
@@ -118,7 +121,7 @@ def test_an_agent_reads_which_limit_the_query_reached(catalog, conn) -> None:
 def test_a_request_without_a_time_range_never_runs(catalog, missing) -> None:
     ran = []
     server = create_server(
-        ServerContext(catalog, Dialect.DUCKDB, ran.append), [request_tool.register]
+        ServerContext(catalog, Dialect.DUCKDB, ran.append), [request_tool.register], scratch_log()
     )
     arguments = {k: v for k, v in request_tool.ARGUMENTS.items() if k != missing}
 
