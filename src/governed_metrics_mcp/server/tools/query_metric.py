@@ -130,10 +130,11 @@ def register(server: MCPServer, context: ServerContext) -> None:
         species richness, when there is no data.
 
         A row counts when every filter keeps it. `not_in` also counts rows whose value is unknown,
-        so `in` and `not_in` add up to the total. `unknown_values` are filter values that do not
-        exist in the data. A value that exists and has no row had nothing recorded on the loaded
-        days. A null average or ratio only had nothing to compute it from: alerts can be recorded
-        and still wait for their validation.
+        so `in` and `not_in` together count every row. Their values add up to the total for counts
+        and sums only, not for ratios, averages or distinct counts. `unknown_values` are filter
+        values that do not exist in the data. A value that exists and has no row had nothing
+        recorded on the loaded days. A null average or ratio only had nothing to compute it from:
+        alerts can be recorded and still wait for their validation.
         """
         request = MetricRequest(metric, grain, start_date, end_date, dimensions, filters)
         result = run_request(context, request)

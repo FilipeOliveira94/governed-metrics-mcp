@@ -19,7 +19,7 @@ MAX_VALUES = 20
 
 
 class Operator(StrEnum):
-    """`not_in` also keeps rows whose value is unknown, so `in` and `not_in` add up to the total."""
+    """`not_in` also keeps rows whose value is unknown, so with `in` it covers every row."""
 
     IN = "in"
     NOT_IN = "not_in"
