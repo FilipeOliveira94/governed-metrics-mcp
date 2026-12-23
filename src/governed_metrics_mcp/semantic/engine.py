@@ -83,8 +83,6 @@ class MetricCompiler:
 
     def grains(self, metric: str) -> tuple[str, ...]:
         """The time grains `compile_sql` accepts for the metric, finest first."""
-        if metric in self._sub_daily:
-            return (TimeGranularity.HOUR.value,)
         found = self._engine(Dialect.TRINO).simple_dimensions_for_metrics([metric])
         [finest] = {d.type_params.time_granularity for d in found if d.name == METRIC_TIME}
         coarser = [g for g in TimeGranularity if g.to_int() >= finest.to_int()]
@@ -103,24 +101,26 @@ class MetricCompiler:
         """SQL for the metrics by the group-by items, inside [start, end].
 
         The columns come in MetricFlow's order, not in the order of `group_by`. `where` holds
-        filters from `policy/`, never text from a client.
+        filters from `policy/`, never text from a client. MetricFlow widens the range to whole
+        periods, except for a metric with an hour grain by a coarser one: there it is exact.
         """
         if end < start:
             raise ValueError("end is before start")
         # MetricFlow 0.213/0.214 cuts the range end to midnight unless the query groups by
-        # metric_time__hour, yet compares hour values: the last day's later hours drop out.
-        hourly = self._sub_daily.intersection(metrics)
-        if hourly and HOUR_GROUP_BY not in group_by:
-            raise ValueError(
-                f"{', '.join(sorted(hourly))} has an hour grain: group by {HOUR_GROUP_BY}"
-            )
+        # metric_time__hour, yet compares hour values: the last day's later hours drop out. So the
+        # range of such a query is a filter on the hour, not MetricFlow's own constraint.
+        exact = bool(self._sub_daily.intersection(metrics)) and HOUR_GROUP_BY not in group_by
+        if exact:
+            hour = f"{{{{ TimeDimension('{METRIC_TIME}', 'hour') }}}}"
+            in_range = f"({hour} >= timestamp '{start}' AND {hour} <= timestamp '{end}')"
+            where = [in_range, *where]
         request = MetricFlowQueryRequest.create(
             metric_names=list(metrics),
             group_by_names=list(group_by),
             limit=limit,
             where_constraints=list(where) or None,
-            time_constraint_start=start,
-            time_constraint_end=end,
+            time_constraint_start=None if exact else start,
+            time_constraint_end=None if exact else end,
             order_by_names=list(group_by),
         )
         return self._engine(dialect).explain(request).sql_statement.sql

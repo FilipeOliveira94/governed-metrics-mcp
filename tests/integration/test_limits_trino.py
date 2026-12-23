@@ -34,7 +34,15 @@ pytestmark = pytest.mark.integration
 SECRETS_DIR = pathlib.Path(
     os.environ.get("GMM_TRINO_SECRETS_DIR", "~/.config/odp/trino/governed-metrics-mcp")
 ).expanduser()
-FIRST_EXPORT, LAST_EXPORT = dt.date(2026, 10, 1), dt.date(2026, 10, 22)
+LAST_EXPORT = dt.date(2026, 10, 22)
+# The rows of an export can belong to an older period: seedlings planted a year ago, an incident
+# of August. So a metric's widest range starts earlier when its grain allows it.
+FIRST_DAYS = {
+    Grain.HOUR: dt.date(2026, 10, 1),
+    Grain.DAY: dt.date(2025, 10, 23),
+    Grain.WEEK: dt.date(2026, 9, 28),
+    Grain.MONTH: dt.date(2025, 1, 1),
+}
 
 # A thousand billion joined rows: hours of work, unless it is stopped.
 _NUMBERS = "CROSS JOIN UNNEST(sequence(1, 10000)) AS {}(n)"
@@ -71,8 +79,8 @@ def widest(catalog, metric: Metric) -> MetricRequest:
     """Every row the Gold here holds for the metric, by every dimension."""
     info = catalog.metrics[metric]
     grain = info.grains[0]
-    assert (LAST_EXPORT - FIRST_EXPORT).days < LIMITS.max_days[grain]
-    return MetricRequest(metric, grain, FIRST_EXPORT, LAST_EXPORT, info.dimensions)
+    assert (LAST_EXPORT - FIRST_DAYS[grain]).days < LIMITS.max_days[grain]
+    return MetricRequest(metric, grain, FIRST_DAYS[grain], LAST_EXPORT, info.dimensions)
 
 
 @pytest.mark.parametrize("metric", list(Metric))

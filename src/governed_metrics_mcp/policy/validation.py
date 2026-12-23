@@ -11,7 +11,12 @@ from collections.abc import Iterable
 
 from sqlglot import exp
 
-from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, VALUE_PATTERN, Dimension
+from governed_metrics_mcp.policy.allowlist import (
+    FILTER_VALUES,
+    VALUE_PATTERN,
+    WHOLE_NUMBERS,
+    Dimension,
+)
 from governed_metrics_mcp.policy.refusal import Refusal
 from governed_metrics_mcp.policy.request import (
     MAX_FILTERS,
@@ -89,7 +94,12 @@ def where_filter(item: MetricFilter, dialect: Dialect) -> str:
     if any(_TEMPLATE_CHARACTERS.intersection(value) for value in item.values):
         raise Refusal("filter-value", "A filter value cannot contain { } % or #.")
     field = f"{{{{ Dimension('{Dimension(item.field).value}') }}}}"
-    values = ", ".join(exp.Literal.string(v).sql(dialect=dialect.value) for v in item.values)
+    if item.field in WHOLE_NUMBERS:
+        # `int` raises on anything else, so no text gets here without its quotes.
+        literals = [exp.Literal.number(int(value)) for value in item.values]
+    else:
+        literals = [exp.Literal.string(value) for value in item.values]
+    values = ", ".join(literal.sql(dialect=dialect.value) for literal in literals)
     if Operator(item.operator) is Operator.IN:
         return f"({field} IN ({values}))"
     # NOT IN alone drops the rows without a value, and the agent would not know.

@@ -14,7 +14,7 @@ from fixtures.gold_duckdb import FAILED_EXPORTS, TODAY, build
 from fixtures.published import dbt_manifest
 from fixtures.query import answer, duckdb_context, fixture_catalog, total
 
-from governed_metrics_mcp.policy.allowlist import Dimension, Metric
+from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Dimension, Metric
 from governed_metrics_mcp.policy.prepare import EXPORT_SOURCE
 
 OCCUPANCY = {"metric": "bioguardia_naive_occupancy"}
@@ -242,8 +242,10 @@ def test_the_allowlisted_metrics_read_only_the_export_that_is_checked() -> None:
 
 
 def test_the_values_of_every_open_field_can_be_looked_up(context) -> None:
-    """For GMM-13: a new field without a closed list needs a table to look its values up in."""
+    """A field without a closed list needs a table to look its values up in."""
     for name in Dimension:
-        known = {TYPE: "core", "species__taxon_group": "bird"}.get(name, "Nowhere")
-        found = answer(context, **OCCUPANCY, grain="week", filters=[where(name, "in", known)])
+        info = next(i for i in context.catalog.metrics.values() if name in i.dimensions)
+        known = (FILTER_VALUES[name] or ("Nowhere",))[0]
+        filters = [where(name, "in", known)]
+        found = answer(context, metric=info.name, grain=info.grains[0], filters=filters)
         assert bool(found["unknown_values"]) is (known == "Nowhere"), name

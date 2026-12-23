@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import datetime as dt
 
-from governed_metrics_mcp.policy.allowlist import FILTER_VALUES
+from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Grain
+from governed_metrics_mcp.policy.freshness import covered_days
 from governed_metrics_mcp.policy.limits import LIMITS, Limits, check_range
 from governed_metrics_mcp.policy.relations import check_relations
 from governed_metrics_mcp.policy.request import MetricFilter, MetricRequest, Operator
@@ -35,12 +36,18 @@ def prepare_sql(
     cut one.
     """
     validate(request, catalog)
-    check_range(request, catalog.metrics[request.metric], limits)
+    info = catalog.metrics[request.metric]
+    check_range(request, info, limits)
+    first, last = request.start_date, request.end_date
+    if info.grains[0] is Grain.HOUR:
+        # MetricFlow widens a range to whole periods, but not for these (`compile_sql`).
+        covers = covered_days(request, Grain.HOUR)
+        first, last = covers.first, covers.last
     sql = catalog.compiler.compile_sql(
         [request.metric],
         [f"{METRIC_TIME}__{request.grain}", *request.dimensions],
-        dt.datetime.combine(request.start_date, dt.time.min),
-        dt.datetime.combine(request.end_date, _END_OF_DAY),
+        dt.datetime.combine(first, dt.time.min),
+        dt.datetime.combine(last, _END_OF_DAY),
         dialect,
         limit=limits.max_rows + 1,
         where=[where_filter(item, dialect) for item in request.filters],

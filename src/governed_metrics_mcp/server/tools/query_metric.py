@@ -8,7 +8,13 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from governed_metrics_mcp.policy.allowlist import Grain, Metric
+from governed_metrics_mcp.policy.allowlist import (
+    ARRIVAL,
+    WHOLE_NUMBERS,
+    Arrival,
+    Grain,
+    Metric,
+)
 from governed_metrics_mcp.policy.freshness import DayRange, Freshness, check_freshness
 from governed_metrics_mcp.policy.request import Dimensions, Filters, MetricRequest
 from governed_metrics_mcp.semantic.published import Build
@@ -34,7 +40,9 @@ class MetricAnswer:
     rows: list[list[str | float | None]]
 
 
-def _cell(value: Any, grain: Grain) -> str | float | None:
+def _cell(value: Any, column: str, grain: Grain) -> str | float | None:
+    if column in WHOLE_NUMBERS and value is not None:
+        return str(value)
     if isinstance(value, dt.date):
         # DuckDB returns every period as a datetime. Only an hour has a time worth showing.
         hourly = grain is Grain.HOUR or not isinstance(value, dt.datetime)
@@ -42,7 +50,9 @@ def _cell(value: Any, grain: Grain) -> str | float | None:
     return value if value is None or isinstance(value, str) else float(value)
 
 
-def _notes(fresh: Freshness, unknown: list[UnknownValues], today: dt.date) -> list[str]:
+def _notes(
+    metric: Metric, fresh: Freshness, unknown: list[UnknownValues], today: dt.date
+) -> list[str]:
     """What is wrong with the data behind the answer, in words."""
     notes = []
     if fresh.as_of is None:
@@ -53,11 +63,18 @@ def _notes(fresh: Freshness, unknown: list[UnknownValues], today: dt.date) -> li
     elif fresh.missing_days:
         missing = sum((r.last - r.first).days + 1 for r in fresh.missing_days)
         covered = (fresh.covers.last - fresh.covers.first).days + 1
-        notes.append(
-            f"{missing} of the {covered} days in `covers` have no loaded export (`missing_days`)."
-            " Values that include them are incomplete, and one that is absent there is unknown,"
-            " not zero."
-        )
+        if ARRIVAL[metric] is Arrival.WITH_ITS_DAY:
+            notes.append(
+                f"{missing} of the {covered} days in `covers` have no loaded export"
+                " (`missing_days`). Values that include them are incomplete, and one that is"
+                " absent there is unknown, not zero."
+            )
+        else:
+            notes.append(
+                "The rows of this metric also change with exports after their period, and"
+                f" {missing} days that can matter have no loaded export (`missing_days`). Any value"
+                " can be incomplete, and one that is absent is unknown, not zero."
+            )
     if fresh.newest_day is None:
         notes.append("The platform has no loaded day at all.")
     elif fresh.stale:
@@ -86,11 +103,13 @@ def register(server: MCPServer, context: ServerContext) -> None:
         """Values of a governed metric per period and dimension, both dates included.
 
         Report `as_of` with any number, and everything in `notes`: they say when data is missing or
-        old. `as_of` is the latest loaded day in `covers`, the days the values include: whole
-        periods, so they can start before start_date and end after end_date. `missing_days` are the
-        days in `covers` with no loaded export; such a day can still hold a few hours of data.
-        `newest_day` is the latest loaded day of all the data; `stale` is true when it is more than
-        two days ago.
+        old. `covers` are the days asked for, in whole periods, so they can start before start_date
+        and end after end_date. `as_of` is the latest loaded day the values include, and
+        `missing_days` are the days with no loaded export that can leave them incomplete; such a
+        day can still hold a few hours of data. Both can be after `covers` for alerts, incidents,
+        notices, fines, seedling survival and carbon: later exports change the rows of a past
+        period. `newest_day` is the latest loaded day of all the data; `stale` is true when it is
+        more than two days ago.
 
         `columns` names the values in each of `rows`. Times are local, with no UTC offset. A period
         or group with no data has no row; a null dimension is a value the data does not know.
@@ -115,9 +134,15 @@ def register(server: MCPServer, context: ServerContext) -> None:
             stale=fresh.stale,
             build=context.catalog.build,
             unknown_values=result.unknown_values,
-            notes=_notes(fresh, result.unknown_values, today),
+            notes=_notes(metric, fresh, result.unknown_values, today),
             columns=list(result.columns),
-            rows=[[_cell(value, grain) for value in row] for row in result.rows],
+            rows=[
+                [
+                    _cell(value, column, grain)
+                    for column, value in zip(result.columns, row, strict=True)
+                ]
+                for row in result.rows
+            ],
         )
 
     add_tool(server, query_metric)

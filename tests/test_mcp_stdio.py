@@ -15,6 +15,8 @@ from fixtures.published import BUILD_ID, PUBLISHED_AT
 from fixtures.query import ARGUMENTS, NAME
 from mcp import Client, StdioServerParameters, stdio_client
 
+from governed_metrics_mcp.policy.allowlist import Metric
+
 TESTS_DIR = pathlib.Path(__file__).parent
 TIMEOUT_S = 60
 
@@ -41,16 +43,22 @@ def test_query_metric_takes_names_dates_and_filters(session) -> None:
 
     assert schema["required"] == ["metric", "grain", "start_date", "end_date"]
     assert set(schema["properties"]) == {*schema["required"], "dimensions", "filters"}
-    assert schema["$defs"]["Metric"]["enum"] == [
-        "bioguardia_patrol_minutes",
-        "bioguardia_naive_occupancy",
-    ]
+    assert schema["$defs"]["Metric"]["enum"] == list(Metric)
     assert schema["additionalProperties"] is False
 
 
 def test_the_description_says_what_not_in_counts(session) -> None:
     [tool] = [tool for tool in session[0].tools if tool.name == NAME]
     assert "`not_in` also counts rows whose value is unknown" in " ".join(tool.description.split())
+
+
+def test_the_description_says_when_later_exports_matter(session) -> None:
+    [tool] = [tool for tool in session[0].tools if tool.name == NAME]
+    text = " ".join(tool.description.split())
+    assert (
+        "Both can be after `covers` for alerts, incidents, notices, fines, seedling survival and"
+        " carbon: later exports change the rows of a past period."
+    ) in text
 
 
 def test_an_answer_has_its_values_as_of_day_gaps_and_build(session) -> None:

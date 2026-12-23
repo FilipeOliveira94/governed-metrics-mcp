@@ -22,7 +22,7 @@ Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/gove
 
 No dbt-core at run time, no warehouse connection when writing SQL, only public MetricFlow names, and no patches.
 
-Hour-grain metrics (the three patrol metrics) are refused unless the query groups by `metric_time__hour`. That avoids a MetricFlow range bug that would drop the last day's later hours (proof finding 1).
+Hour-grain metrics (the three patrol metrics) by a coarser grain get their time range as a filter on the hour, not as MetricFlow's own range. That avoids a MetricFlow bug that would drop the last day's later hours (proof finding 1). Until GMM-13 (2026-12-23) the adapter refused them unless the query grouped by `metric_time__hour`.
 
 ## Why
 

@@ -20,6 +20,12 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-22: Missing days are looked for in the days the values really cover. MetricFlow widens a range to whole periods, and a weekly metric by month counts each week in the month of its Monday. (GMM-11)
 - 2026-12-22: Column names come from the generated SQL: MetricFlow returns dimensions in its own order, not the request's. (GMM-11)
 - 2026-12-23: The server starts only on a manifest where the loaded days are written after every other table of ODP's semantic layer. ODP does this since ODP-201; before it, a Gold build that was running, or had failed halfway, could name a day that the values did not have. Filipe held GMM-11 until ODP fixed it. (GMM-11, GMM-31)
+- 2026-12-23: v0.1 serves 21 metrics and 11 dimensions, approved by Filipe. They cover every evaluation question that names a metric, except q22 (loaded days per source); q01 and q19 also need one value over a whole range (GMM-33). None needed a change in ODP. (GMM-13)
+- 2026-12-23: A metric whose rows change after their period (alerts, incidents, notices, fines, survival, carbon) is as of the newest loaded day, and a failed export after the period counts as missing. `ARRIVAL` in `policy/allowlist.py` says which metrics these are. No new answer field: `as_of` and `missing_days` have one meaning for every metric (Filipe). This narrows the GMM-11 rule that looks only at the days the values cover. (GMM-13)
+- 2026-12-23: The carbon surveys of a month come with the first export of the next month, so that day counts as missing until it is loaded. (GMM-13)
+- 2026-12-23: Patrol metrics are served at every grain. The hour-only rule was the adapter's guard against a MetricFlow bug, and made a weekly patrol answer by zone too long for the row limit. (GMM-13)
+- 2026-12-23: A zone is identified by its code. ODP-200 made it unique, and `zone_id` stays out of the allowlist. The reference SQL groups by `zone_id`, so two zones under one code fail the tests. (GMM-13)
+- 2026-12-23: Every metric has a hand-written statement in `tests/fixtures/reference.py`, compared with the server's answer at each grain and by each dimension, on DuckDB in CI and on Trino by hand. A metric without one fails CI. (GMM-13)
 
 ## Reports
 
@@ -40,7 +46,7 @@ None yet.
 
 - The data is synthetic and its history starts on 2026-11-26, with date gaps.
 - On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
-- The loaded days say that an export arrived, not that each table in it was complete. Monthly carbon surveys arrive with the first export of the next month, so the days of a month do not say whether its survey loaded; no carbon metric is served yet.
+- The loaded days say that an export arrived, not that each table in it was complete.
 - In Gold built at scale 1 before ODP-200, a zone code does not always name one zone: 765 codes of the largest reserve stand for two zones each, and an answer by zone merges them without saying so. Scale 0.1, which v0.1 uses, has none. Open: GMM-30.
 - The as-of day of rule 5 is only as right as ODP's record of loaded days (ODP-201). Three cases can still name a day that the values do not have, until the next good build: a `dbt build --select` by hand that includes the record but not a mart that failed before; `make live-gold` by hand after a Silver run that failed halfway and a `silver-checks` run by hand that passed; and a full rebuild that removes days, while it runs or after it failed halfway. The scheduled incremental builds cause none of them. The read-only user cannot see any of them, so an answer does not say it.
 - While a Gold build runs, or after one that failed, the values can already hold rows of a day that the answer calls missing. The answer says that they are incomplete.
@@ -49,6 +55,12 @@ None yet.
 - Days after the newest export count as missing, also when they are in the future.
 - Trino access control holds only on the machine that runs the ODP stack.
 - ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.
+
+- An answer about alerts, incidents, notices, fines, survival or carbon can list days as missing that changed nothing for it. The server knows which exports are loaded, not what a failed one held.
+- Such a metric's days before the first export count as missing. That is right: what happened then is not in the data. An answer on seedlings planted a year ago therefore always says that it can be incomplete.
+- An answer is per period, up to a year. Ratios, averages and distinct counts of two periods cannot be combined, so survival over all planting months has no single value yet (GMM-33).
+- Notices, fines, survival and carbon have no grain finer than a month, and camera, species and detection metrics none finer than a week: ODP's marts are built that way.
+- On Trino, the rule that takes the latest measured month of a carbon stock is not proven here: no zone of the ODP-201 Gold has two. DuckDB tests it, and ODP-190 checked it on its own data. ODP-187's history will have them.
 
 ## Risks
 

@@ -46,7 +46,6 @@ def test_the_approved_limits() -> None:
 
 @pytest.mark.parametrize("grain", list(Grain))
 def test_the_longest_range_passes_and_one_day_more_is_refused(grain) -> None:
-    # No allowlisted metric has a day grain, so the check runs on a made-up one with every grain.
     info = MetricInfo(OCCUPANCY, None, "ratio", (), tuple(Grain), None)
     longest = LIMITS.max_days[grain]
 
@@ -72,7 +71,8 @@ def test_no_grain_is_suggested_that_the_metric_or_the_range_does_not_allow(catal
         prepare_sql(request_(PATROL, Grain.HOUR, 92), catalog, Dialect.TRINO)
     assert str(hourly.value) == (
         "The range is 92 days; the limit at hour grain is 31 days."
-        " Ask for 31 days or fewer per request."
+        " Ask for 31 days or fewer per request, or use a coarser grain: day, week, month, quarter,"
+        " year."
     )
 
     every_grain = MetricInfo(OCCUPANCY, None, "ratio", (), tuple(Grain), None)
@@ -120,13 +120,15 @@ ON_ZONE = (MetricFilter(field=ZONE, operator=Operator.IN, values=("Z1",)),)
         (
             Limit.ROWS,
             request_(PATROL, Grain.HOUR, 31, ZONE),
-            f"{ROWS} To narrow the request: ask for a shorter range; or ask for fewer dimensions;"
-            " or filter by zone__zone_code.",
+            f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain (day,"
+            " week, month, quarter, year); or ask for fewer dimensions; or filter by"
+            " zone__zone_code.",
         ),
         (
             Limit.ROWS,
             request_(PATROL, Grain.HOUR, 31, ZONE, filters=ON_ZONE),
-            f"{ROWS} To narrow the request: ask for a shorter range; or ask for fewer dimensions.",
+            f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain (day,"
+            " week, month, quarter, year); or ask for fewer dimensions.",
         ),
         # Seven days in one week: a shorter range still reads and returns that week.
         (
