@@ -156,7 +156,7 @@ def test_columns_are_named_right_when_the_request_orders_them_otherwise(
     two = [reserve, "Parque Estadual Serra dos Bugios"]
     filters = [{"field": RESERVE, "operator": "in", "values": two}]
     found = ask(start_date=LAST, dimensions=[RESERVE, "zone__zone_code"], filters=filters)
-    # Pairs, because two reserves can have a zone with the same code.
+    # Pairs, because a zone code is not unique in ODP's data.
     zones = set(query(f"SELECT reserve_name, zone_code FROM {ZONES}"))  # noqa: S608
 
     rows = [dict(zip(found["columns"], row, strict=True)) for row in found["rows"]]

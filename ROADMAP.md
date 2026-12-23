@@ -29,6 +29,8 @@ Value: an agent answers BioGuardia questions from at least five governed metrics
 | [GMM-16](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/16) | Evaluation harness: governed tools against text-to-SQL | evals | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Md/- | Planned |
 | [GMM-17](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/17) | First recorded evaluation run and report | evals | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-18](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/18) | README: problem, architecture, results, limits, demo | evals | visibility | v0.1.0 Governed batch metrics for agents | Hi/- | Md/- | Planned |
+| [GMM-28](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/28) | Servers sharing the audit log leave empty lines | query-policy | fix | v0.1.0 Governed batch metrics for agents | Med/- | Sm/- | Planned |
+| [GMM-30](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/30) | A zone code can stand for two zones | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 
 ## Delivered
 

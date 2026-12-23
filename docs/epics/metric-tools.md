@@ -23,6 +23,7 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 ## Reports
 
 - [v0.0 proof](../proofs/v0.0.md): one governed metric over MCP, on DuckDB and Trino 484.
+- 2026-12-23 (GMM-11, `tests/integration/test_query_metric_trino.py` on Trino 484 with the ODP-175 Gold): all 4 tests passed. The failed export of 12 October 2026 was reported as missing, a reserve name with accents matched hand-written SQL, and the same name without them was reported as unknown. Each call took 0.2 to 2.1 s.
 
 ## User feedback
 
@@ -39,6 +40,7 @@ None yet.
 - The data is synthetic and its history starts on 2026-11-26, with date gaps.
 - On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
 - The loaded days say that an export arrived, not that each table in it was complete. Monthly carbon surveys arrive with the first export of the next month, so the days of a month do not say whether its survey loaded; no carbon metric is served yet.
+- A zone code does not always name one zone. At scale 1, 765 codes of the largest reserve stand for two zones each, and an answer by zone merges them without saying so. Open: GMM-30.
 - Days after the newest export count as missing, also when they are in the future.
 - Trino access control holds only on the machine that runs the ODP stack.
 - ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.
