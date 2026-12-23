@@ -39,7 +39,11 @@ def test_a_dimension_added_by_odp_is_not_served(tmp_path) -> None:
 
     catalog = load_catalog(write_published(tmp_path, published_files(manifest)))
 
-    for metric, info in catalog.metrics.items():
+    zoned = {
+        m: info for m, info in catalog.metrics.items() if Dimension.ZONE_CODE in info.dimensions
+    }
+    assert len(zoned) == len(Metric) - 2  # notices and fines have no zone
+    for metric, info in zoned.items():
         assert "zone__biome" in catalog.compiler.dimensions(metric)  # the plant took
         assert "zone__biome" not in info.dimensions
 

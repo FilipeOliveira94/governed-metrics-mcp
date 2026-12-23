@@ -307,18 +307,43 @@ def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
             "grain_note": published[name]["config"]["meta"]["grain"],
         }
 
-    zone = ["zone__zone_code", "zone__zone_type", "zone__reserve_name"]
+    zone = ["zone__zone_code", "zone__zone_type", "zone__reserve_name", "zone__uf"]
     species = ["species__scientific_name", "species__taxon_group"]
+    # An alert gets these from the incident it opened.
+    incident = ["incident__severity", "incident__incident_type"]
+    alert = [*zone, "alert__sensor", *incident]
+    detection = [*zone, *species, "species_activity__method"]
+    notice = ["enforcement_outcome__infraction_type"]
+    month = ["month", "quarter", "year"]
+    week, day = ["week", *month], ["day", "week", *month]
+    hour = ["hour", *day]
     answer = json.loads(json.dumps(result.structured_content))
     assert answer == {
         "build": {"id": BUILD_ID, "published_at": PUBLISHED_AT},
         "metrics": [
-            expected("bioguardia_patrol_minutes", "simple", zone, ["hour"]),
-            expected(
-                "bioguardia_naive_occupancy",
-                "ratio",
-                zone + species,
-                ["week", "month", "quarter", "year"],
-            ),
+            expected(f"bioguardia_{name}", kind, dimensions, grains)
+            for name, kind, dimensions, grains in [
+                ("patrol_minutes", "simple", zone, hour),
+                ("patrolled_zone_hours", "simple", zone, hour),
+                ("deforestation_alerts", "simple", alert, day),
+                ("confirmed_deforestation_alerts", "simple", alert, day),
+                ("mean_days_to_validation", "simple", alert, day),
+                ("incidents", "simple", zone + incident, day),
+                ("resolved_incidents", "simple", zone + incident, day),
+                ("mean_hours_to_resolution", "simple", zone + incident, day),
+                ("infraction_notices", "simple", notice, month),
+                ("fines_brl", "simple", notice, month),
+                ("seedling_survival_30d", "ratio", zone + species, month),
+                ("seedling_survival_90d", "ratio", zone + species, month),
+                ("seedling_survival_365d", "ratio", zone + species, month),
+                ("agb_carbon_stock_mg", "simple", zone, month),
+                ("total_carbon_stock_mg", "simple", zone, month),
+                ("naive_occupancy", "ratio", zone + species, week),
+                ("species_richness", "simple", detection, week),
+                ("acoustic_detections", "simple", detection, week),
+                ("camera_trap_detections", "simple", detection, week),
+                ("camera_images", "simple", zone, week),
+                ("blank_image_rate", "ratio", zone, week),
+            ]
         ],
     }

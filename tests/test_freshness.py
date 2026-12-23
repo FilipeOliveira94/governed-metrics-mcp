@@ -28,8 +28,10 @@ def days(first: str, last: str, without: tuple[str, ...] = ()) -> set[dt.date]:
     return {day(first) + n * DAY for n in range(count)} - {day(text) for text in without}
 
 
-def request(first: str, last: str, grain: Grain = Grain.HOUR) -> MetricRequest:
-    return MetricRequest(Metric.PATROL_MINUTES, grain, day(first), day(last))
+def request(
+    first: str, last: str, grain: Grain = Grain.DAY, metric: Metric = Metric.CAMERA_IMAGES
+) -> MetricRequest:
+    return MetricRequest(metric, grain, day(first), day(last))
 
 
 def ranges(found: list[DayRange]) -> list[tuple[str, str]]:
@@ -68,6 +70,66 @@ def test_as_of_and_missing_days(loaded, as_of, missing) -> None:
     assert fresh.as_of == (day(as_of) if as_of else None)
     assert ranges(fresh.missing_days) == missing
     assert fresh.newest_day == max(loaded, default=None)
+
+
+LOADED = days("10-01", "10-06", ("10-05",))
+SEPTEMBER = ("09-01", "09-30")
+
+
+@pytest.mark.parametrize(
+    ("metric", "first", "last", "loaded", "as_of", "missing"),
+    [
+        (Metric.CAMERA_IMAGES, *SEPTEMBER, LOADED, None, [SEPTEMBER]),
+        # The evening of 4 October also comes with the export of 5 October, which failed.
+        (Metric.PATROL_MINUTES, "10-01", "10-04", LOADED, "10-04", [("10-05", "10-05")]),
+        (Metric.PATROLLED_ZONE_HOURS, "10-01", "10-04", LOADED, "10-04", [("10-05", "10-05")]),
+        (Metric.PATROL_MINUTES, "10-01", "10-03", LOADED, "10-04", []),
+        (Metric.PATROL_MINUTES, "10-06", "10-06", LOADED, "10-06", [("10-07", "10-07")]),
+        (Metric.CAMERA_IMAGES, "10-01", "10-04", LOADED, "10-04", []),
+        (Metric.DAYS_TO_VALIDATION, *SEPTEMBER, LOADED, "10-06", [SEPTEMBER, ("10-05", "10-05")]),
+        # The days after the newest loaded one are missing too, as for any other metric.
+        (
+            Metric.INCIDENTS,
+            "10-01",
+            "10-31",
+            LOADED,
+            "10-06",
+            [("10-05", "10-05"), ("10-07", "10-31")],
+        ),
+        (Metric.INCIDENTS, "11-01", "11-02", LOADED, None, [("11-01", "11-02")]),
+        (Metric.INCIDENTS, "11-01", "11-02", set(), None, [("11-01", "11-02")]),
+        # September's surveys come with the export of 1 October.
+        (Metric.AGB_CARBON, *SEPTEMBER, days("08-01", "09-30"), "09-30", [("10-01", "10-01")]),
+        (Metric.AGB_CARBON, *SEPTEMBER, days("08-01", "10-01"), "10-01", []),
+        (Metric.SURVIVAL_90D, *SEPTEMBER, days("08-01", "09-30"), "09-30", []),
+        (Metric.AGB_CARBON, *SEPTEMBER, set(), None, [("09-01", "10-01")]),
+    ],
+    ids=[
+        "images_come_with_their_day",
+        "a_night_patrol_comes_with_the_next_day",
+        "and_so_do_its_zone_hours",
+        "the_next_day_is_in",
+        "the_next_day_is_not_in_yet",
+        "images_need_no_next_day",
+        "a_gap_after_the_period",
+        "a_partly_loaded_period",
+        "after_the_newest_day",
+        "nothing_loaded",
+        "the_survey_is_not_in",
+        "the_survey_is_in",
+        "only_carbon_waits_a_day",
+        "carbon_with_nothing_loaded",
+    ],
+)
+def test_exports_after_the_period_count_when_they_bring_its_rows(
+    metric, first, last, loaded, as_of, missing
+) -> None:
+    fresh = check_freshness(
+        request(first, last, Grain.DAY, metric), Grain.DAY, loaded, day("10-23")
+    )
+    assert (fresh.covers.first, fresh.covers.last) == (day(first), day(last))
+    assert fresh.as_of == (day(as_of) if as_of else None)
+    assert ranges(fresh.missing_days) == missing
 
 
 @pytest.mark.parametrize(

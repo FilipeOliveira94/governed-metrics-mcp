@@ -14,7 +14,7 @@ from fixtures.gold_duckdb import FAILED_EXPORTS, TODAY, build
 from fixtures.published import dbt_manifest
 from fixtures.query import answer, duckdb_context, fixture_catalog, total
 
-from governed_metrics_mcp.policy.allowlist import Dimension, Metric
+from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Dimension, Metric
 from governed_metrics_mcp.policy.prepare import EXPORT_SOURCE
 
 OCCUPANCY = {"metric": "bioguardia_naive_occupancy"}
@@ -90,14 +90,16 @@ def test_a_wider_period_is_named_and_checked_whole(context, grain, covers, as_of
 @pytest.mark.parametrize(
     ("first", "last", "as_of", "missing"),
     [
-        ("12-03", "12-04", "2026-12-04", []),
-        ("12-02", "12-03", "2026-12-03", [day_range("12-02", "12-02")]),
-        ("12-04", "12-07", "2026-12-07", [day_range("12-05", "12-06")]),
-        ("12-04", "12-06", "2026-12-04", [day_range("12-05", "12-06")]),
-        ("12-13", "12-20", "2026-12-14", [day_range("12-15", "12-20")]),
-        ("11-23", "11-26", "2026-11-26", [day_range("11-23", "11-24")]),
+        # The next day's export brings the last evening's hours, so it counts too.
+        ("12-03", "12-03", "2026-12-04", []),
+        ("12-03", "12-04", "2026-12-04", [day_range("12-05", "12-05")]),
+        ("12-02", "12-03", "2026-12-04", [day_range("12-02", "12-02")]),
+        ("12-04", "12-07", "2026-12-08", [day_range("12-05", "12-06")]),
+        ("12-04", "12-06", "2026-12-07", [day_range("12-05", "12-06")]),
+        ("12-13", "12-20", "2026-12-14", [day_range("12-15", "12-21")]),
+        ("11-23", "11-26", "2026-11-27", [day_range("11-23", "11-24")]),
         # 8 December is missing in the finance export only.
-        ("12-08", "12-08", "2026-12-08", []),
+        ("12-08", "12-08", "2026-12-09", []),
     ],
 )
 def test_missing_days_are_reported_wherever_they_are(context, first, last, as_of, missing) -> None:
@@ -108,12 +110,14 @@ def test_missing_days_are_reported_wherever_they_are(context, first, last, as_of
     assert any("no loaded export" in note for note in found["notes"]) is bool(missing)
 
 
-@pytest.mark.parametrize(("first", "last"), [("08-01", "08-31"), ("12-20", "12-31")])
-def test_a_range_without_data_is_unknown_and_not_zero(context, first, last) -> None:
+@pytest.mark.parametrize(
+    ("first", "last", "next_day"), [("08-01", "08-30", "08-31"), ("12-20", "12-30", "12-31")]
+)
+def test_a_range_without_data_is_unknown_and_not_zero(context, first, last, next_day) -> None:
     found = answer(context, start_date=f"2026-{first}", end_date=f"2026-{last}")
 
     assert (found["rows"], found["as_of"]) == ([], None)
-    assert found["missing_days"] == [day_range(first, last)]
+    assert found["missing_days"] == [day_range(first, next_day)]
     assert found["newest_day"] == "2026-12-14"
     [note] = found["notes"]
     assert "unknown, not zero" in note
@@ -123,20 +127,20 @@ def test_values_on_a_day_that_did_not_load_are_called_incomplete(context) -> Non
     """The export of 2 December failed, but 5 minutes of it came with the next one."""
     found = answer(context, start_date="2026-12-02", end_date="2026-12-02")
 
-    assert (total(found), found["as_of"]) == (5.0, None)
+    assert (total(found), found["as_of"]) == (5.0, "2026-12-03")
     [note] = found["notes"]
-    assert "Any value shown is incomplete" in note
+    assert "values that include such a day or the day before are incomplete" in note
 
 
 def test_a_loaded_day_without_rows_is_not_missing(context) -> None:
-    """Nobody patrolled on 3 and 4 December, and the answer does not blame the data."""
-    found = answer(context, start_date="2026-12-03", end_date="2026-12-04")
+    """Nobody patrolled on 3 December, and the answer does not blame the data."""
+    found = answer(context, start_date="2026-12-03", end_date="2026-12-03")
     assert (found["rows"], found["missing_days"], found["notes"]) == ([], [], [])
 
 
 def test_old_data_is_reported_for_any_range(context) -> None:
     late = dataclasses.replace(context, today=lambda: TODAY + dt.timedelta(days=1))
-    dates = {"start_date": "2026-12-03", "end_date": "2026-12-04"}
+    dates = {"start_date": "2026-12-03", "end_date": "2026-12-03"}
 
     assert (answer(context, **dates)["stale"], answer(late, **dates)["stale"]) == (False, True)
     assert answer(late, **dates)["notes"] == [
@@ -150,7 +154,7 @@ def test_an_empty_export_table_is_reported() -> None:
         found = answer(duckdb_context(fixture_catalog(), conn))
 
     assert (found["as_of"], found["newest_day"], found["stale"]) == (None, None, True)
-    assert found["missing_days"] == [day_range("11-30", "12-13")]
+    assert found["missing_days"] == [day_range("11-30", "12-14")]
     assert "no loaded day at all" in " ".join(found["notes"])
 
 
@@ -169,9 +173,9 @@ def test_a_build_in_progress_never_makes_an_answer_look_newer() -> None:
 
     assert running["rows"] == done["rows"]
     assert done["rows"][-1][0] == "2026-12-13T05:00:00"
-    assert (running["as_of"], done["as_of"]) == ("2026-12-10", "2026-12-13")
+    assert (running["as_of"], done["as_of"]) == ("2026-12-10", "2026-12-14")
     assert running["newest_day"] == "2026-12-10"
-    assert running["missing_days"][-1] == day_range("12-11", "12-13")
+    assert running["missing_days"][-1] == day_range("12-11", "12-14")
     assert "incomplete" in running["notes"][0]
 
 
@@ -242,8 +246,10 @@ def test_the_allowlisted_metrics_read_only_the_export_that_is_checked() -> None:
 
 
 def test_the_values_of_every_open_field_can_be_looked_up(context) -> None:
-    """For GMM-13: a new field without a closed list needs a table to look its values up in."""
+    """A field without a closed list needs a table to look its values up in."""
     for name in Dimension:
-        known = {TYPE: "core", "species__taxon_group": "bird"}.get(name, "Nowhere")
-        found = answer(context, **OCCUPANCY, grain="week", filters=[where(name, "in", known)])
+        info = next(i for i in context.catalog.metrics.values() if name in i.dimensions)
+        known = (FILTER_VALUES[name] or ("Nowhere",))[0]
+        filters = [where(name, "in", known)]
+        found = answer(context, metric=info.name, grain=info.grains[0], filters=filters)
         assert bool(found["unknown_values"]) is (known == "Nowhere"), name

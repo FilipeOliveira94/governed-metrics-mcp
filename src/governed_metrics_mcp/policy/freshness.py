@@ -10,7 +10,7 @@ import datetime as dt
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from governed_metrics_mcp.policy.allowlist import Grain
+from governed_metrics_mcp.policy.allowlist import ARRIVAL, Arrival, Grain
 from governed_metrics_mcp.policy.request import MetricRequest
 
 # A day's export arrives at 02:00 on the next day, so its age is 1, or 2 before the morning load.
@@ -39,13 +39,24 @@ class Freshness:
 def check_freshness(
     request: MetricRequest, finest: Grain, loaded: Collection[dt.date], today: dt.date
 ) -> Freshness:
-    """The state of the days behind an answer; `finest` is the metric's own grain."""
+    """The state of the days behind an answer; `finest` is the metric's own grain.
+
+    The rows of some metrics also come with exports after their period (`ARRIVAL`): the next day's
+    or any later one. The as-of day and the missing days count those exports too.
+    """
+    arrival = ARRIVAL[request.metric]
     covers = covered_days(request, finest)
     newest = max(loaded, default=None)
+    last = covers.last
+    if arrival in (Arrival.NEXT_DAY, Arrival.NEXT_MONTH):
+        last += _DAY
+    if arrival in (Arrival.CHANGES_LATER, Arrival.NEXT_MONTH) and newest is not None:
+        last = max(last, newest)
+    behind = DayRange(covers.first, last)
     return Freshness(
         covers=covers,
-        as_of=max((day for day in loaded if covers.first <= day <= covers.last), default=None),
-        missing_days=_missing(covers, loaded),
+        as_of=max((day for day in loaded if behind.first <= day <= behind.last), default=None),
+        missing_days=_missing(behind, loaded),
         newest_day=newest,
         stale=newest is None or (today - newest).days > MAX_AGE_DAYS,
     )

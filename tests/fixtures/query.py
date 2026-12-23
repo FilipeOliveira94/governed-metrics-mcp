@@ -63,6 +63,20 @@ def call(context: ServerContext, tool: str = NAME, **changes):
     return asyncio.run(session())
 
 
+def answers(context: ServerContext, requests: Sequence[dict]) -> list[dict]:
+    """The answers to many requests from one server, which saves starting it for each."""
+    server = create_server(context, TOOLS, scratch_log())
+
+    async def session():
+        async with Client(server) as client:
+            return [await client.call_tool(NAME, request) for request in requests]
+
+    results = asyncio.run(session())
+    for request, result in zip(requests, results, strict=True):
+        assert not result.is_error, (request, result.content)
+    return [result.structured_content for result in results]
+
+
 def answer(context: ServerContext, **changes) -> dict:
     result = call(context, **changes)
     assert not result.is_error, result.content

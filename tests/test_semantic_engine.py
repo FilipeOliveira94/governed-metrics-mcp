@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import pytest
+from fixtures.gold_duckdb import build
 from fixtures.proof import END, MANIFEST_PATH, PROOF_QUERIES, START
 from metricflow.protocols.sql_client import SqlEngine
 from metricflow.sql.render.trino import TrinoSqlPlanRenderer
@@ -76,9 +77,14 @@ def test_time_range_is_required_and_ordered(compiler) -> None:
 
 
 @pytest.mark.parametrize("group_by", [(), ("zone__reserve_name",), ("metric_time__day",)])
-def test_hour_grain_metric_without_hour_group_by_is_refused(compiler, group_by) -> None:
-    with pytest.raises(ValueError, match="bioguardia_patrol_minutes has an hour grain: group by"):
-        compiler.compile_sql(["bioguardia_patrol_minutes"], group_by, START, END, Dialect.TRINO)
+def test_an_hour_grain_metric_keeps_its_last_day_without_an_hour_group_by(
+    compiler, group_by
+) -> None:
+    """MetricFlow's own range ends at the last midnight there. Z3 has 7 minutes at 05:00 that day,
+    and Z1 has 200 at the midnight after it."""
+    sql = compiler.compile_sql(["bioguardia_patrol_minutes"], group_by, START, END, Dialect.DUCKDB)
+    with build() as conn:
+        assert sum(row[-1] for row in conn.execute(sql).fetchall()) == 117.5
 
 
 def test_measure_without_a_time_dimension_is_refused_at_load() -> None:

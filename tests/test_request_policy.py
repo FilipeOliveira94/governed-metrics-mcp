@@ -6,6 +6,7 @@ import asyncio
 import datetime as dt
 import json
 import pathlib
+import re
 
 import pytest
 from fixtures import query
@@ -15,7 +16,13 @@ from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
 
-from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Dimension, Grain, Metric
+from governed_metrics_mcp.policy.allowlist import (
+    FILTER_VALUES,
+    WHOLE_NUMBERS,
+    Dimension,
+    Grain,
+    Metric,
+)
 from governed_metrics_mcp.policy.audit import AuditLog
 from governed_metrics_mcp.policy.prepare import prepare_sql
 from governed_metrics_mcp.policy.refusal import Refusal
@@ -143,7 +150,7 @@ def unchecked_filter(**changes) -> MetricFilter:
     ("request_", "rule", "allowed"),
     [
         (unchecked(metric="secret_metric"), "metric", list(Metric)),
-        (unchecked(grain="secret_grain"), "grain", ["hour"]),
+        (unchecked(grain="secret_grain"), "grain", ["hour", "day"]),
         (unchecked(dimensions=("secret__name",)), "dimension", ["zone__zone_code"]),
         (
             unchecked(filters=(unchecked_filter(field="secret__name"),)),
@@ -241,9 +248,9 @@ def test_a_filter_value_is_quoted_without_the_pattern_in_front(dialect) -> None:
 
 @pytest.mark.parametrize("dimension", list(Dimension))
 def test_every_dimension_has_a_value_rule_and_can_be_filtered(catalog, dimension) -> None:
-    listed = FILTER_VALUES[dimension]  # a KeyError here: GMM-13 added a dimension without a rule
+    listed = FILTER_VALUES[dimension]  # a KeyError here: a new dimension has no rule
     value = listed[0] if listed else "Área de Proteção Ambiental Mata do Sabiá-Cinza 2"
-    info = catalog.metrics[Metric.NAIVE_OCCUPANCY]
+    info = next(info for info in catalog.metrics.values() if dimension in info.dimensions)
     request = MetricRequest(
         info.name,
         info.grains[0],
@@ -251,7 +258,17 @@ def test_every_dimension_has_a_value_rule_and_can_be_filtered(catalog, dimension
         END,
         filters=(MetricFilter(field=dimension, operator=Operator.IN, values=(value,)),),
     )
-    assert f"'{value}'" in prepare_sql(request, catalog, Dialect.TRINO)
+    literal = value if dimension in WHOLE_NUMBERS else f"'{value}'"
+    assert f" IN ({literal})" in prepare_sql(request, catalog, Dialect.TRINO)
+
+
+def test_a_whole_number_is_never_quoted_text_nor_sql() -> None:
+    """`where_filter` alone: a severity that is not a number cannot reach the SQL."""
+    severity = Dimension.INCIDENT_SEVERITY
+    item = unchecked_filter(field=severity, values=("1", "5"))
+    assert where_filter(item, Dialect.TRINO) == "({{ Dimension('incident__severity') }} IN (1, 5))"
+    with pytest.raises(ValueError, match="invalid literal"):
+        where_filter(unchecked_filter(field=severity, values=("1) OR (1=1",)), Dialect.TRINO)
 
 
 def test_a_filter_in_the_metric_definition_is_kept(tmp_path, conn) -> None:
@@ -288,4 +305,5 @@ def test_the_accepted_dates_work_at_every_grain(catalog, metric) -> None:
             assert f"'{day.year}-" in sql
         # The first day opens a week, month, quarter and year, so no period is cut.
         first = MetricRequest(metric, grain, FIRST_DATE, FIRST_DATE)
-        assert f"BETWEEN timestamp '{FIRST_DATE}" in prepare_sql(first, catalog, Dialect.TRINO)
+        opening = rf"(BETWEEN|>=) timestamp '{FIRST_DATE}"
+        assert re.search(opening, prepare_sql(first, catalog, Dialect.TRINO))
