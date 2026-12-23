@@ -23,6 +23,7 @@ The checks every request passes before any query reaches the warehouse.
 - 2026-12-22: When the line cannot be written, the client gets a fixed error instead of the answer, so no answer goes unlogged. A full disk stops the server from answering. Decided by Filipe. (GMM-10)
 - 2026-12-22: Log records on stderr leave out their text, for every library: the SDK, MetricFlow and the database clients put dates, SQL and values in messages and exceptions. Level, logger, exception types and places in the code stay. (GMM-10)
 - 2026-12-22: Refusal rules in the log come from a fixed list (`RULES` in `policy/audit.py`); any other is logged as `other`. Tools name their arguments `metric`, `dimensions` and `grain`, the names the log reads. (GMM-10)
+- 2026-12-22: Each write to the audit log holds a file lock (`flock`), so servers can share the file. It waits at most 1 s, then fails like any other write: a suspended server must not freeze the others. `flock` binds only servers that ask for it and may not reach other machines on a network drive. (GMM-28)
 
 ## Reports
 

@@ -8,14 +8,17 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import fcntl
 import json
 import logging
+import multiprocessing
 import os
 import pathlib
 import re
 import stat
 import subprocess
 import sys
+import time
 
 import pytest
 from fixtures.audited_server import FILE_SIZE_VARIABLE, LOG_VARIABLE, SECRET_VARIABLE
@@ -348,6 +351,49 @@ def test_two_servers_can_share_the_file(tmp_path) -> None:
             for session, request_id in sent:
                 session.receive(request_id)
     assert [line["outcome"] for line in entries(tmp_path)] == ["answered"] * 40
+
+
+def write_lines(path: pathlib.Path, writer: int, count: int, start) -> None:
+    log = AuditLog(path)
+    start.wait(60)
+    for number in range(count):
+        log.write({"writer": writer, "number": number, "padding": "x" * 230})
+
+
+def test_writers_at_the_same_time_leave_only_whole_lines(tmp_path) -> None:
+    """GMM-28: a check while another append crossed a page saw no newline and added one."""
+    writers, count = 4, 5_000
+    spawn = multiprocessing.get_context("spawn")
+    start = spawn.Barrier(writers)
+    path = tmp_path / "audit.jsonl"
+    processes = [
+        spawn.Process(target=write_lines, args=(path, writer, count, start))
+        for writer in range(writers)
+    ]
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join(60)
+    assert [process.exitcode for process in processes] == [0] * writers
+
+    lines = path.read_text().splitlines()
+    assert lines.count("") == 0
+    written = [(entry["writer"], entry["number"]) for entry in map(json.loads, lines)]
+    assert sorted(written) == [(w, n) for w in range(writers) for n in range(count)]
+
+
+def test_a_lock_that_is_never_released_fails_the_write_instead_of_hanging(tmp_path) -> None:
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path)
+    with path.open() as other:
+        fcntl.flock(other, fcntl.LOCK_EX)
+        started = time.monotonic()
+        with pytest.raises(AuditError, match="another server"):
+            log.write({"n": "blocked"})
+        assert 0.9 < time.monotonic() - started < 10
+        assert path.read_text() == ""
+    log.write({"n": "free"})
+    assert path.read_text() == '{"n":"free"}\n'
 
 
 def test_the_file_is_private_and_its_folder_is_created(tmp_path) -> None:
