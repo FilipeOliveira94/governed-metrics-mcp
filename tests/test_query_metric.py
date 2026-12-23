@@ -12,12 +12,13 @@ import itertools
 import pytest
 from fixtures.gold_duckdb import FAILED_EXPORTS, TODAY, build
 from fixtures.published import dbt_manifest
-from fixtures.query import answer, duckdb_context, fixture_catalog, total
+from fixtures.query import answer, by_group, duckdb_context, fixture_catalog, total
 
 from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Dimension, Metric
 from governed_metrics_mcp.policy.prepare import EXPORT_SOURCE
 
 OCCUPANCY = {"metric": "bioguardia_naive_occupancy"}
+WHOLE = {"grain": "whole_range"}
 CODE, TYPE, RESERVE = "zone__zone_code", "zone__zone_type", "zone__reserve_name"
 
 
@@ -85,6 +86,85 @@ def test_a_wider_period_is_named_and_checked_whole(context, grain, covers, as_of
     assert found["as_of"] == as_of
     assert [row[0] for row in found["rows"]] == [row[0] for row in rows]
     assert [row[1] for row in found["rows"]] == pytest.approx([row[1] for row in rows], abs=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("metric", "first", "last", "value"),
+    [
+        # A sum: 30 + 15.5 + 60 + 5, and 7 at 05:00 on the last day.
+        ("patrol_minutes", "2026-11-30", "2026-12-13", 117.5),
+        # A ratio: 14 of 42 camera days, not the mean of two weeks (6 of 28, 8 of 14).
+        ("naive_occupancy", "2026-11-30", "2026-12-13", 14 / 42),
+        # An average: 4, 11, 6, 3 and 1 days; one alert waits.
+        ("mean_days_to_validation", "2026-11-01", "2026-12-13", 5.0),
+        # A distinct count: three species, two of them in both weeks.
+        ("species_richness", "2026-11-30", "2026-12-13", 3.0),
+        # A stock: Z1 and Z3 as measured in December, Z2 in November; not Z1's November, and not
+        # what Z3 has in January.
+        ("total_carbon_stock_mg", "2026-11-01", "2026-12-31", 110.0 + 50.0 + 70.0),
+    ],
+)
+def test_a_whole_range_has_one_value(context, metric, first, last, value) -> None:
+    name = f"bioguardia_{metric}"
+    found = answer(context, metric=name, **WHOLE, start_date=first, end_date=last)
+
+    assert (found["grain"], found["columns"]) == ("whole_range", [name])
+    assert found["rows"] == [[pytest.approx(value, abs=1e-9)]]
+    assert found["covers"] == {"first": first, "last": last}
+
+
+def test_a_whole_range_by_zone_has_one_row_per_zone_and_keeps_the_filters(context) -> None:
+    zones = {"Z1": 30.0, "Z2": 15.5, "Z3": 67.0, None: 5.0}
+    assert by_group(answer(context, **WHOLE, dimensions=[CODE])) == zones
+
+    kept, left = (
+        answer(context, **WHOLE, filters=[where(CODE, operator, "Z1", "Z2")])["rows"]
+        for operator in ("in", "not_in")
+    )
+    # The zone that the zone table does not have is in the second.
+    assert (kept, left) == ([[45.5]], [[72.0]])
+
+
+def test_a_whole_range_with_nothing_recorded_is_null_without_a_note(context) -> None:
+    """Its days and the next are loaded, so the null is not the data's fault."""
+    found = answer(context, **WHOLE, start_date="2026-12-03", end_date="2026-12-03")
+    assert (found["rows"], found["missing_days"], found["notes"]) == ([[None]], [], [])
+
+
+# Every planting month that a request may cover.
+PLANTED = {"start_date": "2022-01-01", "end_date": "2026-12-31"}
+
+
+def survival(context, days: int, **changes) -> dict:
+    name = f"bioguardia_seedling_survival_{days}d"
+    return answer(context, metric=name, **WHOLE, **PLANTED, **changes)
+
+
+def test_the_question_about_patrols_and_survival_in_the_same_zones(context) -> None:
+    """Evaluation question q01, on the fixture: the zones where patrols fell most, and their
+    90-day survival over every planting month: each, together, and against all zones."""
+    weeks = (("2026-11-30", "2026-12-06"), ("2026-12-07", "2026-12-13"))
+    before, after = (
+        by_group(answer(context, **WHOLE, start_date=first, end_date=last, dimensions=[CODE]))
+        for first, last in weeks
+    )
+    change = {zone: after.get(zone, 0) - minutes for zone, minutes in before.items() if zone}
+    fell_most = sorted(change, key=change.get)[:2]
+    assert {zone: change[zone] for zone in fell_most} == {"Z3": -53.0, "Z1": -30.0}
+
+    these = [where(CODE, "in", *fell_most)]
+    each = by_group(survival(context, 90, dimensions=[CODE], filters=these))
+    assert each == pytest.approx({"Z1": 180 / 300, "Z3": 40 / 50})
+    assert survival(context, 90, filters=these)["rows"] == [[pytest.approx(220 / 350)]]
+    assert survival(context, 90)["rows"] == [[pytest.approx(370 / 650)]]
+
+
+def test_the_question_about_survival_in_one_zone(context) -> None:
+    """Evaluation question q19, on the fixture: one zone, at each check, over every month."""
+    found = [
+        survival(context, days, filters=[where(CODE, "in", "Z1")])["rows"] for days in (30, 90, 365)
+    ]
+    assert found == [[[pytest.approx(value)]] for value in (280 / 300, 180 / 300, 60 / 100)]
 
 
 @pytest.mark.parametrize(

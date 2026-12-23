@@ -314,7 +314,7 @@ def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
     alert = [*zone, "alert__sensor", *incident]
     detection = [*zone, *species, "species_activity__method"]
     notice = ["enforcement_outcome__infraction_type"]
-    month = ["month", "quarter", "year"]
+    month = ["month", "quarter", "year", "whole_range"]
     week, day = ["week", *month], ["day", "week", *month]
     hour = ["hour", *day]
     answer = json.loads(json.dumps(result.structured_content))

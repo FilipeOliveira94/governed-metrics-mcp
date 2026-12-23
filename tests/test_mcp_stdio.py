@@ -81,7 +81,8 @@ def test_an_answer_has_its_values_as_of_day_gaps_and_build(session) -> None:
         "notes": [
             "Days with no loaded export: 3 (`missing_days`). A day's export also brings the hours"
             " before midnight of patrols that ended on it, so values that include such a day or the"
-            " day before are incomplete, and one that is absent there is unknown, not zero."
+            " day before are incomplete, and one that is null, absent or 0 there is unknown, not"
+            " zero."
         ],
         "columns": ["metric_time__hour", "bioguardia_patrol_minutes"],
         "rows": [

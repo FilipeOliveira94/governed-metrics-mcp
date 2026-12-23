@@ -32,7 +32,8 @@ def request_(metric, grain, days, *dimensions, filters=()) -> MetricRequest:
 
 
 def test_the_approved_limits() -> None:
-    """Filipe approved these on 2026-12-22; a change is a decision, not a refactoring."""
+    """Filipe approved these on 2026-12-22, and the whole range on 2026-12-23; a change is a
+    decision, not a refactoring."""
     assert dict(LIMITS.max_days) == {
         "hour": 31,
         "day": 366,
@@ -40,6 +41,7 @@ def test_the_approved_limits() -> None:
         "month": 1830,
         "quarter": 1830,
         "year": 1830,
+        "whole_range": 1830,
     }
     assert (LIMITS.max_rows, LIMITS.timeout_seconds, LIMITS.max_scan_bytes) == (5000, 30, 10**9)
 
@@ -72,11 +74,17 @@ def test_no_grain_is_suggested_that_the_metric_or_the_range_does_not_allow(catal
     assert str(hourly.value) == (
         "The range is 92 days; the limit at hour grain is 31 days."
         " Ask for 31 days or fewer per request, or use a coarser grain: day, week, month, quarter,"
-        " year."
+        " year, whole_range."
+    )
+    with pytest.raises(Refusal) as whole:
+        prepare_sql(request_(PATROL, Grain.WHOLE_RANGE, 2000), catalog, Dialect.TRINO)
+    assert str(whole.value) == (
+        "The range is 2,000 days; the limit at whole_range grain is 1,830 days."
+        " Ask for 1,830 days or fewer per request."
     )
 
     every_grain = MetricInfo(OCCUPANCY, None, "ratio", (), tuple(Grain), None)
-    with pytest.raises(Refusal, match=r"coarser grain: week, month, quarter, year\."):
+    with pytest.raises(Refusal, match=r"coarser grain: week, month, quarter, year, whole_range\."):
         check_range(request_(OCCUPANCY, Grain.HOUR, 400), every_grain, LIMITS)
     with pytest.raises(Refusal) as too_long:
         check_range(request_(OCCUPANCY, Grain.HOUR, 2000), every_grain, LIMITS)
@@ -114,21 +122,21 @@ ON_ZONE = (MetricFilter(field=ZONE, operator=Operator.IN, values=("Z1",)),)
             Limit.ROWS,
             request_(OCCUPANCY, Grain.WEEK, 84, ZONE, SPECIES),
             f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain"
-            " (month, quarter, year); or ask for fewer dimensions; or filter by zone__zone_code"
-            " or species__scientific_name.",
+            " (month, quarter, year, whole_range); or ask for fewer dimensions; or filter by"
+            " zone__zone_code or species__scientific_name.",
         ),
         (
             Limit.ROWS,
             request_(PATROL, Grain.HOUR, 31, ZONE),
             f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain (day,"
-            " week, month, quarter, year); or ask for fewer dimensions; or filter by"
+            " week, month, quarter, year, whole_range); or ask for fewer dimensions; or filter by"
             " zone__zone_code.",
         ),
         (
             Limit.ROWS,
             request_(PATROL, Grain.HOUR, 31, ZONE, filters=ON_ZONE),
             f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain (day,"
-            " week, month, quarter, year); or ask for fewer dimensions.",
+            " week, month, quarter, year, whole_range); or ask for fewer dimensions.",
         ),
         # Seven days in one week: a shorter range still reads and returns that week.
         (
@@ -152,8 +160,33 @@ ON_ZONE = (MetricFilter(field=ZONE, operator=Operator.IN, values=("Z1",)),)
             Limit.ROWS,
             request_(OCCUPANCY, Grain.WEEK, 84, SPECIES, filters=ON_ZONE * MAX_FILTERS),
             f"{ROWS} To narrow the request: ask for a shorter range; or use a coarser grain"
-            " (month, quarter, year); or ask for fewer dimensions.",
+            " (month, quarter, year, whole_range); or ask for fewer dimensions.",
         ),
+        # Each row is a group already, whatever the range.
+        (
+            Limit.ROWS,
+            request_(OCCUPANCY, Grain.WHOLE_RANGE, 84, ZONE, SPECIES),
+            f"{ROWS} To narrow the request: ask for fewer dimensions; or filter by"
+            " zone__zone_code or species__scientific_name.",
+        ),
+        (
+            Limit.TIMEOUT,
+            request_(OCCUPANCY, Grain.WHOLE_RANGE, 84),
+            f"{TIME} To narrow the request: ask for a shorter range.",
+        ),
+        # The same for 8 days in two weeks, but not for 7 in one, or for one day of patrols.
+        (
+            Limit.SCAN,
+            request_(OCCUPANCY, Grain.WHOLE_RANGE, 8),
+            f"{SCAN} To narrow the request: ask for a shorter range.",
+        ),
+        (Limit.SCAN, request_(OCCUPANCY, Grain.WHOLE_RANGE, 7), SCAN + STUCK),
+        (
+            Limit.SCAN,
+            request_(PATROL, Grain.WHOLE_RANGE, 2),
+            f"{SCAN} To narrow the request: ask for a shorter range.",
+        ),
+        (Limit.SCAN, request_(PATROL, Grain.WHOLE_RANGE, 1), SCAN + STUCK),
         # Without the dimension, the filter still reads its column.
         (Limit.SCAN, request_(PATROL, Grain.HOUR, 1, ZONE, filters=ON_ZONE), SCAN + STUCK),
         (

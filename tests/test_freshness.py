@@ -146,6 +146,11 @@ def test_exports_after_the_period_count_when_they_bring_its_rows(
         (Grain.MONTH, Grain.WEEK, ("2026-12-07", "2027-01-03")),
         (Grain.QUARTER, Grain.WEEK, ("2026-10-05", "2027-01-03")),
         (Grain.YEAR, Grain.WEEK, ("2026-01-05", "2027-01-03")),
+        # A whole range is as wide as the metric's own periods make it.
+        (Grain.WHOLE_RANGE, Grain.HOUR, ("2026-12-02", "2026-12-09")),
+        (Grain.WHOLE_RANGE, Grain.DAY, ("2026-12-02", "2026-12-09")),
+        (Grain.WHOLE_RANGE, Grain.WEEK, ("2026-11-30", "2026-12-13")),
+        (Grain.WHOLE_RANGE, Grain.MONTH, ("2026-12-01", "2026-12-31")),
     ],
 )
 def test_the_answer_covers_whole_periods(grain, finest, covers) -> None:

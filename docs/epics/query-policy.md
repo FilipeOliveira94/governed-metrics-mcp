@@ -26,6 +26,7 @@ The checks every request passes before any query reaches the warehouse.
 - 2026-12-22: One answer runs up to 7 queries, one after the other: the loaded days, the metric, and one for each filter on a zone code, reserve or species. All of them go through `prepare.py` and `run_request`, with the row, time and scan limits on each. When one of the server's own checks passes a limit, the call is refused, because an answer without its as-of day breaks rule 5. (GMM-11)
 - 2026-12-22: The check of which filter values exist has no time range, the one exception to rule 4: the zone and species tables have no date. It looks up at most 20 values. Without it, a misspelt zone would read the same as a zone with no patrols. Decided by Filipe. (GMM-11)
 - 2026-12-22: Each write to the audit log holds a file lock (`flock`), so servers can share the file. It waits at most 1 s, then fails like any other write: a suspended server must not freeze the others. `flock` binds only servers that ask for it and may not reach other machines on a network drive. (GMM-28)
+- 2026-12-23: The grain `whole_range` has the 1,830-day limit of the grains from week to year. When such an answer has too many rows, the refusal suggests fewer dimensions or a filter, not a shorter range, because each row is a group. Approved by Filipe. (GMM-33)
 
 ## Reports
 

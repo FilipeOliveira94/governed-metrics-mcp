@@ -83,12 +83,20 @@ def widest(catalog, metric: Metric) -> MetricRequest:
     return MetricRequest(metric, grain, FIRST_DAYS[grain], LAST_EXPORT, info.dimensions)
 
 
+def longest(catalog, metric: Metric) -> MetricRequest:
+    """One value for as many days as a request may ask for."""
+    days = LIMITS.max_days[Grain.WHOLE_RANGE]
+    first = LAST_EXPORT - dt.timedelta(days=days - 1)
+    return MetricRequest(metric, Grain.WHOLE_RANGE, first, LAST_EXPORT)
+
+
+@pytest.mark.parametrize("ask", [widest, longest])
 @pytest.mark.parametrize("metric", list(Metric))
-def test_the_widest_request_reads_far_less_than_the_scan_limit(catalog, metric) -> None:
+def test_the_widest_request_reads_far_less_than_the_scan_limit(catalog, metric, ask) -> None:
     seen: dict = {}
     conn = connect()
     cursor = conn.cursor(stats_callback=seen.update)
-    cursor.execute(prepare_sql(widest(catalog, metric), catalog, Dialect.TRINO))
+    cursor.execute(prepare_sql(ask(catalog, metric), catalog, Dialect.TRINO))
     rows = cursor.fetchall()
 
     print(f"{metric}: {len(rows)} rows, {seen['physicalInputBytes']:,} bytes read")

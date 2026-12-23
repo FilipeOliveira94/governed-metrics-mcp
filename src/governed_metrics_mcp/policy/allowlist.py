@@ -57,12 +57,15 @@ class Dimension(StrEnum):
 
 
 class Grain(StrEnum):
+    """`whole_range` is one value for all the days asked for; any other is one value per period."""
+
     HOUR = "hour"
     DAY = "day"
     WEEK = "week"
     MONTH = "month"
     QUARTER = "quarter"
     YEAR = "year"
+    WHOLE_RANGE = "whole_range"
 
 
 class Arrival(StrEnum):

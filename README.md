@@ -44,13 +44,15 @@ The definitions are the platform's; `list_metrics` gives them in full. Each metr
 
 "Zone" is the zone's code or type, its reserve or its state; "species" is the scientific name or the taxon group. Any coarser grain works too, up to a year.
 
+The grain `whole_range` gives one value for all the days asked for, up to 1,830, or one per group. Ratios, averages, distinct counts and carbon stock need it: their values for several months cannot be added up or averaged. A carbon stock takes each zone's latest measured month in the range.
+
 ## What an answer says about its data
 
 The platform loads one export per day, and some days fail. `query_metric` checks which days are loaded each time, so every answer has:
 
 | Field | Meaning |
 | --- | --- |
-| `covers` | The days the values include. MetricFlow widens a range to whole periods, so a week or a year is always counted whole |
+| `covers` | The days the values include. MetricFlow widens a range to whole periods, so a week or a year is always counted whole. At `whole_range` it widens to the metric's finest grain, so patrols, alerts and incidents keep the exact days |
 | `as_of` | The latest loaded day the values include; null when there is none |
 | `missing_days` | The days with no loaded export that can leave the values incomplete. Such a day can still hold a few hours that came with another day's export |
 | `newest_day`, `stale` | The latest loaded day of all the data, and whether it is more than 2 days ago |
@@ -60,7 +62,7 @@ The platform loads one export per day, and some days fail. `query_metric` checks
 
 For cameras and detections, both are inside `covers`. For patrols they reach one day further, because the export of the day a patrol ended also brings its hours before midnight. Alerts, incidents, notices, fines, seedling survival and carbon also change with later exports: an alert of September is validated in October. For those, `as_of` is the newest loaded day, and a day that failed after the period is in `missing_days` too.
 
-A period with no data has no row. On a loaded day that means nothing was recorded; on a missing day it means nobody knows.
+A period with no data has no row; `whole_range` without dimensions has one row, with null, or 0 for species richness. On a loaded day that means nothing was recorded; on a missing day it means nobody knows.
 
 ## Audit log
 

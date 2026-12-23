@@ -78,9 +78,10 @@ def lineage(answer) -> tuple[list[tuple[str, bool]], int]:
     return [(m["table"], m["read_directly"]) for m in models], answer["lineage"]["outside_gold"]
 
 
+@pytest.mark.parametrize("grain", [Grain.HOUR, Grain.WHOLE_RANGE])
 @pytest.mark.parametrize("dialect", list(Dialect))
-def test_the_answer_is_the_definition_and_the_sql_of_a_query(catalog, dialect) -> None:
-    answer = explain(catalog, dialect, dimensions=["zone__zone_code"], filters=[CORE])
+def test_the_answer_is_the_definition_and_the_sql_of_a_query(catalog, dialect, grain) -> None:
+    answer = explain(catalog, dialect, grain=grain, dimensions=["zone__zone_code"], filters=[CORE])
 
     listed = call(catalog, "list_metrics").structured_content
     [definition] = [m for m in listed["metrics"] if m["name"] == "bioguardia_patrol_minutes"]
@@ -88,7 +89,7 @@ def test_the_answer_is_the_definition_and_the_sql_of_a_query(catalog, dialect) -
     assert answer["definition"] == definition
     request = MetricRequest(
         Metric.PATROL_MINUTES,
-        Grain.HOUR,
+        grain,
         dt.date.fromisoformat(query.ARGUMENTS["start_date"]),
         dt.date.fromisoformat(query.ARGUMENTS["end_date"]),
         (Dimension.ZONE_CODE,),
@@ -102,8 +103,9 @@ def test_the_answer_is_the_definition_and_the_sql_of_a_query(catalog, dialect) -
     assert shown == queried
 
 
-def test_the_sql_gives_the_number(catalog) -> None:
-    sql = explain(catalog, Dialect.DUCKDB, filters=[CORE])["sql"]
+@pytest.mark.parametrize("grain", [Grain.HOUR, Grain.WHOLE_RANGE])
+def test_the_sql_gives_the_number(catalog, grain) -> None:
+    sql = explain(catalog, Dialect.DUCKDB, grain=grain, filters=[CORE])["sql"]
     with build() as conn:
         assert sum(row[-1] for row in conn.execute(sql).fetchall()) == 97.0  # by hand, as in GMM-8
 

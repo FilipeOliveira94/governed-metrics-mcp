@@ -23,6 +23,7 @@ _MAX_DAYS = {
     Grain.MONTH: _FIVE_YEARS,
     Grain.QUARTER: _FIVE_YEARS,
     Grain.YEAR: _FIVE_YEARS,
+    Grain.WHOLE_RANGE: _FIVE_YEARS,
 }
 
 
@@ -77,7 +78,10 @@ def limit_refusal(
     """The refusal for a query that passed a limit, with the ways to narrow this request."""
     reached = _reached(limit, limits)
     ways = []
-    if _period(request.start_date, request.grain) != _period(request.end_date, request.grain):
+    grain = request.widened_to(info.grains[0])
+    periods = _period(request.start_date, grain) != _period(request.end_date, grain)
+    # Without a period, each row is a group: a shorter range has about as many.
+    if periods and not (limit is Limit.ROWS and request.grain is Grain.WHOLE_RANGE):
         ways.append("ask for a shorter range")
         # A coarser grain returns fewer rows but reads as much data.
         if limit is Limit.ROWS and (coarser := _coarser(request, info)):
