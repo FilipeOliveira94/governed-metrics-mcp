@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import Any
 
 from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Dimension, Grain, Metric
 from governed_metrics_mcp.semantic.engine import MetricCompiler
@@ -47,12 +48,18 @@ class Catalog:
     lineage: LineageIndex
 
 
+def _table(owner: Any) -> str:
+    """The table of a semantic model or a time spine."""
+    relation = owner.node_relation
+    return f"{relation.database}.{relation.schema_name}.{relation.alias}"
+
+
 def _tables(compiler: MetricCompiler) -> set[str]:
     """Every table the semantic manifest names, time spines included."""
     manifest = compiler.manifest
-    owners = (*manifest.semantic_models, *manifest.project_configuration.time_spines)
-    relations = [owner.node_relation for owner in owners]
-    return {f"{r.database}.{r.schema_name}.{r.alias}" for r in relations}
+    return set(
+        map(_table, (*manifest.semantic_models, *manifest.project_configuration.time_spines))
+    )
 
 
 def _check_columns(compiler: MetricCompiler) -> None:
@@ -87,29 +94,21 @@ def _check_export_days(compiler: MetricCompiler) -> None:
         raise ManifestError(f"{EXPORT_DAYS_METRIC} is not a metric per day")
 
 
-def _metric_tables(compiler: MetricCompiler, name: str) -> set[str]:
-    """The tables a metric's own values come from, without the ones it is grouped by."""
-    manifest = compiler.manifest
-    [metric] = [metric for metric in manifest.metrics if metric.name == name]
-    inputs = {measure.name for measure in metric.type_params.input_measures}
-    relations = [
-        model.node_relation
-        for model in manifest.semantic_models
-        if inputs.intersection(measure.name for measure in model.measures)
-    ]
-    return {f"{r.database}.{r.schema_name}.{r.alias}" for r in relations}
-
-
 def _check_build_order(compiler: MetricCompiler, lineage: LineageIndex) -> None:
-    """ODP must write the export days after every table with served values (ODP-201).
+    """ODP must write the export days after every table a metric or dimension reads (ODP-201).
 
     Otherwise a Gold build that is running, or that failed halfway, names a day that the values do
     not have, and the answer's as-of day is wrong.
     """
-    days = _metric_tables(compiler, EXPORT_DAYS_METRIC)
+    manifest = compiler.manifest
+    [metric] = [metric for metric in manifest.metrics if metric.name == EXPORT_DAYS_METRIC]
+    [landed] = metric.type_params.input_measures
+    measures = {
+        _table(model): {m.name for m in model.measures} for model in manifest.semantic_models
+    }
+    days = [table for table, names in measures.items() if landed.name in names]
     before = {model.table for model in lineage.behind(days).models}
-    served = set().union(*(_metric_tables(compiler, name) for name in Metric))
-    if late := sorted(served - before):
+    if late := sorted(set(measures) - before):
         raise ManifestError(
             f"{MANIFEST_FILE}: this Gold build can name a day as loaded before it is in"
             f" {', '.join(late)}"

@@ -73,8 +73,9 @@ def run_request(
 ) -> RequestResult:
     """The rows for a request inside every limit; raises `Refusal` for any other.
 
-    The loaded days are read first, and a Gold build writes them last. So a build that is running,
-    or that failed halfway, can make the answer look older than its values, not newer.
+    The loaded days are read first, and a scheduled Gold build writes them last. So one that is
+    running, or that failed halfway, can make the answer look older than its values, not newer.
+    `docs/epics/metric-tools.md` ("Limitations") has the builds by hand that still can.
     """
     catalog, dialect = context.catalog, context.dialect
     sql = prepare_sql(request, catalog, dialect, limits)

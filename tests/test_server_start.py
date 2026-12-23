@@ -170,6 +170,11 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
             "can name a day as loaded before it is in"
             " iceberg_readonly.bioguardia_biodiversity.mart_bioguardia_camera_occupancy",
         ),
+        (
+            lambda: published_files(dbt=loaded_days_before("dim_bioguardia_zones")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_shared.dim_bioguardia_zones",
+        ),
     ],
     ids=[
         "run_not_json",
@@ -194,6 +199,7 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
         "parent_without_a_node",
         "loaded_days_before_patrols",
         "loaded_days_before_occupancy",
+        "loaded_days_before_zones",
     ],
 )
 def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
