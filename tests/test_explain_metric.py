@@ -19,6 +19,7 @@ from fixtures.published import (
     published_files,
     write_published,
 )
+from fixtures.scratch_log import scratch_log
 from mcp import Client, StdioServerParameters, stdio_client
 
 from governed_metrics_mcp.policy.allowlist import Dimension, Grain, Metric
@@ -53,7 +54,9 @@ def never(sql: str):
 
 def call(catalog, tool="explain_metric", dialect=Dialect.TRINO, **arguments):
     server = create_server(
-        ServerContext(catalog, dialect, never), [list_metrics.register, explain_metric.register]
+        ServerContext(catalog, dialect, never),
+        [list_metrics.register, explain_metric.register],
+        scratch_log(),
     )
 
     async def session():
@@ -192,15 +195,19 @@ def test_a_range_past_the_limit_is_refused(catalog) -> None:
     assert "the limit at hour grain is 31 days" in result.content[0].text
 
 
-def test_a_filter_value_is_in_the_answer_and_not_on_stderr(tmp_path) -> None:
-    """On the real entry point: the SQL goes to the caller that sent the value, and nowhere else."""
+def test_a_filter_value_is_in_the_answer_and_nowhere_else(tmp_path) -> None:
+    """On the real entry point: not on stderr, in the audit log or in any other file."""
+    audit_log = tmp_path / "audit.jsonl"
     published = tmp_path / "published"
     published.mkdir()
     write_published(published)
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "governed_metrics_mcp"],
-        env={"GOVERNED_METRICS_MANIFEST_DIR": str(published)},
+        env={
+            "GOVERNED_METRICS_MANIFEST_DIR": str(published),
+            "GOVERNED_METRICS_AUDIT_LOG": str(audit_log),
+        },
     )
     planted = {"field": "zone__zone_code", "operator": "in", "values": ["Planted O'Value"]}
     refused = planted | {"field": "zone__zone_type"}
@@ -220,6 +227,11 @@ def test_a_filter_value_is_in_the_answer_and_not_on_stderr(tmp_path) -> None:
     assert turned_down.is_error
     stderr = (tmp_path / "stderr").read_text()
     assert "Planted" not in stderr
+    logged = [json.loads(line) for line in audit_log.read_text().splitlines()]
+    assert [(e["tool"], e["metric"], e["outcome"], e["rule"]) for e in logged] == [
+        ("explain_metric", "bioguardia_patrol_minutes", "answered", None),
+        ("explain_metric", "bioguardia_patrol_minutes", "refused", "filter-value"),
+    ]
     assert not [
         path for path in tmp_path.rglob("*") if path.is_file() and b"Planted" in path.read_bytes()
     ]

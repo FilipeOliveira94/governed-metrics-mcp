@@ -19,6 +19,7 @@ from fixtures.published import (
 from mcp import Client, StdioServerParameters, stdio_client
 
 VARIABLE = "GOVERNED_METRICS_MANIFEST_DIR"
+AUDIT_VARIABLE = "GOVERNED_METRICS_AUDIT_LOG"
 TIMEOUT_S = 60
 
 
@@ -164,12 +165,33 @@ def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
     assert "bioguardia_ops__" not in line
 
 
+@pytest.mark.parametrize(
+    ("path", "reason"),
+    [
+        (None, f"set {AUDIT_VARIABLE} to the absolute path"),
+        ("", f"set {AUDIT_VARIABLE} to the absolute path"),
+        ("audit.jsonl", "needs an absolute path"),
+        ("{folder}", "Is a directory"),
+        ("{folder}/run.json/audit.jsonl", "cannot open the audit log"),
+        ("/dev/null", "is not a regular file"),
+    ],
+    ids=["not_set", "empty", "relative", "folder", "under_a_file", "device"],
+)
+def test_no_audit_log_is_refused(tmp_path, path, reason) -> None:
+    write_published(tmp_path)
+    env = {VARIABLE: str(tmp_path)}
+    if path is not None:
+        env[AUDIT_VARIABLE] = path.format(folder=tmp_path)
+    assert reason in refused_start(env)
+
+
 def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
     write_published(tmp_path)
+    audit_log = tmp_path / "audit.jsonl"
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "governed_metrics_mcp"],
-        env={VARIABLE: str(tmp_path)},
+        env={VARIABLE: str(tmp_path), AUDIT_VARIABLE: str(audit_log)},
     )
 
     async def session():
@@ -177,6 +199,14 @@ def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
             return await client.list_tools(), await client.call_tool("list_metrics", {})
 
     listed, result = asyncio.run(session())
+
+    [line] = audit_log.read_text().splitlines()
+    entry = json.loads(line)
+    assert (entry["tool"], entry["outcome"], entry["build"]) == (
+        "list_metrics",
+        "answered",
+        BUILD_ID,
+    )
 
     # query_metric runs SQL, so the real server must not offer it yet.
     assert [tool.name for tool in listed.tools] == ["list_metrics", "explain_metric"]

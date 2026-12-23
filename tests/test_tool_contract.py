@@ -11,6 +11,7 @@ from typing import Annotated
 import pytest
 from fixtures import request_tool
 from fixtures.published import write_published
+from fixtures.scratch_log import scratch_log
 from pydantic import BaseModel, Field
 
 from governed_metrics_mcp.semantic.catalog import load_catalog
@@ -63,7 +64,7 @@ def problems(schema: dict) -> list[str]:
 
 
 def schemas(context, *register) -> dict[str, dict]:
-    listed = asyncio.run(create_server(context, register).list_tools())
+    listed = asyncio.run(create_server(context, register, scratch_log()).list_tools())
     return {tool.name: tool.input_schema for tool in listed}
 
 
@@ -112,6 +113,6 @@ def test_the_contract_check_finds_planted_problems(context, function, expected) 
 
 
 def test_a_tool_without_arguments_refuses_one(context) -> None:
-    server = create_server(context, tools.TOOLS)
+    server = create_server(context, tools.TOOLS, scratch_log())
     with pytest.raises(Exception, match="Extra inputs are not permitted"):
         asyncio.run(server.call_tool("list_metrics", {"sql": "SELECT 1"}))

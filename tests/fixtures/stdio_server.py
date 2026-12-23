@@ -7,6 +7,7 @@ import tempfile
 
 from fixtures.gold_duckdb import build
 from fixtures.published import write_published
+from fixtures.scratch_log import scratch_log
 from governed_metrics_mcp.semantic.catalog import load_catalog
 from governed_metrics_mcp.semantic.engine import Dialect
 from governed_metrics_mcp.server.app import create_server
@@ -20,7 +21,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as directory:
         catalog = load_catalog(write_published(pathlib.Path(directory)))
     context = ServerContext(catalog, Dialect.DUCKDB, duckdb_runner(conn))
-    create_server(context, [query_metric.register]).run("stdio")
+    create_server(context, [query_metric.register], scratch_log()).run("stdio")
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ MCP client -> server -> policy (allowlist, limits, audit) -> MetricFlow SQL -> T
 3. Aggregates only: no row or location about a person, no free text.
 4. Every query has a time range, row limit, timeout and, where the engine supports it, a scan limit. A refusal says how to narrow the question.
 5. Every answer carries its as-of time. Missing or stale data is reported.
-6. The audit log records tool, metric, dimensions, duration and outcome; never filter values, rows or secrets.
+6. The audit log records time, tool, metric, dimensions, grain, duration, outcome (with the refusal's rule), manifest build id and which fields held a name off the allowlist; never that name, filter values, rows or secrets.
 7. Published numbers come from a recorded run with model, date and question set.
 
 ## Releases
