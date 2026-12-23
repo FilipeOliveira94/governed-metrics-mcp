@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import errno
 import fcntl
 import json
 import logging
@@ -374,12 +375,27 @@ def test_writers_at_the_same_time_leave_only_whole_lines(tmp_path) -> None:
         process.start()
     for process in processes:
         process.join(60)
+        process.kill()
     assert [process.exitcode for process in processes] == [0] * writers
 
     lines = path.read_text().splitlines()
     assert lines.count("") == 0
     written = [(entry["writer"], entry["number"]) for entry in map(json.loads, lines)]
     assert sorted(written) == [(w, n) for w in range(writers) for n in range(count)]
+
+
+def test_a_failed_write_releases_the_lock(tmp_path, monkeypatch) -> None:
+    def full_disk(fd: int, body: bytes) -> int:
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    path = tmp_path / "audit.jsonl"
+    log = AuditLog(path)
+    monkeypatch.setattr(os, "write", full_disk)
+    with pytest.raises(AuditError, match="No space left"):
+        log.write({"n": "failed"})
+    monkeypatch.undo()
+    AuditLog(path).write({"n": "next"})
+    assert path.read_text() == '{"n":"next"}\n'
 
 
 def test_a_lock_that_is_never_released_fails_the_write_instead_of_hanging(tmp_path) -> None:
