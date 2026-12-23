@@ -1,8 +1,9 @@
 """GMM-11: an MCP client asks the real server for a metric, and it answers from the real Trino.
 
 Runs `python -m governed_metrics_mcp` as an MCP client would, as the read-only
-`governed-metrics-mcp` user on the BioGuardia Gold of the ODP Compose stack, October 2026 (the
-ODP-175 volumes). The numbers are compared with hand-written SQL. Never runs in CI.
+`governed-metrics-mcp` user on the BioGuardia Gold of the ODP Compose stack: 1 to 6 October 2026,
+without the 5th (the ODP-201 volumes). The numbers are compared with hand-written SQL. Never runs
+in CI.
 
 Run: `uv run pytest -m integration -s tests/integration/test_query_metric_trino.py`
 """
@@ -30,7 +31,8 @@ PATROLS = f"{GOLD}_operations.mart_bioguardia_patrol_coverage"
 ZONES = f"{GOLD}_shared.dim_bioguardia_zones"
 EXPORT_DAYS = f"{GOLD}_shared.mart_bioguardia_export_days"
 RESERVE = "zone__reserve_name"
-FIRST, LAST = "2026-10-11", "2026-10-22"
+FIRST, LAST = "2026-10-01", "2026-10-06"
+FAILED = "2026-10-05"
 ARGUMENTS = {
     "metric": "bioguardia_patrol_minutes",
     "grain": "hour",
@@ -57,15 +59,21 @@ def query():
 
 
 @pytest.fixture(scope="module")
-def reserve(query) -> str:
-    """A reserve with an accent in its name and patrols in the range; others have patrols too."""
+def reserves(query) -> list[str]:
+    """Two reserves with patrols on the last day; the first has an accent in its name."""
     rows = query(
-        f"SELECT z.reserve_name, sum(p.patrol_minutes) FROM {PATROLS} p"  # noqa: S608
-        f" JOIN {ZONES} z ON z.zone_id = p.zone_id WHERE {IN_RANGE} GROUP BY 1 ORDER BY 1"
+        f"SELECT z.reserve_name FROM {PATROLS} p JOIN {ZONES} z ON z.zone_id = p.zone_id"  # noqa: S608
+        f" WHERE p.hour_start >= timestamp '{LAST} 00:00:00' AND {IN_RANGE}"
+        " GROUP BY 1 HAVING sum(p.patrol_minutes) > 0 ORDER BY 1"
     )
-    accented = [name for name, minutes in rows if name and not name.isascii() and minutes > 0]
-    assert accented and len(rows) > 1, "no reserve with an accent has patrols: which Gold is this?"
-    return accented[0]
+    names = sorted((name for (name,) in rows if name), key=str.isascii)
+    assert len(names) > 1 and not names[0].isascii(), "too few patrols: which Gold is this?"
+    return names[:2]
+
+
+@pytest.fixture(scope="module")
+def reserve(reserves) -> str:
+    return reserves[0]
 
 
 @pytest.fixture(scope="module")
@@ -105,7 +113,7 @@ def total(answer: dict) -> float:
 
 
 def test_the_as_of_day_and_the_gap_are_those_of_the_export_days(ask, query) -> None:
-    found = ask(end_date="2026-10-13")
+    found = ask()
     landed = dict(
         query(
             f"SELECT export_date, drop_landed FROM {EXPORT_DAYS}"  # noqa: S608
@@ -114,12 +122,12 @@ def test_the_as_of_day_and_the_gap_are_those_of_the_export_days(ask, query) -> N
     )
     loaded = sorted(str(day) for day, ok in landed.items() if ok)
 
-    # The export of 12 October failed. The day still has hours that another day's export brought,
-    # so an as-of read from the metric's rows would call it complete.
-    assert "2026-10-12" not in loaded
-    assert any(row[0].startswith("2026-10-12") for row in found["rows"])
-    assert found["missing_days"] == [{"first": "2026-10-12", "last": "2026-10-12"}]
-    assert found["as_of"] == "2026-10-13"
+    # The failed day still has hours that another day's export brought, so an as-of read from the
+    # metric's rows would call it complete.
+    assert FAILED not in loaded
+    assert any(row[0].startswith(FAILED) for row in found["rows"])
+    assert found["missing_days"] == [{"first": FAILED, "last": FAILED}]
+    assert found["as_of"] == LAST
     assert found["newest_day"] == loaded[-1]
     assert found["stale"] is True
 
@@ -150,15 +158,14 @@ def test_a_reserve_without_its_accents_is_reported(ask, reserve) -> None:
 
 
 def test_columns_are_named_right_when_the_request_orders_them_otherwise(
-    ask, query, reserve
+    ask, query, reserves
 ) -> None:
-    # Every reserve by zone is more than 5,000 rows on this day.
-    two = [reserve, "Parque Estadual Serra dos Bugios"]
-    filters = [{"field": RESERVE, "operator": "in", "values": two}]
+    # Two reserves, because at full scale every reserve by zone is more than 5,000 rows a day.
+    filters = [{"field": RESERVE, "operator": "in", "values": reserves}]
     found = ask(start_date=LAST, dimensions=[RESERVE, "zone__zone_code"], filters=filters)
-    # Pairs, because a zone code is not unique in ODP's data.
+    # Pairs, because Gold built at full scale before ODP-200 has zone codes that repeat.
     zones = set(query(f"SELECT reserve_name, zone_code FROM {ZONES}"))  # noqa: S608
 
     rows = [dict(zip(found["columns"], row, strict=True)) for row in found["rows"]]
-    assert {row[RESERVE] for row in rows} == set(two)
+    assert {row[RESERVE] for row in rows} == set(reserves)
     assert {(row[RESERVE], row["zone__zone_code"]) for row in rows} <= zones

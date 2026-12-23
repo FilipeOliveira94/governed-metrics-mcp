@@ -37,7 +37,6 @@ GOLD = "iceberg_readonly.bioguardia_"
 PATROLS = f"{GOLD}operations.mart_bioguardia_patrol_coverage"
 OCCUPANCY = f"{GOLD}biodiversity.mart_bioguardia_camera_occupancy"
 EFFORT = f"{GOLD}biodiversity.mart_bioguardia_camera_effort"
-EXPORT_DAYS = f"{GOLD}shared.mart_bioguardia_export_days"
 ZONES = f"{GOLD}shared.dim_bioguardia_zones"
 CORE = {"field": "zone__zone_type", "operator": "in", "values": ["core"]}
 PROJECT = "open_data_platform"
@@ -118,7 +117,7 @@ def test_the_sql_gives_the_number(catalog) -> None:
         ({"filters": [CORE]}, [(PATROLS, True), (ZONES, True)], 5),
         (
             {"metric": "bioguardia_naive_occupancy", "grain": "week"},
-            [(OCCUPANCY, True), (EFFORT, False), (EXPORT_DAYS, False)],
+            [(OCCUPANCY, True), (EFFORT, False)],
             6,
         ),
     ],

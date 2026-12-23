@@ -90,7 +90,7 @@ def test_the_widest_request_reads_far_less_than_the_scan_limit(catalog, metric) 
 
 def test_a_normal_request_is_answered(catalog) -> None:
     context = ServerContext(catalog, Dialect.TRINO, trino_runner(connect))
-    day = dt.date(2026, 10, 8)
+    day = dt.date(2026, 10, 2)
     rows = run_request(context, MetricRequest(Metric.PATROL_MINUTES, Grain.HOUR, day, day)).rows
     assert 0 < len(rows) <= 24
 

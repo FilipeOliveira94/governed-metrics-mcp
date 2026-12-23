@@ -87,6 +87,35 @@ def _check_export_days(compiler: MetricCompiler) -> None:
         raise ManifestError(f"{EXPORT_DAYS_METRIC} is not a metric per day")
 
 
+def _metric_tables(compiler: MetricCompiler, name: str) -> set[str]:
+    """The tables a metric's own values come from, without the ones it is grouped by."""
+    manifest = compiler.manifest
+    [metric] = [metric for metric in manifest.metrics if metric.name == name]
+    inputs = {measure.name for measure in metric.type_params.input_measures}
+    relations = [
+        model.node_relation
+        for model in manifest.semantic_models
+        if inputs.intersection(measure.name for measure in model.measures)
+    ]
+    return {f"{r.database}.{r.schema_name}.{r.alias}" for r in relations}
+
+
+def _check_build_order(compiler: MetricCompiler, lineage: LineageIndex) -> None:
+    """ODP must write the export days after every table with served values (ODP-201).
+
+    Otherwise a Gold build that is running, or that failed halfway, names a day that the values do
+    not have, and the answer's as-of day is wrong.
+    """
+    days = _metric_tables(compiler, EXPORT_DAYS_METRIC)
+    before = {model.table for model in lineage.behind(days).models}
+    served = set().union(*(_metric_tables(compiler, name) for name in Metric))
+    if late := sorted(served - before):
+        raise ManifestError(
+            f"{MANIFEST_FILE}: this Gold build can name a day as loaded before it is in"
+            f" {', '.join(late)}"
+        )
+
+
 def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
     published = {metric.name: metric for metric in compiler.manifest.metrics}
     if missing := sorted(set(Metric) - set(published)):
@@ -132,4 +161,5 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
             f"{type(exc).__name__}: {reason}"
         ) from exc
     lineage = LineageIndex(read_published(directory, run, MANIFEST_FILE), _tables(compiler))
+    _check_build_order(compiler, lineage)
     return Catalog(run.build, MappingProxyType(metrics), compiler, lineage)

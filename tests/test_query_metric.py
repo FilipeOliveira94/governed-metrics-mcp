@@ -154,6 +154,27 @@ def test_an_empty_export_table_is_reported() -> None:
     assert "no loaded day at all" in " ".join(found["notes"])
 
 
+def test_a_build_in_progress_never_makes_an_answer_look_newer() -> None:
+    """ODP writes the marts first and the loaded days last, so the rows can be ahead (GMM-31)."""
+    dates = {"start_date": "2026-12-01", "end_date": "2026-12-13"}
+    with build() as conn:
+        context = duckdb_context(fixture_catalog(), conn)
+        done = answer(context, **dates)
+        # The same rows, while the record still ends on 10 December.
+        conn.execute(
+            "DELETE FROM iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days"
+            " WHERE export_date > DATE '2026-12-10'"
+        )
+        running = answer(context, **dates)
+
+    assert running["rows"] == done["rows"]
+    assert done["rows"][-1][0] == "2026-12-13T05:00:00"
+    assert (running["as_of"], done["as_of"]) == ("2026-12-10", "2026-12-13")
+    assert running["newest_day"] == "2026-12-10"
+    assert running["missing_days"][-1] == day_range("12-11", "12-13")
+    assert "incomplete" in running["notes"][0]
+
+
 @pytest.mark.parametrize("operator", ["in", "not_in"])
 @pytest.mark.parametrize(
     ("field", "values", "unknown"),
@@ -208,7 +229,7 @@ def test_the_allowlisted_metrics_read_only_the_export_that_is_checked() -> None:
             return {name.split("__")[0]} if "__" in name else set()
         # Two tables about the exports themselves read all of them and give a metric no values:
         # the loaded days, and the list of days a build has to redo.
-        if name in {"mart_bioguardia_export_days", "gold_pending_changes"}:
+        if name in {"gold_bioguardia_export_days", "gold_pending_changes"}:
             return set()
         return set().union(*map(exports, manifest["parent_map"][node]))
 

@@ -24,7 +24,7 @@ An MCP client starts it from another folder, so give it absolute paths: the comm
 
 It logs in to Trino on `localhost:8443` with the password and certificate that the platform's `make trino-auth` writes to `~/.config/odp/trino/governed-metrics-mcp/`. If they are in another folder, name it in `GOVERNED_METRICS_TRINO_DIR`.
 
-The server does not start when the manifest files are missing, invalid or from two different builds, when a metric definition reads anything outside BioGuardia Gold, or when it cannot open the audit log or read the Trino password and certificate. The reason is on stderr. It does start while Trino is down; `query_metric` fails until Trino is back. To pick up a newer build, fetch again and restart it.
+The server does not start when the manifest files are missing, invalid or from two different builds, when a metric definition reads anything outside BioGuardia Gold, when the platform is older than ODP-201 and can name a day as loaded before the metrics have it, or when it cannot open the audit log or read the Trino password and certificate. The reason is on stderr. It does start while Trino is down; `query_metric` fails until Trino is back. To pick up a newer build, fetch again and restart it.
 
 ## What an answer says about its data
 

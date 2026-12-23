@@ -85,6 +85,14 @@ def without_source(name: str) -> dict:
     return dbt
 
 
+def loaded_days_before(mart: str) -> dict:
+    """A build that does not wait for `mart` before it writes the loaded days."""
+    dbt = dbt_manifest()
+    parents = dbt["parent_map"]["model.open_data_platform.mart_bioguardia_export_days"]
+    parents.remove(f"model.open_data_platform.{mart}")
+    return dbt
+
+
 def test_no_configured_folder_is_refused() -> None:
     assert f"set {VARIABLE}" in refused_start({})
 
@@ -152,6 +160,16 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
             lambda: published_files(dbt=without_source("bioguardia_ops__patrols")),
             ": manifest.json is not a valid dbt manifest: KeyError",
         ),
+        (
+            lambda: published_files(dbt=loaded_days_before("mart_bioguardia_patrol_coverage")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage",
+        ),
+        (
+            lambda: published_files(dbt=loaded_days_before("mart_bioguardia_camera_occupancy")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_biodiversity.mart_bioguardia_camera_occupancy",
+        ),
     ],
     ids=[
         "run_not_json",
@@ -174,6 +192,8 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
         "dbt_of_another_build",
         "table_without_a_model",
         "parent_without_a_node",
+        "loaded_days_before_patrols",
+        "loaded_days_before_occupancy",
     ],
 )
 def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:

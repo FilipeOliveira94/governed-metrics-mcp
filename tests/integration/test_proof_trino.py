@@ -34,11 +34,9 @@ SECRETS_DIR = pathlib.Path(
 ).expanduser()
 USER = "governed-metrics-mcp"
 
-# Two whole ISO weeks that the ODP-175 Gold holds (export dates 2026-10-01 to 10-22).
-START = dt.datetime(2026, 10, 5)
-END = dt.datetime(2026, 10, 18, 23, 59, 59)
-# Carbon has measured values for September only, and unmeasured rows in October. The latest
-# month per zone therefore gives another total than a plain sum, which the last test checks.
+# Two whole ISO weeks around the days that the ODP-201 Gold holds (2026-10-01 to 10-06).
+START = dt.datetime(2026, 9, 28)
+END = dt.datetime(2026, 10, 11, 23, 59, 59)
 PERIODS = {
     "semi_additive_period": (dt.datetime(2026, 9, 1), dt.datetime(2026, 10, 31, 23, 59, 59)),
 }
@@ -100,10 +98,13 @@ def test_semi_additive_period_differs_from_a_plain_sum(cursor) -> None:
     """Without this, the semi-additive comparison could pass on data that never tests it."""
     start, end = PERIODS["semi_additive_period"]
     [(latest_month_total,)] = fetch_rows(cursor, reference_sql(start, end)["semi_additive_period"])
-    [(plain_sum,)] = fetch_rows(
+    [(plain_sum, measured, zones)] = fetch_rows(
         cursor,
-        f"""SELECT SUM(total_carbon_stock_mg)
+        f"""SELECT SUM(total_carbon_stock_mg), COUNT(total_carbon_stock_mg),
+                COUNT(DISTINCT CASE WHEN total_carbon_stock_mg IS NOT NULL THEN zone_id END)
             FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
             WHERE month_start BETWEEN date '{start.date()}' AND date '{end.date()}'""",  # noqa: S608 (fixed dates)
     )
+    if measured == zones:
+        pytest.skip("no zone has two measured months in this Gold; the DuckDB fixture has them")
     assert latest_month_total < plain_sum * 0.99
