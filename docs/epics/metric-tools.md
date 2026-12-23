@@ -30,6 +30,7 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 ## Reports
 
 - [v0.0 proof](../proofs/v0.0.md): one governed metric over MCP, on DuckDB and Trino 484.
+- 2026-12-23 (GMM-13, all of `tests/integration/` on Trino 484 with the ODP-201 Gold, build `20261223T145725Z__good`, scale 0.1, exports of 1 to 6 October 2026): 75 tests passed and 3 were skipped. In `test_metrics_trino.py` each of the 21 metrics equals its hand-written SQL at every grain, and by each dimension at one grain: 197 answers, 25,449 rows, 0.2 to 1.3 s an answer on average per metric. The 3 skips are the carbon rule for a zone with two measured months, which this Gold does not have; the DuckDB tests cover it. The 600 zones have 600 different codes.
 - 2026-12-23 (GMM-11, `tests/integration/test_query_metric_trino.py` on Trino 484 with the ODP-201 Gold, scale 0.1, 1 to 6 October 2026): all 4 tests passed. The failed export of 5 October was reported as missing, a reserve name with accents matched hand-written SQL, and the same name without them was reported as unknown. Each call took 0.5 to 1.4 s. The server accepts the manifest which that build published. An earlier version of these tests also passed on the ODP-175 Gold (scale 1 on part of its days), with calls of 0.2 to 2.1 s. `test_proof_trino.py` passed too, but for one test that skips when no zone has two measured carbon months.
 
 ## User feedback
