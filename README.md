@@ -62,7 +62,7 @@ The platform loads one export per day, and some days fail. `query_metric` checks
 
 For cameras and detections, both are inside `covers`. For patrols they reach one day further, because the export of the day a patrol ended also brings its hours before midnight. Alerts, incidents, notices, fines, seedling survival and carbon also change with later exports: an alert of September is validated in October. For those, `as_of` is the newest loaded day, and a day that failed after the period is in `missing_days` too.
 
-A period with no data has no row; `whole_range` without dimensions has one row, with null, or 0 for species richness. On a loaded day that means nothing was recorded; on a missing day it means nobody knows.
+A period with no data has no row; `whole_range` without dimensions has one row, with null, or 0 for species richness. On a loaded day that means nothing was recorded; on a missing day it means nobody knows. A null average or ratio can also mean that nothing could be computed yet: alerts are recorded before they are validated.
 
 ## Audit log
 

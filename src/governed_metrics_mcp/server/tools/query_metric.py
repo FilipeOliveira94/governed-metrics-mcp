@@ -131,8 +131,9 @@ def register(server: MCPServer, context: ServerContext) -> None:
 
         A row counts when every filter keeps it. `not_in` also counts rows whose value is unknown,
         so `in` and `not_in` add up to the total. `unknown_values` are filter values that do not
-        exist in the data. A value that exists and has no row, or a null one, had nothing recorded
-        on the loaded days.
+        exist in the data. A value that exists and has no row had nothing recorded on the loaded
+        days. A null average or ratio only had nothing to compute it from: alerts can be recorded
+        and still wait for their validation.
         """
         request = MetricRequest(metric, grain, start_date, end_date, dimensions, filters)
         result = run_request(context, request)

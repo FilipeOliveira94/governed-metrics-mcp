@@ -131,6 +131,21 @@ def test_a_whole_range_with_nothing_recorded_is_null_without_a_note(context) -> 
     assert (found["rows"], found["missing_days"], found["notes"]) == ([[None]], [], [])
 
 
+def test_a_null_average_does_not_mean_that_nothing_was_recorded(context) -> None:
+    """Alert A4 waits for its validation. The tool's text says so of a null."""
+    asked = {
+        **WHOLE,
+        "start_date": "2026-12-04",
+        "end_date": "2026-12-04",
+        "filters": [where(CODE, "in", "Z3")],
+    }
+    mean, alerts = (
+        answer(context, metric=f"bioguardia_{name}", **asked)["rows"]
+        for name in ("mean_days_to_validation", "deforestation_alerts")
+    )
+    assert (mean, alerts) == ([[None]], [[1.0]])
+
+
 # Every planting month that a request may cover.
 PLANTED = {"start_date": "2022-01-01", "end_date": "2026-12-31"}
 

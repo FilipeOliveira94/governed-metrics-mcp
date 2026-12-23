@@ -146,6 +146,7 @@ def survival_by_hand(query, check: int, zones: Sequence[str] = ()) -> float:
         f" LEFT JOIN {GOLD}_shared.dim_bioguardia_zones z ON z.zone_id = m.zone_id"
         f" WHERE m.check_day = {check}" + (f" AND z.zone_code IN ({codes})" if zones else "")
     )
+    assert value is not None, "no checked planting: a null answer would prove nothing"
     return value
 
 
@@ -155,7 +156,13 @@ def in_zones(zones: Sequence[str]) -> dict:
 
 def test_the_question_about_patrols_and_survival_in_the_same_zones(context, query) -> None:
     """Evaluation question q01, on the two weeks of this Gold: the 10 zones where patrols fell
-    most, and their 90-day survival: each, together, and against all zones."""
+    most, and their 90-day survival: each, together, and against all zones. Only zones with a
+    checked planting are taken, so each of the 10 has a survival to compare."""
+    planted = query(
+        f"SELECT DISTINCT z.zone_code FROM {GOLD}_restoration.mart_bioguardia_planting_survival m"  # noqa: S608
+        f" JOIN {GOLD}_shared.dim_bioguardia_zones z ON z.zone_id = m.zone_id"
+        " WHERE m.check_day = 90 AND m.seedlings_checked > 0"
+    )
     by_zone = {"dimensions": ["zone__zone_code"]}
     weeks = (("2026-09-28", "2026-10-04"), ("2026-10-05", "2026-10-11"))
     before, after = (
@@ -169,15 +176,17 @@ def test_the_question_about_patrols_and_survival_in_the_same_zones(context, quer
             ],
         )
     )
-    change = {zone: after.get(zone, 0) - minutes for zone, minutes in before.items() if zone}
+    change = {zone: after.get(zone, 0) - before.get(zone, 0) for (zone,) in planted}
     fell_most = sorted(change, key=lambda zone: (change[zone], zone))[:10]
     assert len(fell_most) == 10
+    assert change[fell_most[0]] < 0
 
     asked = {"metric": Metric.SURVIVAL_90D, **WHOLE, **PLANTED}
     each, together, everywhere = answers(
         context, [asked | by_zone | in_zones(fell_most), asked | in_zones(fell_most), asked]
     )
     print(f"q01: {fell_most}, {by_group(each)}, {together['rows']}, {everywhere['rows']}")
+    assert set(by_group(each)) == set(fell_most)
     for zone, value in by_group(each).items():
         assert value == pytest.approx(survival_by_hand(query, 90, [zone]), rel=1e-9)
     assert together["rows"] == [[pytest.approx(survival_by_hand(query, 90, fell_most), rel=1e-9)]]
