@@ -6,11 +6,14 @@ server's own copy of a name it knows, and only says which fields had one it does
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import pathlib
 import stat
-from collections.abc import Collection, Mapping
+import time
+from collections.abc import Collection, Iterator, Mapping
 from enum import StrEnum
 from typing import Any
 
@@ -21,6 +24,8 @@ UNKNOWN_TOOL = "unknown-tool"
 INVALID_ARGUMENTS = "invalid-arguments"
 INVALID_REQUEST = "invalid-request"
 OTHER_RULE = "other"
+# How long a write waits for the servers that share the file. An append takes microseconds.
+LOCK_SECONDS = 1
 # Every rule a `Refusal` in this package has. Any other is logged as `other`, so that a rule made
 # from a value cannot reach the log.
 RULES = frozenset(
@@ -66,16 +71,35 @@ class AuditLog:
         except OSError as exc:
             raise AuditError(f"cannot open the audit log {path}: {exc.strerror}") from exc
 
+    @contextlib.contextmanager
+    def _locked(self) -> Iterator[None]:
+        """Hold the file's lock. Bounded, because a suspended server could hold it forever."""
+        give_up = time.monotonic() + LOCK_SECONDS
+        while True:
+            try:
+                fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() > give_up:
+                    raise AuditError("another server holds the audit log's lock") from None
+                time.sleep(0.001)
+        try:
+            yield
+        finally:
+            fcntl.flock(self._fd, fcntl.LOCK_UN)
+
     def write(self, entry: Mapping[str, Any]) -> None:
         """Append one line in one write, or raise `AuditError`."""
         body = (json.dumps(entry, separators=(",", ":")) + "\n").encode()
         try:
-            # A full disk can cut a line, also one of an earlier or another server. The next entry
-            # must not be glued to its remains.
-            size = os.fstat(self._fd).st_size
-            if size and os.pread(self._fd, 1, size - 1) != b"\n":
-                body = b"\n" + body
-            written = os.write(self._fd, body)
+            # Without the lock, the last byte can be from the middle of another server's append.
+            with self._locked():
+                # A full disk can cut a line, also one of an earlier or another server. The next
+                # entry must not be glued to its remains.
+                size = os.fstat(self._fd).st_size
+                if size and os.pread(self._fd, 1, size - 1) != b"\n":
+                    body = b"\n" + body
+                written = os.write(self._fd, body)
         except OSError as exc:
             raise AuditError(f"cannot write the audit log: {exc.strerror}") from exc
         if written != len(body):
