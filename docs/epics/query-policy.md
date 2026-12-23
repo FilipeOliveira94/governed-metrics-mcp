@@ -23,6 +23,8 @@ The checks every request passes before any query reaches the warehouse.
 - 2026-12-22: When the line cannot be written, the client gets a fixed error instead of the answer, so no answer goes unlogged. A full disk stops the server from answering. Decided by Filipe. (GMM-10)
 - 2026-12-22: Log records on stderr leave out their text, for every library: the SDK, MetricFlow and the database clients put dates, SQL and values in messages and exceptions. Level, logger, exception types and places in the code stay. (GMM-10)
 - 2026-12-22: Refusal rules in the log come from a fixed list (`RULES` in `policy/audit.py`); any other is logged as `other`. Tools name their arguments `metric`, `dimensions` and `grain`, the names the log reads. (GMM-10)
+- 2026-12-22: One answer runs up to 7 queries, one after the other: the loaded days, the metric, and one for each filter on a zone code, reserve or species. All of them go through `prepare.py` and `run_request`, with the row, time and scan limits on each. When one of the server's own checks passes a limit, the call is refused, because an answer without its as-of day breaks rule 5. (GMM-11)
+- 2026-12-22: The check of which filter values exist has no time range, the one exception to rule 4: the zone and species tables have no date. It looks up at most 20 values. Without it, a misspelt zone would read the same as a zone with no patrols. Decided by Filipe. (GMM-11)
 
 ## Reports
 

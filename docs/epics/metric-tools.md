@@ -15,6 +15,10 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-22: The server loads one published build at startup and keeps it until a restart. The allowlist is code (`policy/allowlist.py`), not configuration: a metric or dimension that ODP adds stays hidden until a reviewed line names it, and a listed name that ODP drops stops the server. (GMM-7)
 - 2026-12-22: Shared pieces for the v0.1 tools: every tool gets its SQL from `policy/prepare.py`, turns a request down with `policy/refusal.py`, and is registered through `server/registration.py`. The build id is `<stamp>__<run label>` from `run.json`. (GMM-7)
 - 2026-12-22: `explain_metric` starts its lineage from the tables in the generated SQL, so a zone table joined for one request is in it. It names dbt models in `iceberg.bioguardia_*` only. Everything else those models read directly is one count, so the agent sees how much the Gold tables are built from; what is further upstream is not counted, because ODP's `gold_pending_changes` would add tables of other domains (Filipe). (GMM-12)
+- 2026-12-22: `query_metric` takes its as-of day and gaps from ODP's `mart_bioguardia_export_days`, through ODP's own metric, never from the metric's rows. A day whose export failed can still hold hours that came with another day's export, and a loaded day can have no rows. Every BioGuardia mart behind a metric is built from the `bioguardia_ops` export, so the server checks that one; a test fails when an allowlisted metric reads another. (GMM-11)
+- 2026-12-22: Data is stale when its newest loaded day is more than 2 days before today (-03:00), whatever the range asked for: a complete answer about October still says that loading stopped. The age is a constant, because the MCP client that starts the server could change a setting and hide old data. Decided by Filipe. (GMM-11)
+- 2026-12-22: Missing days are looked for in the days the values really cover. MetricFlow widens a range to whole periods, and a weekly metric by month counts each week in the month of its Monday. (GMM-11)
+- 2026-12-22: Column names come from the generated SQL: MetricFlow returns dimensions in its own order, not the request's. (GMM-11)
 
 ## Reports
 
@@ -33,6 +37,9 @@ None yet.
 ## Limitations
 
 - The data is synthetic and its history starts on 2026-11-26, with date gaps.
+- On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
+- The loaded days say that an export arrived, not that each table in it was complete. Monthly carbon surveys arrive with the first export of the next month, so the days of a month do not say whether its survey loaded; no carbon metric is served yet.
+- Days after the newest export count as missing, also when they are in the future.
 - Trino access control holds only on the machine that runs the ODP stack.
 - ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.
 

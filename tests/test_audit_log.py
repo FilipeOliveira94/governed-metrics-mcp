@@ -20,7 +20,7 @@ import sys
 import pytest
 from fixtures.audited_server import FILE_SIZE_VARIABLE, LOG_VARIABLE, SECRET_VARIABLE
 from fixtures.published import BUILD_ID
-from fixtures.request_tool import ARGUMENTS, NAME
+from fixtures.query import ARGUMENTS, NAME
 
 import governed_metrics_mcp
 from governed_metrics_mcp.policy.allowlist import Dimension
@@ -135,8 +135,23 @@ def zone_filter(value: str) -> dict:
 # What is sent, what the client's answer must contain, and the line it leaves. The answer's text
 # proves that the call reached the server and took the path the case is about.
 CALLS = {
-    "answered": (ask(), '"result":117.5', asked("answered")),
-    "filter_value": (ask(filters=[zone_filter(TYPED)]), '"result":0', asked("answered")),
+    "answered": (ask(), '["2026-12-01T08:00:00",45.5]', asked("answered")),
+    # The value matches nothing, so the answer repeats it.
+    "filter_value": (
+        ask(filters=[zone_filter(TYPED)]),
+        f'"unknown_values":[{{"field":"zone__reserve_name","values":["{TYPED}"]}}]',
+        asked("answered"),
+    ),
+    "list_metrics": (
+        {"name": "list_metrics", "arguments": {}},
+        METRIC,
+        expected("list_metrics", "answered"),
+    ),
+    "explain_metric": (
+        ask() | {"name": "explain_metric"},
+        "SELECT",
+        expected("explain_metric", "answered", metric=METRIC, grain="hour"),
+    ),
     "repeated_dimension": (
         ask(dimensions=["zone__zone_code"] * 5),
         "Send each dimension once",
@@ -244,7 +259,7 @@ def test_no_value_row_sql_or_secret_reaches_the_log_or_stderr(run) -> None:
     assert TYPED in answers["unknown_metric"]
     assert SECRET in answers["tool_error"]
     log, stderr = (folder / "audit.jsonl").read_text(), (folder / "stderr.txt").read_text()
-    for planted in (TYPED, "Quintanilha", SECRET, DAY, "2026-11-30", "117.5", "{{", "SELECT"):
+    for planted in (TYPED, "Quintanilha", SECRET, DAY, "2026-11-30", ",45.5]", "{{", "SELECT"):
         assert planted not in log
         assert planted not in stderr
 

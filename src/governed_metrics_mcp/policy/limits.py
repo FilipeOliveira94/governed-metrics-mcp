@@ -75,11 +75,7 @@ def limit_refusal(
     limit: Limit, request: MetricRequest, info: MetricInfo, limits: Limits
 ) -> Refusal:
     """The refusal for a query that passed a limit, with the ways to narrow this request."""
-    reached = {
-        Limit.ROWS: f"The answer has more than {limits.max_rows:,} rows, the row limit.",
-        Limit.TIMEOUT: f"The query was stopped at the time limit of {limits.timeout_seconds:g} s.",
-        Limit.SCAN: f"The query read more than the scan limit of {_size(limits.max_scan_bytes)}.",
-    }[limit]
+    reached = _reached(limit, limits)
     ways = []
     if _period(request.start_date, request.grain) != _period(request.end_date, request.grain):
         ways.append("ask for a shorter range")
@@ -94,14 +90,31 @@ def limit_refusal(
     if limit is Limit.ROWS and unfiltered and len(request.filters) < MAX_FILTERS:
         ways.append(f"filter by {' or '.join(unfiltered)}")
     if not ways:
-        # Time also passes while a busy warehouse queues the query; rows and bytes do not change.
-        again = "send it once more later" if limit is Limit.TIMEOUT else "do not send it again"
-        return Refusal(
-            limit,
-            f"{reached} This request cannot be made narrower: {again}, and tell the user which"
-            " limit it reached.",
-        )
+        return Refusal(limit, f"{reached} This request cannot be made narrower: {_again(limit)}.")
     return Refusal(limit, f"{reached} To narrow the request: {'; or '.join(ways)}.")
+
+
+def check_refusal(limit: Limit, limits: Limits, check: str) -> Refusal:
+    """The refusal when one of the server's own checks behind an answer passed a limit."""
+    return Refusal(
+        limit,
+        f"{_reached(limit, limits)} It was the server's own check of {check}, not your request,"
+        f" so a narrower request does not help: {_again(limit)}.",
+    )
+
+
+def _reached(limit: Limit, limits: Limits) -> str:
+    return {
+        Limit.ROWS: f"The answer has more than {limits.max_rows:,} rows, the row limit.",
+        Limit.TIMEOUT: f"The query was stopped at the time limit of {limits.timeout_seconds:g} s.",
+        Limit.SCAN: f"The query read more than the scan limit of {_size(limits.max_scan_bytes)}.",
+    }[limit]
+
+
+def _again(limit: Limit) -> str:
+    # Time also passes while a busy warehouse queues the query; rows and bytes do not change.
+    again = "send it once more later" if limit is Limit.TIMEOUT else "do not send it again"
+    return f"{again}, and tell the user which limit it reached"
 
 
 def _coarser(request: MetricRequest, info: MetricInfo) -> list[Grain]:

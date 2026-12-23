@@ -8,15 +8,15 @@ import json
 import pathlib
 
 import pytest
-from fixtures import request_tool
+from fixtures import query
 from fixtures.gold_duckdb import build
 from fixtures.published import fixture_manifest, published_files, write_published
-from fixtures.scratch_log import scratch_log
 from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
 
 from governed_metrics_mcp.policy.allowlist import FILTER_VALUES, Dimension, Grain, Metric
+from governed_metrics_mcp.policy.audit import AuditLog
 from governed_metrics_mcp.policy.prepare import prepare_sql
 from governed_metrics_mcp.policy.refusal import Refusal
 from governed_metrics_mcp.policy.request import (
@@ -30,7 +30,7 @@ from governed_metrics_mcp.policy.validation import where_filter
 from governed_metrics_mcp.semantic.catalog import load_catalog
 from governed_metrics_mcp.semantic.engine import FIRST_DATE, LAST_DATE, Dialect
 from governed_metrics_mcp.server.app import create_server
-from governed_metrics_mcp.server.context import ServerContext
+from governed_metrics_mcp.server.tools import TOOLS
 
 START, END = dt.date(2026, 11, 30), dt.date(2026, 12, 13)
 REFUSED = json.loads((pathlib.Path(__file__).parent / "fixtures/refused_requests.json").read_text())
@@ -53,11 +53,9 @@ def conn():
 
 
 @pytest.fixture
-def server(catalog, conn):
-    context = ServerContext(
-        catalog, Dialect.DUCKDB, lambda sql: conn.cursor().execute(sql).fetchall()
-    )
-    return create_server(context, [request_tool.register], scratch_log())
+def server(catalog, conn, tmp_path):
+    audit_log = AuditLog(tmp_path / "audit.jsonl")
+    return create_server(query.duckdb_context(catalog, conn), TOOLS, audit_log)
 
 
 @pytest.fixture
@@ -77,7 +75,7 @@ def compiled(catalog, monkeypatch) -> list:
 def call(server, **changes):
     async def session():
         async with Client(server) as client:
-            return await client.call_tool(request_tool.NAME, request_tool.ARGUMENTS | changes)
+            return await client.call_tool(query.NAME, query.ARGUMENTS | changes)
 
     return asyncio.run(session())
 
@@ -85,7 +83,7 @@ def call(server, **changes):
 def patrol_total(server, *filters) -> float:
     result = call(server, filters=list(filters))
     assert not result.is_error, result.content
-    return result.structured_content["result"]
+    return query.total(result.structured_content)
 
 
 def by_type(operator, *values):
@@ -97,17 +95,20 @@ def by_code(operator, *values):
 
 
 @pytest.mark.parametrize("entry", REFUSED, ids=lambda entry: entry["id"])
-def test_the_refused_requests(server, compiled, entry) -> None:
+def test_the_refused_requests(server, compiled, entry, tmp_path) -> None:
     result = call(server, **entry["changes"])
 
     assert result.is_error
     for text in entry["text"]:
         assert text in result.content[0].text
     assert compiled == []
+    [line] = map(json.loads, (tmp_path / "audit.jsonl").read_text().splitlines())
+    rule = "invalid-arguments" if entry["rule"] == "schema" else entry["rule"]
+    assert (line["tool"], line["outcome"], line["rule"]) == (query.NAME, "refused", rule)
 
     # The rule is not in the text; the audit log reads it from the exception (GMM-10).
     with pytest.raises(ToolError) as error:
-        asyncio.run(server.call_tool(request_tool.NAME, request_tool.ARGUMENTS | entry["changes"]))
+        asyncio.run(server.call_tool(query.NAME, query.ARGUMENTS | entry["changes"]))
     cause = error.value.__cause__
     if entry["rule"] == "schema":
         assert isinstance(cause, ValidationError)
@@ -119,7 +120,7 @@ def test_the_refused_requests(server, compiled, entry) -> None:
 def test_the_unchanged_request_is_answered(server, compiled) -> None:
     """The control of the refused set: only the changes make those requests wrong."""
     assert patrol_total(server) == ALL
-    assert len(compiled) == 1
+    assert len(compiled) == 2  # the metric and the export days
 
 
 def unchecked(**changes) -> MetricRequest:
@@ -209,7 +210,7 @@ def test_a_species_filter_on_a_ratio(server, operator, expected) -> None:
         filters=[{"field": "species__taxon_group", "operator": operator, "values": ["bird"]}],
     )
     assert not result.is_error, result.content
-    assert result.structured_content["result"] == pytest.approx(expected, abs=1e-9)
+    assert query.total(result.structured_content) == pytest.approx(expected, abs=1e-9)
 
 
 def test_not_in_counts_rows_whose_value_is_unknown(server) -> None:

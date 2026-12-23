@@ -8,15 +8,26 @@ from __future__ import annotations
 
 import http.server
 import json
+import pathlib
 import threading
 import time
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+import certifi
 import trino
 
 PASSWORD = "planted-password-7316"  # noqa: S105 (never a real one)
+
+
+def write_credentials(directory: pathlib.Path) -> pathlib.Path:
+    """The two files `connect_readonly` reads, with a planted password."""
+    directory.mkdir(exist_ok=True)
+    (directory / "password").write_text(f"{PASSWORD}\n")
+    # Any valid certificate bundle: no test connects with it.
+    (directory / "trino-cert.pem").write_bytes(pathlib.Path(certifi.where()).read_bytes())
+    return directory
 
 
 @dataclass(frozen=True)

@@ -2,7 +2,7 @@
 
 An MCP server that lets AI agents ask for governed metrics instead of writing SQL. Agents pick from metrics defined in dbt; the server checks the request, generates the SQL with MetricFlow, runs it read-only, and returns the numbers with their as-of time. The data is BioGuardia, a synthetic environmental agency on the [Open Data Platform](https://github.com/FilipeOliveira94/open-data-platform).
 
-**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`) and shows the definition, SQL and Gold models behind a request (`explain_metric`); it does not answer numbers yet. Querying a metric works in the [test suite](tests/test_mcp_stdio.py) only, on synthetic data ([proof report](docs/proofs/v0.0.md)). The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`), answers their values from the platform's Trino (`query_metric`), and shows the definition, SQL and Gold models behind a request (`explain_metric`). It serves two metrics so far. The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
 
 ## Run the server
 
@@ -22,7 +22,25 @@ uv run python -m governed_metrics_mcp
 
 An MCP client starts it from another folder, so give it absolute paths: the command `uv run --directory /path/to/governed-metrics-mcp python -m governed_metrics_mcp`, with `GOVERNED_METRICS_MANIFEST_DIR=/path/to/governed-metrics-mcp/.artifacts/latest` and an absolute path in `GOVERNED_METRICS_AUDIT_LOG`.
 
-The server does not start when the manifest files are missing, invalid or from two different builds, when a metric definition reads anything outside BioGuardia Gold, or when it cannot open the audit log. The reason is on stderr. To pick up a newer build, fetch again and restart it.
+It logs in to Trino on `localhost:8443` with the password and certificate that the platform's `make trino-auth` writes to `~/.config/odp/trino/governed-metrics-mcp/`. If they are in another folder, name it in `GOVERNED_METRICS_TRINO_DIR`.
+
+The server does not start when the manifest files are missing, invalid or from two different builds, when a metric definition reads anything outside BioGuardia Gold, or when it cannot open the audit log or read the Trino password and certificate. The reason is on stderr. It does start while Trino is down; `query_metric` fails until Trino is back. To pick up a newer build, fetch again and restart it.
+
+## What an answer says about its data
+
+The platform loads one export per day, and some days fail. `query_metric` checks which days are loaded each time, so every answer has:
+
+| Field | Meaning |
+| --- | --- |
+| `covers` | The days the values include. MetricFlow widens a range to whole periods, so a week or a year is always counted whole |
+| `as_of` | The latest loaded day in `covers`; null when there is none |
+| `missing_days` | The days in `covers` with no loaded export. Such a day can still hold a few hours that came with another day's export |
+| `newest_day`, `stale` | The latest loaded day of all the data, and whether it is more than 2 days ago |
+| `build` | The platform build the metric definitions come from, and when it was published |
+| `unknown_values` | Filter values that no zone, reserve or species has, such as a misspelt zone code |
+| `notes` | The problems above in words; empty when there are none |
+
+A period with no data has no row. On a loaded day that means nothing was recorded; on a missing day it means nobody knows.
 
 ## Audit log
 

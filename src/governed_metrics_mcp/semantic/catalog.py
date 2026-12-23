@@ -21,6 +21,11 @@ from governed_metrics_mcp.semantic.published import (
     read_run,
 )
 
+# ODP's own record of which export days landed, read for the as-of time (rule 5). No client can
+# ask for it.
+EXPORT_DAYS_METRIC = "bioguardia_export_days_landed"
+EXPORT_SOURCE_DIMENSION = "export_day__source_id"
+
 
 @dataclass(frozen=True)
 class MetricInfo:
@@ -72,6 +77,16 @@ def _check_columns(compiler: MetricCompiler) -> None:
                 raise ManifestError(f"{name} is not the column {dimension.name} in the manifest")
 
 
+def _check_export_days(compiler: MetricCompiler) -> None:
+    """Without the export days no answer has an as-of time, so the server does not start."""
+    if EXPORT_DAYS_METRIC not in {metric.name for metric in compiler.manifest.metrics}:
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} is not in the manifest")
+    if EXPORT_SOURCE_DIMENSION not in compiler.dimensions(EXPORT_DAYS_METRIC):
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} has no {EXPORT_SOURCE_DIMENSION}")
+    if compiler.grains(EXPORT_DAYS_METRIC)[0] != Grain.DAY:
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} is not a metric per day")
+
+
 def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
     published = {metric.name: metric for metric in compiler.manifest.metrics}
     if missing := sorted(set(Metric) - set(published)):
@@ -106,6 +121,7 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
         compiler = MetricCompiler(body.decode())
         _check_columns(compiler)
         metrics = _describe(compiler)
+        _check_export_days(compiler)
     except ManifestError:
         raise
     # Parsing raises pydantic errors and MetricFlow raises several of its own, with no shared base.

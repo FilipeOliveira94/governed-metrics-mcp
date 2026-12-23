@@ -7,18 +7,34 @@ each query, count what it reads, and stop it.
 from __future__ import annotations
 
 import contextlib
+import datetime as dt
 import logging
 import pathlib
 import threading
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 import duckdb
 import trino
 
-from governed_metrics_mcp.policy.limits import LIMITS, Limit, LimitHit, Limits, limit_refusal
-from governed_metrics_mcp.policy.prepare import prepare_sql
+from governed_metrics_mcp.policy.allowlist import Dimension
+from governed_metrics_mcp.policy.limits import (
+    LIMITS,
+    Limit,
+    LimitHit,
+    Limits,
+    check_refusal,
+    limit_refusal,
+)
+from governed_metrics_mcp.policy.prepare import (
+    prepare_export_days,
+    prepare_known_values,
+    prepare_sql,
+)
+from governed_metrics_mcp.policy.refusal import Refusal
+from governed_metrics_mcp.policy.relations import output_columns
 from governed_metrics_mcp.policy.request import MetricRequest
 from governed_metrics_mcp.semantic.manifest import READ_CATALOG
 from governed_metrics_mcp.server.context import RunSql, ServerContext
@@ -30,22 +46,73 @@ _REQUEST_TIMEOUT_SECONDS = 10
 _log = logging.getLogger(__name__)
 
 
+class CredentialsError(Exception):
+    """The Trino password or certificate cannot be read. The text holds a path, never a value."""
+
+
+@dataclass(frozen=True)
+class UnknownValues:
+    """Values of a filter that no zone, reserve or species in the data has."""
+
+    field: Dimension
+    values: list[str]
+
+
+@dataclass(frozen=True)
+class RequestResult:
+    """`columns` names the values of each row; their order is not always that of the request."""
+
+    columns: tuple[str, ...]
+    rows: Sequence[tuple]
+    loaded_days: frozenset[dt.date]
+    unknown_values: list[UnknownValues]
+
+
 def run_request(
     context: ServerContext, request: MetricRequest, limits: Limits = LIMITS
+) -> RequestResult:
+    """The rows for a request inside every limit; raises `Refusal` for any other.
+
+    The loaded days are read first: when a Gold build ends in between, the answer can look older
+    than its values, never newer.
+    """
+    catalog, dialect = context.catalog, context.dialect
+    sql = prepare_sql(request, catalog, dialect, limits)
+    values_sql = prepare_known_values(request, catalog, dialect, limits)
+    info = catalog.metrics[request.metric]
+
+    def check(name: str, check_sql: str) -> Sequence[tuple]:
+        return _run(context, check_sql, limits, lambda hit, by: check_refusal(hit, by, name))
+
+    export_days = check("which days are loaded", prepare_export_days(catalog, dialect, limits))
+    loaded = frozenset(_as_date(day) for day, landed in export_days if landed)
+    rows = _run(context, sql, limits, lambda hit, by: limit_refusal(hit, request, info, by))
+    unknown = []
+    for item, value_sql in values_sql:
+        known = {value for (value,) in check("which filter values exist", value_sql)}
+        if absent := [value for value in dict.fromkeys(item.values) if value not in known]:
+            unknown.append(UnknownValues(item.field, absent))
+    return RequestResult(output_columns(sql, dialect), rows, loaded, unknown)
+
+
+def _run(
+    context: ServerContext, sql: str, limits: Limits, refusal: Callable[[Limit, Limits], Refusal]
 ) -> Sequence[tuple]:
-    """The rows for a request inside every limit; raises `Refusal` for any other."""
     if context.run_sql is None:
         raise RuntimeError("this server has no warehouse connection")
-    sql = prepare_sql(request, context.catalog, context.dialect, limits)
-    info = context.catalog.metrics[request.metric]
     try:
         rows = context.run_sql(sql)
     except LimitHit as hit:
-        raise limit_refusal(hit.limit, request, info, hit.limits) from None
+        raise refusal(hit.limit, hit.limits) from None
     # The SQL asks for one row more than the limit. A cut answer would read as a complete one.
     if len(rows) > limits.max_rows:
-        raise limit_refusal(Limit.ROWS, request, info, limits)
+        raise refusal(Limit.ROWS, limits)
     return rows
+
+
+def _as_date(value: dt.date) -> dt.date:
+    """A day comes back as a date on Trino and as a datetime on DuckDB."""
+    return value.date() if isinstance(value, dt.datetime) else value
 
 
 def duckdb_runner(conn: duckdb.DuckDBPyConnection, limits: Limits = LIMITS) -> RunSql:
@@ -108,6 +175,17 @@ def trino_runner(connect: Callable[[], trino.dbapi.Connection], limits: Limits =
                 raise
 
     return run
+
+
+def check_credentials(secrets_dir: pathlib.Path) -> None:
+    """Raise `CredentialsError` unless `connect_readonly` can read both of its files."""
+    for path in (secrets_dir / "password", secrets_dir / "trino-cert.pem"):
+        try:
+            empty = not path.read_bytes().strip()
+        except OSError as exc:
+            raise CredentialsError(f"cannot read {path}: {exc.strerror}") from exc
+        if empty:
+            raise CredentialsError(f"{path} is empty")
 
 
 def connect_readonly(

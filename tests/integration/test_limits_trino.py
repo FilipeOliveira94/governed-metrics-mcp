@@ -17,6 +17,7 @@ import time
 import pytest
 import trino
 from fixtures.published import write_published
+from fixtures.query import metric_only
 
 from governed_metrics_mcp.policy.allowlist import Grain, Metric
 from governed_metrics_mcp.policy.limits import LIMITS, Limit, LimitHit, Limits
@@ -90,7 +91,7 @@ def test_the_widest_request_reads_far_less_than_the_scan_limit(catalog, metric) 
 def test_a_normal_request_is_answered(catalog) -> None:
     context = ServerContext(catalog, Dialect.TRINO, trino_runner(connect))
     day = dt.date(2026, 10, 8)
-    rows = run_request(context, MetricRequest(Metric.PATROL_MINUTES, Grain.HOUR, day, day))
+    rows = run_request(context, MetricRequest(Metric.PATROL_MINUTES, Grain.HOUR, day, day)).rows
     assert 0 < len(rows) <= 24
 
 
@@ -99,8 +100,8 @@ def test_a_normal_request_is_answered(catalog) -> None:
     [(Limits(max_scan_bytes=1), "scan-limit"), (Limits(timeout_seconds=0), "timeout")],
 )
 def test_a_metric_query_past_a_limit_is_refused(catalog, limits, rule) -> None:
-    context = ServerContext(catalog, Dialect.TRINO, trino_runner(connect, limits))
-    with pytest.raises(Refusal) as refusal:
+    context = ServerContext(catalog, Dialect.TRINO, metric_only(trino_runner(connect, limits)))
+    with pytest.raises(Refusal, match="To narrow the request") as refusal:
         run_request(context, widest(catalog, Metric.PATROL_MINUTES))
     assert refusal.value.rule == rule
 

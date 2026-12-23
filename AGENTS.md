@@ -9,7 +9,7 @@ These are hard rules. Every change keeps them, and `.claude/review-checklist.md`
 1. No tool accepts SQL.
 2. Gold only: BioGuardia Gold schemas (`bioguardia_*`) through the read-only catalog. Never Bronze, Silver, other Gold schemas or the `odp-evaluation` bucket.
 3. Aggregates only: no row or location about a person, no free text.
-4. Every query has a time range, row limit, timeout and, on Trino, a scan limit. A refusal says how to narrow the question.
+4. Every query has a time range, row limit, timeout and, on Trino, a scan limit. A refusal says how to narrow the question. One exception: the server's own check of which filter values exist has no time range, because the zone and species tables have no date; it looks up at most 20 values and keeps the other limits.
 5. Every answer carries its as-of time. Missing or stale data is reported.
 6. The audit log records time, tool, metric, dimensions, grain, duration, outcome (with the refusal's rule), manifest build id and which fields held a name off the allowlist; never that name, filter values, rows or secrets.
 7. Published numbers come from a recorded run with model, date and question set (with its hash).
