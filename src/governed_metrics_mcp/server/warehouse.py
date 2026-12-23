@@ -73,8 +73,9 @@ def run_request(
 ) -> RequestResult:
     """The rows for a request inside every limit; raises `Refusal` for any other.
 
-    The loaded days are read first: when a Gold build ends in between, the answer can look older
-    than its values, never newer.
+    The loaded days are read first, so a Gold build that ends in between makes the answer look
+    older than its values, not newer. A build that is still running, or that failed halfway, can
+    make it look newer: ODP can write the loaded days before the metric's table (GMM-31).
     """
     catalog, dialect = context.catalog, context.dialect
     sql = prepare_sql(request, catalog, dialect, limits)

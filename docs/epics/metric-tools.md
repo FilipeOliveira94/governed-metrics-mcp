@@ -41,6 +41,8 @@ None yet.
 - On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
 - The loaded days say that an export arrived, not that each table in it was complete. Monthly carbon surveys arrive with the first export of the next month, so the days of a month do not say whether its survey loaded; no carbon metric is served yet.
 - A zone code does not always name one zone. At scale 1, 765 codes of the largest reserve stand for two zones each, and an answer by zone merges them without saying so. Open: GMM-30.
+- While ODP's Gold build runs, or after one that failed halfway, an answer can name an as-of day that its values do not include, because the table of loaded days can be written before the metric's table. Open: GMM-31.
+- A call has no time limit of its own. Each of its 2 to 7 queries has 30 s, so in the worst case an answer takes 210 s; on Trino the calls so far took 2.1 s or less.
 - Days after the newest export count as missing, also when they are in the future.
 - Trino access control holds only on the machine that runs the ODP stack.
 - ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.

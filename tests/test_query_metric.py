@@ -119,6 +119,15 @@ def test_a_range_without_data_is_unknown_and_not_zero(context, first, last) -> N
     assert "unknown, not zero" in note
 
 
+def test_values_on_a_day_that_did_not_load_are_called_incomplete(context) -> None:
+    """The export of 2 December failed, but 5 minutes of it came with the next one."""
+    found = answer(context, start_date="2026-12-02", end_date="2026-12-02")
+
+    assert (total(found), found["as_of"]) == (5.0, None)
+    [note] = found["notes"]
+    assert "Any value shown is incomplete" in note
+
+
 def test_a_loaded_day_without_rows_is_not_missing(context) -> None:
     """Nobody patrolled on 3 and 4 December, and the answer does not blame the data."""
     found = answer(context, start_date="2026-12-03", end_date="2026-12-04")
@@ -190,18 +199,24 @@ def test_the_allowlisted_metrics_read_only_the_export_that_is_checked() -> None:
         for measure in model.measures
     }
     metrics = {metric.name: metric for metric in catalog.compiler.manifest.metrics}
+
+    def exports(node: str) -> set[str]:
+        """The exports a table is built from, through every table in between."""
+        kind, *_, name = node.split(".")
+        if kind == "source":
+            # <source>__<table>. The other sources are ODP's own records.
+            return {name.split("__")[0]} if "__" in name else set()
+        # Two tables about the exports themselves read all of them and give a metric no values:
+        # the loaded days, and the list of days a build has to redo.
+        if name in {"mart_bioguardia_export_days", "gold_pending_changes"}:
+            return set()
+        return set().union(*map(exports, manifest["parent_map"][node]))
+
     for name in Metric:
         inputs = metrics[name].type_params.input_measures
         marts = {models[measure.name] for measure in inputs}
-        assert marts
-        exports = {
-            # silver.<source>__<table>
-            parent.split(".")[-1].split("__")[0]
-            for mart in marts
-            for parent in manifest["parent_map"][f"model.open_data_platform.{mart}"]
-            if parent.startswith("source.") and ".silver." in parent
-        }
-        assert exports == {EXPORT_SOURCE}, name
+        found = [exports(f"model.open_data_platform.{mart}") for mart in marts]
+        assert set().union(*found) == {EXPORT_SOURCE}, name
     assert EXPORT_SOURCE in FAILED_EXPORTS
 
 

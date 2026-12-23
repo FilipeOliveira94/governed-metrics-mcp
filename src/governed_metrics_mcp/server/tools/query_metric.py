@@ -47,7 +47,8 @@ def _notes(fresh: Freshness, unknown: list[UnknownValues], today: dt.date) -> li
     notes = []
     if fresh.as_of is None:
         notes.append(
-            "No day in `covers` has a loaded export. A value that is absent is unknown, not zero."
+            "No day in `covers` has a loaded export. Any value shown is incomplete, and one that is"
+            " absent is unknown, not zero."
         )
     elif fresh.missing_days:
         missing = sum((r.last - r.first).days + 1 for r in fresh.missing_days)
