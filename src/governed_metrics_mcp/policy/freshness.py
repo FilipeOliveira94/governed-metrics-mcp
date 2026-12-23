@@ -41,15 +41,16 @@ def check_freshness(
 ) -> Freshness:
     """The state of the days behind an answer; `finest` is the metric's own grain.
 
-    The rows of some metrics keep changing after their period (`ARRIVAL`). Their values are as of
-    the newest loaded day, and a day missing up to it can leave them incomplete.
+    The rows of some metrics also come with exports after their period (`ARRIVAL`): the next day's
+    or any later one. The as-of day and the missing days count those exports too.
     """
+    arrival = ARRIVAL[request.metric]
     covers = covered_days(request, finest)
     newest = max(loaded, default=None)
     last = covers.last
-    if ARRIVAL[request.metric] is Arrival.NEXT_MONTH:
+    if arrival in (Arrival.NEXT_DAY, Arrival.NEXT_MONTH):
         last += _DAY
-    if ARRIVAL[request.metric] is not Arrival.WITH_ITS_DAY and newest is not None:
+    if arrival in (Arrival.CHANGES_LATER, Arrival.NEXT_MONTH) and newest is not None:
         last = max(last, newest)
     behind = DayRange(covers.first, last)
     return Freshness(

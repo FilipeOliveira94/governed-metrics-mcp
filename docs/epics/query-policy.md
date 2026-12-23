@@ -45,7 +45,7 @@ None yet.
 
 - Trino has password authentication but runs on one machine; the policy is not a multi-tenant control.
 - The names that mean a person, a location or free text are a copy of ODP's Gold boundary plus a few more (`PERSONAL_COLUMN` in `policy/allowlist.py`). A change in ODP does not reach the copy; the allowlist is the main guard.
-- The values of zone type and taxon group are a copy of ODP's contracts. A new one can be grouped by at once, but filtered by only after the list changes here.
+- The values of every field with a closed list in `FILTER_VALUES` (`policy/allowlist.py`), such as zone type, taxon group and incident type, are a copy of ODP's contracts. A new one can be grouped by at once, but filtered by only after the list changes here.
 - The time and scan limits hold only for queries this server sends. Another program that logs in to Trino with the same password has none.
 - On Trino the limits are checked at each poll, about once a second, so a query can read for about a second past the scan limit before it is cancelled. If Trino stops answering, the request fails after 10 s more, and the query may run on, without limits, until Trino drops it (5 minutes after the last poll by default).
 - MetricFlow widens a range to whole periods: one day at year grain reads the whole year. The range limit counts the days asked for.

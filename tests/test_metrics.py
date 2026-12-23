@@ -69,6 +69,26 @@ def test_a_metric_equals_its_reference_at_every_grain_and_dimension(context, con
         assert same(metric, rows, expected), (grain, dimensions, rows, expected)
 
 
+@pytest.mark.parametrize("metric", list(Metric))
+def test_a_range_inside_a_period_has_the_values_of_the_days_it_covers(
+    context, conn, metric
+) -> None:
+    """2 to 9 December is Wednesday to Wednesday, so every grain past the day covers more."""
+    grains = [
+        grain
+        for grain in context.catalog.metrics[metric].grains
+        if grain not in (Grain.HOUR, Grain.DAY)
+    ]
+    dates = {"start_date": "2026-12-02", "end_date": "2026-12-09"}
+    found = answers(context, [request(metric, grain) | dates for grain in grains])
+    for grain, answered in zip(grains, found, strict=True):
+        covers = [dt.date.fromisoformat(answered["covers"][end]) for end in ("first", "last")]
+        assert covers != [dt.date(2026, 12, 2), dt.date(2026, 12, 9)]
+        sql = reference_sql(metric, grain, (), *covers)
+        expected = reference_rows(metric, grain, conn.execute(sql).fetchall())
+        assert same(metric, answer_rows(answered, ()), expected), (grain, answered, expected)
+
+
 @pytest.mark.parametrize("metric", [m for m, reference in REFERENCES.items() if reference.wrong])
 def test_the_likeliest_wrong_formula_gives_another_result(conn, metric) -> None:
     """Without this, the comparison could pass on data that cannot tell the two apart."""
@@ -153,7 +173,11 @@ def test_the_as_of_day_of_a_past_period(context, metric) -> None:
         context, metric=metric, grain="month", start_date="2026-11-01", end_date="2026-11-30"
     )
     before = day_range("11-01", "11-24")
-    if ARRIVAL[metric] is not Arrival.WITH_ITS_DAY:
+    if ARRIVAL[metric] is Arrival.NEXT_DAY:
+        assert found["covers"] == day_range("11-01", "11-30")
+        assert (found["as_of"], found["missing_days"]) == ("2026-12-01", [before])
+        assert "Days with no loaded export: 24" in found["notes"][0]
+    elif ARRIVAL[metric] is not Arrival.WITH_ITS_DAY:
         assert found["covers"] == day_range("11-01", "11-30")
         assert (found["as_of"], found["missing_days"]) == ("2026-12-14", [before, *GAPS])
         [note] = found["notes"]

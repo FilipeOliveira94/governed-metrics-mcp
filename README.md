@@ -58,7 +58,7 @@ The platform loads one export per day, and some days fail. `query_metric` checks
 | `unknown_values` | Filter values that no zone, reserve or species has, such as a misspelt zone code |
 | `notes` | The problems above in words; empty when there are none |
 
-For patrols, cameras and detections, both are inside `covers`. Alerts, incidents, notices, fines, seedling survival and carbon also change with later exports: an alert of September is validated in October. For those, `as_of` is the newest loaded day, and a day that failed after the period is in `missing_days` too.
+For cameras and detections, both are inside `covers`. For patrols they reach one day further, because the export of the day a patrol ended also brings its hours before midnight. Alerts, incidents, notices, fines, seedling survival and carbon also change with later exports: an alert of September is validated in October. For those, `as_of` is the newest loaded day, and a day that failed after the period is in `missing_days` too.
 
 A period with no data has no row. On a loaded day that means nothing was recorded; on a missing day it means nobody knows.
 

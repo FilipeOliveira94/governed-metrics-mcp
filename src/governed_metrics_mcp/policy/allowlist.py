@@ -68,8 +68,9 @@ class Grain(StrEnum):
 class Arrival(StrEnum):
     """Which exports bring a metric's rows: they decide the as-of day (`policy/freshness.py`)."""
 
-    # The day's own export, but for the hours that the next one carries.
     WITH_ITS_DAY = "with_its_day"
+    # The export of the day a patrol ended: its hours before midnight come with the next day's.
+    NEXT_DAY = "next_day"
     # Later exports too: an alert is validated, an incident is resolved, a lot is checked again.
     CHANGES_LATER = "changes_later"
     # As above, and the month's drone surveys come with the first export of the next month.
@@ -77,8 +78,8 @@ class Arrival(StrEnum):
 
 
 ARRIVAL: Mapping[Metric, Arrival] = {
-    Metric.PATROL_MINUTES: Arrival.WITH_ITS_DAY,
-    Metric.PATROLLED_ZONE_HOURS: Arrival.WITH_ITS_DAY,
+    Metric.PATROL_MINUTES: Arrival.NEXT_DAY,
+    Metric.PATROLLED_ZONE_HOURS: Arrival.NEXT_DAY,
     Metric.DEFORESTATION_ALERTS: Arrival.CHANGES_LATER,
     Metric.CONFIRMED_ALERTS: Arrival.CHANGES_LATER,
     Metric.DAYS_TO_VALIDATION: Arrival.CHANGES_LATER,

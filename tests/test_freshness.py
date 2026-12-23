@@ -29,7 +29,7 @@ def days(first: str, last: str, without: tuple[str, ...] = ()) -> set[dt.date]:
 
 
 def request(
-    first: str, last: str, grain: Grain = Grain.HOUR, metric: Metric = Metric.PATROL_MINUTES
+    first: str, last: str, grain: Grain = Grain.DAY, metric: Metric = Metric.CAMERA_IMAGES
 ) -> MetricRequest:
     return MetricRequest(metric, grain, day(first), day(last))
 
@@ -79,7 +79,13 @@ SEPTEMBER = ("09-01", "09-30")
 @pytest.mark.parametrize(
     ("metric", "first", "last", "loaded", "as_of", "missing"),
     [
-        (Metric.PATROL_MINUTES, *SEPTEMBER, LOADED, None, [SEPTEMBER]),
+        (Metric.CAMERA_IMAGES, *SEPTEMBER, LOADED, None, [SEPTEMBER]),
+        # The evening of 4 October also comes with the export of 5 October, which failed.
+        (Metric.PATROL_MINUTES, "10-01", "10-04", LOADED, "10-04", [("10-05", "10-05")]),
+        (Metric.PATROLLED_ZONE_HOURS, "10-01", "10-04", LOADED, "10-04", [("10-05", "10-05")]),
+        (Metric.PATROL_MINUTES, "10-01", "10-03", LOADED, "10-04", []),
+        (Metric.PATROL_MINUTES, "10-06", "10-06", LOADED, "10-06", [("10-07", "10-07")]),
+        (Metric.CAMERA_IMAGES, "10-01", "10-04", LOADED, "10-04", []),
         (Metric.DAYS_TO_VALIDATION, *SEPTEMBER, LOADED, "10-06", [SEPTEMBER, ("10-05", "10-05")]),
         # The days after the newest loaded one are missing too, as for any other metric.
         (
@@ -99,7 +105,12 @@ SEPTEMBER = ("09-01", "09-30")
         (Metric.AGB_CARBON, *SEPTEMBER, set(), None, [("09-01", "10-01")]),
     ],
     ids=[
-        "patrols_come_with_their_day",
+        "images_come_with_their_day",
+        "a_night_patrol_comes_with_the_next_day",
+        "and_so_do_its_zone_hours",
+        "the_next_day_is_in",
+        "the_next_day_is_not_in_yet",
+        "images_need_no_next_day",
         "a_gap_after_the_period",
         "a_partly_loaded_period",
         "after_the_newest_day",
@@ -110,7 +121,7 @@ SEPTEMBER = ("09-01", "09-30")
         "carbon_with_nothing_loaded",
     ],
 )
-def test_rows_that_change_later_are_as_of_the_newest_day(
+def test_exports_after_the_period_count_when_they_bring_its_rows(
     metric, first, last, loaded, as_of, missing
 ) -> None:
     fresh = check_freshness(

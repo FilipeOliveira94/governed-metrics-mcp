@@ -69,7 +69,7 @@ def test_an_answer_has_its_values_as_of_day_gaps_and_build(session) -> None:
         "metric": "bioguardia_patrol_minutes",
         "grain": "hour",
         "covers": {"first": "2026-11-30", "last": "2026-12-13"},
-        "as_of": "2026-12-13",
+        "as_of": "2026-12-14",
         "missing_days": [
             {"first": "2026-12-02", "last": "2026-12-02"},
             {"first": "2026-12-05", "last": "2026-12-06"},
@@ -79,8 +79,9 @@ def test_an_answer_has_its_values_as_of_day_gaps_and_build(session) -> None:
         "build": {"id": BUILD_ID, "published_at": PUBLISHED_AT},
         "unknown_values": [],
         "notes": [
-            "3 of the 14 days in `covers` have no loaded export (`missing_days`). Values that"
-            " include them are incomplete, and one that is absent there is unknown, not zero."
+            "Days with no loaded export: 3 (`missing_days`). A day's export also brings the hours"
+            " before midnight of patrols that ended on it, so values that include such a day or the"
+            " day before are incomplete, and one that is absent there is unknown, not zero."
         ],
         "columns": ["metric_time__hour", "bioguardia_patrol_minutes"],
         "rows": [

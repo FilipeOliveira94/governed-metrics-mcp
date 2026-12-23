@@ -33,6 +33,8 @@ EXPORT_DAYS = f"{GOLD}_shared.mart_bioguardia_export_days"
 RESERVE = "zone__reserve_name"
 FIRST, LAST = "2026-10-01", "2026-10-06"
 FAILED = "2026-10-05"
+# The newest loaded day is LAST, and the next day's export brings the last evening's hours.
+NOT_YET = "2026-10-07"
 ARGUMENTS = {
     "metric": "bioguardia_patrol_minutes",
     "grain": "hour",
@@ -126,7 +128,7 @@ def test_the_as_of_day_and_the_gap_are_those_of_the_export_days(ask, query) -> N
     # metric's rows would call it complete.
     assert FAILED not in loaded
     assert any(row[0].startswith(FAILED) for row in found["rows"])
-    assert found["missing_days"] == [{"first": FAILED, "last": FAILED}]
+    assert found["missing_days"] == [{"first": day, "last": day} for day in (FAILED, NOT_YET)]
     assert found["as_of"] == LAST
     assert found["newest_day"] == loaded[-1]
     assert found["stale"] is True

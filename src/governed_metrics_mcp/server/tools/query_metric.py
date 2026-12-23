@@ -69,6 +69,13 @@ def _notes(
                 " (`missing_days`). Values that include them are incomplete, and one that is"
                 " absent there is unknown, not zero."
             )
+        elif ARRIVAL[metric] is Arrival.NEXT_DAY:
+            notes.append(
+                f"Days with no loaded export: {missing} (`missing_days`). A day's export also"
+                " brings the hours before midnight of patrols that ended on it, so values that"
+                " include such a day or the day before are incomplete, and one that is absent"
+                " there is unknown, not zero."
+            )
         else:
             notes.append(
                 "The rows of this metric also change with exports after their period, and"
@@ -108,8 +115,9 @@ def register(server: MCPServer, context: ServerContext) -> None:
         `missing_days` are the days with no loaded export that can leave them incomplete; such a
         day can still hold a few hours of data. Both can be after `covers` for alerts, incidents,
         notices, fines, seedling survival and carbon: later exports change the rows of a past
-        period. `newest_day` is the latest loaded day of all the data; `stale` is true when it is
-        more than two days ago.
+        period. For patrols they reach one day past `covers`: a patrol that ends after midnight
+        comes with the next day's export. `newest_day` is the latest loaded day of all the data;
+        `stale` is true when it is more than two days ago.
 
         `columns` names the values in each of `rows`. Times are local, with no UTC offset. A period
         or group with no data has no row; a null dimension is a value the data does not know.
