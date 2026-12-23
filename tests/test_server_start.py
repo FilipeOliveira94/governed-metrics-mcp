@@ -1,4 +1,4 @@
-"""GMM-7: `python -m governed_metrics_mcp` serves `list_metrics` or says why it will not start."""
+"""GMM-7: `python -m governed_metrics_mcp` serves its tools or says why it will not start."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import pytest
 from fixtures.published import (
     BUILD_ID,
     PUBLISHED_AT,
+    dbt_manifest,
     fixture_manifest,
     published_files,
     write_published,
@@ -62,11 +63,23 @@ def without_metric(name: str) -> dict:
     return manifest
 
 
+def without_model(name: str) -> dict:
+    dbt = dbt_manifest()
+    del dbt["nodes"][f"model.open_data_platform.{name}"]
+    return dbt
+
+
+def without_source(name: str) -> dict:
+    dbt = dbt_manifest()
+    del dbt["sources"][f"source.open_data_platform.silver.{name}"]
+    return dbt
+
+
 def test_no_configured_folder_is_refused() -> None:
     assert f"set {VARIABLE}" in refused_start({})
 
 
-@pytest.mark.parametrize("missing", ["run.json", "semantic_manifest.json"])
+@pytest.mark.parametrize("missing", ["run.json", "semantic_manifest.json", "manifest.json"])
 def test_a_missing_file_is_refused(tmp_path, missing) -> None:
     write_published(tmp_path)
     (tmp_path / missing).unlink()
@@ -105,6 +118,22 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
             lambda: published_files(without_metric("bioguardia_naive_occupancy")),
             "allowlisted metrics not in the manifest: bioguardia_naive_occupancy",
         ),
+        (lambda: published_files(dbt=b"{"), ": manifest.json is not a valid"),
+        (lambda: published_files(dbt=b"[]"), ": manifest.json is not a valid"),
+        (lambda: published_files(dbt=b"\xff"), ": manifest.json is not a valid"),
+        (lambda: published_files(dbt={"metadata": {}}), ": manifest.json is not a valid"),
+        (
+            lambda: published_files() | {"manifest.json": b"{}"},
+            ": manifest.json does not match its sha256",
+        ),
+        (
+            lambda: published_files(dbt=without_model("bioguardia_time_spine_hour")),
+            "no model for iceberg_readonly.bioguardia_shared.bioguardia_time_spine_hour",
+        ),
+        (
+            lambda: published_files(dbt=without_source("bioguardia_ops__patrols")),
+            ": manifest.json is not a valid dbt manifest: KeyError",
+        ),
     ],
     ids=[
         "run_not_json",
@@ -118,6 +147,13 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
         "other_catalog",
         "time_spine",
         "metric_not_published",
+        "dbt_not_json",
+        "dbt_a_list",
+        "dbt_not_text",
+        "dbt_empty",
+        "dbt_of_another_build",
+        "table_without_a_model",
+        "parent_without_a_node",
     ],
 )
 def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
@@ -126,6 +162,7 @@ def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
     assert reason in line
     assert "silver_bioguardia" not in line
     assert "gold_shared" not in line
+    assert "bioguardia_ops__" not in line
 
 
 @pytest.mark.parametrize(
@@ -172,9 +209,8 @@ def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
     )
 
     # query_metric runs SQL, so the real server must not offer it yet.
-    assert [(tool.name, tool.input_schema.get("properties")) for tool in listed.tools] == [
-        ("list_metrics", {})
-    ]
+    assert [tool.name for tool in listed.tools] == ["list_metrics", "explain_metric"]
+    assert listed.tools[0].input_schema.get("properties") == {}
     assert not result.is_error, result.content
     # Text comes from the manifest, which ODP may reword; names, dimensions and grains are fixed.
     published = {m["name"]: m for m in fixture_manifest()["metrics"]}

@@ -11,8 +11,10 @@ from types import MappingProxyType
 
 from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Dimension, Grain, Metric
 from governed_metrics_mcp.semantic.engine import MetricCompiler
+from governed_metrics_mcp.semantic.lineage import LineageIndex
 from governed_metrics_mcp.semantic.manifest import ManifestError
 from governed_metrics_mcp.semantic.published import (
+    MANIFEST_FILE,
     SEMANTIC_MANIFEST_FILE,
     Build,
     read_published,
@@ -37,6 +39,15 @@ class Catalog:
     build: Build
     metrics: Mapping[Metric, MetricInfo]
     compiler: MetricCompiler
+    lineage: LineageIndex
+
+
+def _tables(compiler: MetricCompiler) -> set[str]:
+    """Every table the semantic manifest names, time spines included."""
+    manifest = compiler.manifest
+    owners = (*manifest.semantic_models, *manifest.project_configuration.time_spines)
+    relations = [owner.node_relation for owner in owners]
+    return {f"{r.database}.{r.schema_name}.{r.alias}" for r in relations}
 
 
 def _check_columns(compiler: MetricCompiler) -> None:
@@ -104,4 +115,5 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
             f"{SEMANTIC_MANIFEST_FILE} is not a valid semantic manifest: "
             f"{type(exc).__name__}: {reason}"
         ) from exc
-    return Catalog(run.build, MappingProxyType(metrics), compiler)
+    lineage = LineageIndex(read_published(directory, run, MANIFEST_FILE), _tables(compiler))
+    return Catalog(run.build, MappingProxyType(metrics), compiler, lineage)
