@@ -15,10 +15,16 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-22: The server loads one published build at startup and keeps it until a restart. The allowlist is code (`policy/allowlist.py`), not configuration: a metric or dimension that ODP adds stays hidden until a reviewed line names it, and a listed name that ODP drops stops the server. (GMM-7)
 - 2026-12-22: Shared pieces for the v0.1 tools: every tool gets its SQL from `policy/prepare.py`, turns a request down with `policy/refusal.py`, and is registered through `server/registration.py`. The build id is `<stamp>__<run label>` from `run.json`. (GMM-7)
 - 2026-12-22: `explain_metric` starts its lineage from the tables in the generated SQL, so a zone table joined for one request is in it. It names dbt models in `iceberg.bioguardia_*` only. Everything else those models read directly is one count, so the agent sees how much the Gold tables are built from; what is further upstream is not counted, because ODP's `gold_pending_changes` would add tables of other domains (Filipe). (GMM-12)
+- 2026-12-22: `query_metric` takes its as-of day and gaps from ODP's `mart_bioguardia_export_days`, through ODP's own metric, never from the metric's rows. A day whose export failed can still hold hours that came with another day's export, and a loaded day can have no rows. Every BioGuardia mart behind a metric is built from the `bioguardia_ops` export, so the server checks that one; a test fails when an allowlisted metric reads another. (GMM-11)
+- 2026-12-22: Data is stale when its newest loaded day is more than 2 days before today (-03:00), whatever the range asked for: a complete answer about October still says that loading stopped. The age is a constant, because the MCP client that starts the server could change a setting and hide old data. Decided by Filipe. (GMM-11)
+- 2026-12-22: Missing days are looked for in the days the values really cover. MetricFlow widens a range to whole periods, and a weekly metric by month counts each week in the month of its Monday. (GMM-11)
+- 2026-12-22: Column names come from the generated SQL: MetricFlow returns dimensions in its own order, not the request's. (GMM-11)
+- 2026-12-23: The server starts only on a manifest where the loaded days are written after every other table of ODP's semantic layer. ODP does this since ODP-201; before it, a Gold build that was running, or had failed halfway, could name a day that the values did not have. Filipe held GMM-11 until ODP fixed it. (GMM-11, GMM-31)
 
 ## Reports
 
 - [v0.0 proof](../proofs/v0.0.md): one governed metric over MCP, on DuckDB and Trino 484.
+- 2026-12-23 (GMM-11, `tests/integration/test_query_metric_trino.py` on Trino 484 with the ODP-201 Gold, scale 0.1, 1 to 6 October 2026): all 4 tests passed. The failed export of 5 October was reported as missing, a reserve name with accents matched hand-written SQL, and the same name without them was reported as unknown. Each call took 0.5 to 1.4 s. The server accepts the manifest which that build published. An earlier version of these tests also passed on the ODP-175 Gold (scale 1 on part of its days), with calls of 0.2 to 2.1 s. `test_proof_trino.py` passed too, but for one test that skips when no zone has two measured carbon months.
 
 ## User feedback
 
@@ -33,6 +39,14 @@ None yet.
 ## Limitations
 
 - The data is synthetic and its history starts on 2026-11-26, with date gaps.
+- On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
+- The loaded days say that an export arrived, not that each table in it was complete. Monthly carbon surveys arrive with the first export of the next month, so the days of a month do not say whether its survey loaded; no carbon metric is served yet.
+- In Gold built at scale 1 before ODP-200, a zone code does not always name one zone: 765 codes of the largest reserve stand for two zones each, and an answer by zone merges them without saying so. Scale 0.1, which v0.1 uses, has none. Open: GMM-30.
+- The as-of day of rule 5 is only as right as ODP's record of loaded days (ODP-201). Three cases can still name a day that the values do not have, until the next good build: a `dbt build --select` by hand that includes the record but not a mart that failed before; `make live-gold` by hand after a Silver run that failed halfway and a `silver-checks` run by hand that passed; and a full rebuild that removes days, while it runs or after it failed halfway. The scheduled incremental builds cause none of them. The read-only user cannot see any of them, so an answer does not say it.
+- While a Gold build runs, or after one that failed, the values can already hold rows of a day that the answer calls missing. The answer says that they are incomplete.
+- The server checks the build order in the manifest it loaded at start, not in the Gold it queries. It accepts a new manifest over a Gold that was built before ODP-201.
+- A call has no time limit of its own. Each of its 2 to 7 queries has 30 s, so in the worst case an answer takes 210 s; on Trino the calls so far took 2.1 s or less.
+- Days after the newest export count as missing, also when they are in the future.
 - Trino access control holds only on the machine that runs the ODP stack.
 - ODP has no read-only user for the manifest bucket, so `make fetch-manifest` reads it with the MinIO root credentials inside the `odp-minio` container (accepted by Filipe, 2026-12-22). A password with URL characters (`@`, `/`, `#`) makes it fail.
 

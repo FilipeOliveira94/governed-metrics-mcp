@@ -16,10 +16,12 @@ from fixtures.published import (
     published_files,
     write_published,
 )
+from fixtures.trino_standin import PASSWORD, write_credentials
 from mcp import Client, StdioServerParameters, stdio_client
 
 VARIABLE = "GOVERNED_METRICS_MANIFEST_DIR"
 AUDIT_VARIABLE = "GOVERNED_METRICS_AUDIT_LOG"
+TRINO_VARIABLE = "GOVERNED_METRICS_TRINO_DIR"
 TIMEOUT_S = 60
 
 
@@ -63,6 +65,14 @@ def without_metric(name: str) -> dict:
     return manifest
 
 
+def export_days_manifest(**changes) -> dict:
+    """The semantic model behind the export days, with `changes` made to it."""
+    manifest = fixture_manifest()
+    [model] = [m for m in manifest["semantic_models"] if m["name"] == "bioguardia_export_days"]
+    model |= changes
+    return manifest
+
+
 def without_model(name: str) -> dict:
     dbt = dbt_manifest()
     del dbt["nodes"][f"model.open_data_platform.{name}"]
@@ -72,6 +82,14 @@ def without_model(name: str) -> dict:
 def without_source(name: str) -> dict:
     dbt = dbt_manifest()
     del dbt["sources"][f"source.open_data_platform.silver.{name}"]
+    return dbt
+
+
+def loaded_days_before(mart: str) -> dict:
+    """A build that does not wait for `mart` before it writes the loaded days."""
+    dbt = dbt_manifest()
+    parents = dbt["parent_map"]["model.open_data_platform.mart_bioguardia_export_days"]
+    parents.remove(f"model.open_data_platform.{mart}")
     return dbt
 
 
@@ -118,6 +136,14 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
             lambda: published_files(without_metric("bioguardia_naive_occupancy")),
             "allowlisted metrics not in the manifest: bioguardia_naive_occupancy",
         ),
+        (
+            lambda: published_files(without_metric("bioguardia_export_days_landed")),
+            "bioguardia_export_days_landed is not in the manifest",
+        ),
+        (
+            lambda: published_files(export_days_manifest(primary_entity="drop")),
+            "bioguardia_export_days_landed has no export_day__source_id",
+        ),
         (lambda: published_files(dbt=b"{"), ": manifest.json is not a valid"),
         (lambda: published_files(dbt=b"[]"), ": manifest.json is not a valid"),
         (lambda: published_files(dbt=b"\xff"), ": manifest.json is not a valid"),
@@ -134,6 +160,21 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
             lambda: published_files(dbt=without_source("bioguardia_ops__patrols")),
             ": manifest.json is not a valid dbt manifest: KeyError",
         ),
+        (
+            lambda: published_files(dbt=loaded_days_before("mart_bioguardia_patrol_coverage")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage",
+        ),
+        (
+            lambda: published_files(dbt=loaded_days_before("mart_bioguardia_camera_occupancy")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_biodiversity.mart_bioguardia_camera_occupancy",
+        ),
+        (
+            lambda: published_files(dbt=loaded_days_before("dim_bioguardia_zones")),
+            "can name a day as loaded before it is in"
+            " iceberg_readonly.bioguardia_shared.dim_bioguardia_zones",
+        ),
     ],
     ids=[
         "run_not_json",
@@ -147,6 +188,8 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
         "other_catalog",
         "time_spine",
         "metric_not_published",
+        "no_export_days",
+        "export_days_without_a_source",
         "dbt_not_json",
         "dbt_a_list",
         "dbt_not_text",
@@ -154,6 +197,9 @@ def test_a_missing_file_is_refused(tmp_path, missing) -> None:
         "dbt_of_another_build",
         "table_without_a_model",
         "parent_without_a_node",
+        "loaded_days_before_patrols",
+        "loaded_days_before_occupancy",
+        "loaded_days_before_zones",
     ],
 )
 def test_a_bad_manifest_is_refused(tmp_path, files, reason) -> None:
@@ -185,13 +231,48 @@ def test_no_audit_log_is_refused(tmp_path, path, reason) -> None:
     assert reason in refused_start(env)
 
 
+@pytest.mark.parametrize("problem", ["missing", "empty"])
+@pytest.mark.parametrize("name", ["password", "trino-cert.pem"])
+def test_no_trino_password_or_certificate_is_refused(tmp_path, name, problem) -> None:
+    write_published(tmp_path)
+    trino_dir = write_credentials(tmp_path / "trino")
+    if problem == "empty":
+        (trino_dir / name).write_text("\n")
+    else:
+        (trino_dir / name).unlink()
+    env = {
+        VARIABLE: str(tmp_path),
+        AUDIT_VARIABLE: str(tmp_path / "audit.jsonl"),
+        TRINO_VARIABLE: str(trino_dir),
+    }
+    line = refused_start(env)
+    assert str(trino_dir / name) in line
+    assert ("is empty" if problem == "empty" else "cannot read") in line
+    assert PASSWORD not in line
+
+
+def test_the_default_trino_folder_is_the_one_odp_writes(tmp_path) -> None:
+    write_published(tmp_path)
+    env = {
+        VARIABLE: str(tmp_path),
+        AUDIT_VARIABLE: str(tmp_path / "audit.jsonl"),
+        "HOME": str(tmp_path),
+    }
+    folder = tmp_path / ".config/odp/trino/governed-metrics-mcp"
+    assert f"cannot read {folder / 'password'}" in refused_start(env)
+
+
 def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
     write_published(tmp_path)
     audit_log = tmp_path / "audit.jsonl"
     params = StdioServerParameters(
         command=sys.executable,
         args=["-m", "governed_metrics_mcp"],
-        env={VARIABLE: str(tmp_path), AUDIT_VARIABLE: str(audit_log)},
+        env={
+            VARIABLE: str(tmp_path),
+            AUDIT_VARIABLE: str(audit_log),
+            TRINO_VARIABLE: str(write_credentials(tmp_path / "trino")),
+        },
     )
 
     async def session():
@@ -208,8 +289,8 @@ def test_list_metrics_returns_only_the_allowlist(tmp_path) -> None:
         BUILD_ID,
     )
 
-    # query_metric runs SQL, so the real server must not offer it yet.
-    assert [tool.name for tool in listed.tools] == ["list_metrics", "explain_metric"]
+    names = [tool.name for tool in listed.tools]
+    assert names == ["list_metrics", "query_metric", "explain_metric"]
     assert listed.tools[0].input_schema.get("properties") == {}
     assert not result.is_error, result.content
     # Text comes from the manifest, which ODP may reword; names, dimensions and grains are fixed.

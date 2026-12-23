@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import Any
 
 from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Dimension, Grain, Metric
 from governed_metrics_mcp.semantic.engine import MetricCompiler
@@ -20,6 +21,11 @@ from governed_metrics_mcp.semantic.published import (
     read_published,
     read_run,
 )
+
+# ODP's own record of which export days landed, read for the as-of time (rule 5). No client can
+# ask for it.
+EXPORT_DAYS_METRIC = "bioguardia_export_days_landed"
+EXPORT_SOURCE_DIMENSION = "export_day__source_id"
 
 
 @dataclass(frozen=True)
@@ -42,12 +48,18 @@ class Catalog:
     lineage: LineageIndex
 
 
+def _table(owner: Any) -> str:
+    """The table of a semantic model or a time spine."""
+    relation = owner.node_relation
+    return f"{relation.database}.{relation.schema_name}.{relation.alias}"
+
+
 def _tables(compiler: MetricCompiler) -> set[str]:
     """Every table the semantic manifest names, time spines included."""
     manifest = compiler.manifest
-    owners = (*manifest.semantic_models, *manifest.project_configuration.time_spines)
-    relations = [owner.node_relation for owner in owners]
-    return {f"{r.database}.{r.schema_name}.{r.alias}" for r in relations}
+    return set(
+        map(_table, (*manifest.semantic_models, *manifest.project_configuration.time_spines))
+    )
 
 
 def _check_columns(compiler: MetricCompiler) -> None:
@@ -70,6 +82,37 @@ def _check_columns(compiler: MetricCompiler) -> None:
             if dimension.expr not in (None, dimension.name) and names.intersection(Dimension):
                 [name] = names.intersection(Dimension)
                 raise ManifestError(f"{name} is not the column {dimension.name} in the manifest")
+
+
+def _check_export_days(compiler: MetricCompiler) -> None:
+    """Without the export days no answer has an as-of time, so the server does not start."""
+    if EXPORT_DAYS_METRIC not in {metric.name for metric in compiler.manifest.metrics}:
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} is not in the manifest")
+    if EXPORT_SOURCE_DIMENSION not in compiler.dimensions(EXPORT_DAYS_METRIC):
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} has no {EXPORT_SOURCE_DIMENSION}")
+    if compiler.grains(EXPORT_DAYS_METRIC)[0] != Grain.DAY:
+        raise ManifestError(f"{EXPORT_DAYS_METRIC} is not a metric per day")
+
+
+def _check_build_order(compiler: MetricCompiler, lineage: LineageIndex) -> None:
+    """ODP must write the export days after every table a metric or dimension reads (ODP-201).
+
+    Otherwise a Gold build that is running, or that failed halfway, names a day that the values do
+    not have, and the answer's as-of day is wrong.
+    """
+    manifest = compiler.manifest
+    [metric] = [metric for metric in manifest.metrics if metric.name == EXPORT_DAYS_METRIC]
+    [landed] = metric.type_params.input_measures
+    measures = {
+        _table(model): {m.name for m in model.measures} for model in manifest.semantic_models
+    }
+    days = [table for table, names in measures.items() if landed.name in names]
+    before = {model.table for model in lineage.behind(days).models}
+    if late := sorted(set(measures) - before):
+        raise ManifestError(
+            f"{MANIFEST_FILE}: this Gold build can name a day as loaded before it is in"
+            f" {', '.join(late)}"
+        )
 
 
 def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
@@ -106,6 +149,7 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
         compiler = MetricCompiler(body.decode())
         _check_columns(compiler)
         metrics = _describe(compiler)
+        _check_export_days(compiler)
     except ManifestError:
         raise
     # Parsing raises pydantic errors and MetricFlow raises several of its own, with no shared base.
@@ -116,4 +160,5 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
             f"{type(exc).__name__}: {reason}"
         ) from exc
     lineage = LineageIndex(read_published(directory, run, MANIFEST_FILE), _tables(compiler))
+    _check_build_order(compiler, lineage)
     return Catalog(run.build, MappingProxyType(metrics), compiler, lineage)

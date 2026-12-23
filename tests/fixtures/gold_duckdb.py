@@ -4,14 +4,39 @@ Column names and types follow the `column_types` tests of ODP's marts (ODP main 
 so MetricFlow's SQL runs unchanged. The rows are invented for the GMM-5 proof: zones
 Z1 and Z2 are in reserve R-A, Z3 in R-B, and zone `unknown` has no dimension row.
 The proof period is 2026-11-30 (Monday) to 2026-12-13 23:59:59; each mart has rows
-on both sides of it.
+on both sides of it. Zone Z4 exists and has no row in any mart.
 """
 
 from __future__ import annotations
 
+import datetime as dt
+
 import duckdb
 
 CATALOG = "iceberg_readonly"
+# Two days after the last export: the data is as old as it may be without being stale.
+TODAY = dt.date(2026, 12, 16)
+FIRST_EXPORT, LAST_EXPORT = dt.date(2026, 11, 25), dt.date(2026, 12, 14)
+# 2 December still has a patrol row, from another day's export. 8 December is missing in the
+# finance export only, which no BioGuardia mart behind a metric reads.
+FAILED_EXPORTS = {
+    "bioguardia_ops": (dt.date(2026, 12, 2), dt.date(2026, 12, 5), dt.date(2026, 12, 6)),
+    "bioguardia_finance": (dt.date(2026, 12, 8),),
+}
+
+
+def _export_days() -> list[tuple]:
+    days = [
+        FIRST_EXPORT + dt.timedelta(days=n) for n in range((LAST_EXPORT - FIRST_EXPORT).days + 1)
+    ]
+    return [
+        (source, day, False, None, None, 0, 0)
+        if day in failed
+        else (source, day, True, 1, 20, 20, 1000)
+        for source, failed in FAILED_EXPORTS.items()
+        for day in days
+    ]
+
 
 TABLES: dict[str, tuple[str, list[tuple]]] = {
     "bioguardia_shared.dim_bioguardia_zones": (
@@ -23,7 +48,13 @@ TABLES: dict[str, tuple[str, list[tuple]]] = {
             ("Z1", "Z1", "core", 100.0, 120, "low", "RA", "R-A", "park", "PA", 1, "M1", 1),
             ("Z2", "Z2", "buffer", 80.0, 90, "high", "RA", "R-A", "park", "PA", 1, "M1", 2),
             ("Z3", "Z3", "core", 50.0, 300, "low", "RB", "R-B", "reserve", "AM", 2, "M2", 1),
+            ("Z4", "Z4", "buffer", 20.0, 10, "low", "RC", "Estação C", "park", "BA", 3, "M3", 1),
         ],
+    ),
+    "bioguardia_shared.mart_bioguardia_export_days": (
+        "source_id VARCHAR, export_date DATE, drop_landed BOOLEAN, export_version BIGINT,"
+        " tables_in_drop BIGINT, tables_landed BIGINT, rows_landed BIGINT",
+        _export_days(),
     ),
     # Species sp3 has no row, as an orphan species id in Gold.
     "bioguardia_shared.dim_bioguardia_species": (

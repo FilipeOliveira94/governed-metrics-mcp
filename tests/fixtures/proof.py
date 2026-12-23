@@ -71,6 +71,7 @@ def reference_sql(start: dt.datetime, end: dt.datetime) -> dict[str, str]:
                 FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
                 WHERE month_start >= date_trunc('month', date '{day_start}')
                   AND month_start <= date_trunc('month', date '{day_end}')
+                  AND total_carbon_stock_mg IS NOT NULL
             ), latest AS (
                 SELECT zone_id, MAX(month_start) AS month_start FROM stock GROUP BY zone_id
             )

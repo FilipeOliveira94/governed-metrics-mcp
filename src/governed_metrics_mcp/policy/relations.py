@@ -56,6 +56,11 @@ def tables_read(sql: str, dialect: Dialect) -> frozenset[str]:
     return frozenset(".".join(p.name for p in t.parts) for t in tables if len(t.parts) > 1)
 
 
+def output_columns(sql: str, dialect: Dialect) -> tuple[str, ...]:
+    """The names of the columns the SQL returns, in their order."""
+    return tuple(sqlglot.parse_one(sql, dialect=dialect.value).named_selects)
+
+
 def check_relations(sql: str, dialect: Dialect) -> None:
     """Raise `Refusal` unless the SQL is one SELECT on `iceberg_readonly.bioguardia_*` tables."""
     try:

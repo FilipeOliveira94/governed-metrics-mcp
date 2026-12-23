@@ -8,8 +8,9 @@ import pathlib
 
 from fixtures.proof import MANIFEST_PATH
 
-# ODP's published `manifest.json` of 2026-12-21, cut to what `semantic/lineage.py` reads: the
-# BioGuardia Gold models, everything upstream of them, and each one's parents.
+# From the `dbt parse` that wrote the semantic manifest too (ODP `f9d5c19`, 2026-12-23), cut to
+# what `semantic/lineage.py` reads: the BioGuardia Gold models, everything upstream of them, and
+# each one's parents.
 DBT_MANIFEST_PATH = MANIFEST_PATH.with_name("manifest.json")
 
 BUILD_ID = "20261222T101500Z__manual__2026-12-22T10_00_00_00_00"

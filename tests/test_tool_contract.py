@@ -9,7 +9,6 @@ import pkgutil
 from typing import Annotated
 
 import pytest
-from fixtures import request_tool
 from fixtures.published import write_published
 from fixtures.scratch_log import scratch_log
 from pydantic import BaseModel, Field
@@ -76,8 +75,8 @@ def context(tmp_path_factory):
 
 def test_no_tool_takes_free_text_or_unknown_arguments(context) -> None:
     assert set(tools.TOOLS) <= set(REGISTER.values())
-    found = schemas(context, *REGISTER.values(), request_tool.register)
-    assert {"list_metrics", "query_metric", request_tool.NAME} <= set(found)
+    found = schemas(context, *REGISTER.values())
+    assert {"list_metrics", "query_metric", "explain_metric"} <= set(found)
     assert {name: problems(schema) for name, schema in found.items() if problems(schema)} == {}
 
 

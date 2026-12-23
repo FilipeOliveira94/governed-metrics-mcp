@@ -6,7 +6,6 @@ import datetime as dt
 import os
 import pathlib
 import resource
-import tempfile
 import time
 import warnings
 from enum import StrEnum
@@ -14,17 +13,14 @@ from enum import StrEnum
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from fixtures import request_tool
 from fixtures.gold_duckdb import build
-from fixtures.published import write_published
+from fixtures.query import duckdb_context, fixture_catalog
 from governed_metrics_mcp.policy.audit import AuditLog
 from governed_metrics_mcp.policy.refusal import Refusal
-from governed_metrics_mcp.semantic.catalog import load_catalog
-from governed_metrics_mcp.semantic.engine import Dialect
 from governed_metrics_mcp.server.app import create_server
 from governed_metrics_mcp.server.context import ServerContext
 from governed_metrics_mcp.server.registration import add_tool
-from governed_metrics_mcp.server.warehouse import duckdb_runner
+from governed_metrics_mcp.server.tools import TOOLS
 
 LOG_VARIABLE = "TEST_AUDIT_LOG"
 SECRET_VARIABLE = "TEST_PLANTED_SECRET"  # noqa: S105
@@ -74,14 +70,11 @@ def register_fail(server: MCPServer, context: ServerContext) -> None:
 
 
 def main() -> None:
-    conn = build()
-    with tempfile.TemporaryDirectory() as directory:
-        catalog = load_catalog(write_published(pathlib.Path(directory)))
-    context = ServerContext(catalog, Dialect.DUCKDB, duckdb_runner(conn))
+    context = duckdb_context(fixture_catalog(), build())
     audit_log = AuditLog(pathlib.Path(os.environ[LOG_VARIABLE]))
     if size := os.environ.get(FILE_SIZE_VARIABLE):
         resource.setrlimit(resource.RLIMIT_FSIZE, (int(size), resource.RLIM_INFINITY))
-    create_server(context, [request_tool.register, register_fail], audit_log).run("stdio")
+    create_server(context, [*TOOLS, register_fail], audit_log).run("stdio")
 
 
 if __name__ == "__main__":

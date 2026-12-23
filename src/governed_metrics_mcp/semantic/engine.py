@@ -102,7 +102,8 @@ class MetricCompiler:
     ) -> str:
         """SQL for the metrics by the group-by items, inside [start, end].
 
-        `where` holds filters from `policy.validation.where_filter`, never text from a client.
+        The columns come in MetricFlow's order, not in the order of `group_by`. `where` holds
+        filters from `policy/`, never text from a client.
         """
         if end < start:
             raise ValueError("end is before start")
@@ -121,5 +122,15 @@ class MetricCompiler:
             time_constraint_start=start,
             time_constraint_end=end,
             order_by_names=list(group_by),
+        )
+        return self._engine(dialect).explain(request).sql_statement.sql
+
+    def compile_values_sql(self, dimension: str, where: str, dialect: Dialect, limit: int) -> str:
+        """SQL for the distinct values of one dimension that `where` keeps, with no metric.
+
+        It reads the dimension's own table, which has no date, so there is no time range.
+        """
+        request = MetricFlowQueryRequest.create(
+            group_by_names=[dimension], where_constraints=[where], limit=limit
         )
         return self._engine(dialect).explain(request).sql_statement.sql

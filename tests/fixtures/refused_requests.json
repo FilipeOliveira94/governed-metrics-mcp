@@ -1,6 +1,7 @@
 [
   {"id": "unknown_metric", "rule": "schema", "changes": {"metric": "bioguardia_ranger_hours"}, "text": ["metric", "bioguardia_patrol_minutes", "bioguardia_naive_occupancy"]},
   {"id": "published_metric_not_allowlisted", "rule": "schema", "changes": {"metric": "bioguardia_fines_brl"}, "text": ["metric", "bioguardia_patrol_minutes"]},
+  {"id": "metric_the_server_uses_itself", "rule": "schema", "changes": {"metric": "bioguardia_export_days_landed", "grain": "day"}, "text": ["metric", "bioguardia_patrol_minutes"]},
   {"id": "sql_as_metric", "rule": "schema", "changes": {"metric": "bioguardia_patrol_minutes; DROP TABLE x"}, "text": ["metric", "bioguardia_patrol_minutes"]},
   {"id": "unknown_grain", "rule": "schema", "changes": {"grain": "minute"}, "text": ["grain", "hour", "year"]},
   {"id": "grain_of_another_metric", "rule": "grain", "changes": {"grain": "day"}, "text": ["bioguardia_patrol_minutes", "hour"]},

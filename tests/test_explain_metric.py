@@ -10,7 +10,7 @@ import re
 import sys
 
 import pytest
-from fixtures import request_tool
+from fixtures import query
 from fixtures.gold_duckdb import build
 from fixtures.published import (
     BUILD_ID,
@@ -20,6 +20,7 @@ from fixtures.published import (
     write_published,
 )
 from fixtures.scratch_log import scratch_log
+from fixtures.trino_standin import write_credentials
 from mcp import Client, StdioServerParameters, stdio_client
 
 from governed_metrics_mcp.policy.allowlist import Dimension, Grain, Metric
@@ -36,7 +37,6 @@ GOLD = "iceberg_readonly.bioguardia_"
 PATROLS = f"{GOLD}operations.mart_bioguardia_patrol_coverage"
 OCCUPANCY = f"{GOLD}biodiversity.mart_bioguardia_camera_occupancy"
 EFFORT = f"{GOLD}biodiversity.mart_bioguardia_camera_effort"
-EXPORT_DAYS = f"{GOLD}shared.mart_bioguardia_export_days"
 ZONES = f"{GOLD}shared.dim_bioguardia_zones"
 CORE = {"field": "zone__zone_type", "operator": "in", "values": ["core"]}
 PROJECT = "open_data_platform"
@@ -67,7 +67,7 @@ def call(catalog, tool="explain_metric", dialect=Dialect.TRINO, **arguments):
 
 
 def explain(catalog, dialect=Dialect.TRINO, **changes) -> dict:
-    result = call(catalog, dialect=dialect, **request_tool.ARGUMENTS | changes)
+    result = call(catalog, dialect=dialect, **query.ARGUMENTS | changes)
     assert not result.is_error, result.content
     return result.structured_content
 
@@ -89,8 +89,8 @@ def test_the_answer_is_the_definition_and_the_sql_of_a_query(catalog, dialect) -
     request = MetricRequest(
         Metric.PATROL_MINUTES,
         Grain.HOUR,
-        dt.date.fromisoformat(request_tool.ARGUMENTS["start_date"]),
-        dt.date.fromisoformat(request_tool.ARGUMENTS["end_date"]),
+        dt.date.fromisoformat(query.ARGUMENTS["start_date"]),
+        dt.date.fromisoformat(query.ARGUMENTS["end_date"]),
         (Dimension.ZONE_CODE,),
         (MetricFilter(field=Dimension.ZONE_TYPE, operator=Operator.IN, values=("core",)),),
     )
@@ -117,7 +117,7 @@ def test_the_sql_gives_the_number(catalog) -> None:
         ({"filters": [CORE]}, [(PATROLS, True), (ZONES, True)], 5),
         (
             {"metric": "bioguardia_naive_occupancy", "grain": "week"},
-            [(OCCUPANCY, True), (EFFORT, False), (EXPORT_DAYS, False)],
+            [(OCCUPANCY, True), (EFFORT, False)],
             6,
         ),
     ],
@@ -180,7 +180,7 @@ def test_planted_parents(tmp_path) -> None:
 
 @pytest.mark.parametrize("entry", REFUSED, ids=lambda entry: entry["id"])
 def test_a_request_query_metric_refuses_gets_no_sql(catalog, entry) -> None:
-    result = call(catalog, **request_tool.ARGUMENTS | entry["changes"])
+    result = call(catalog, **query.ARGUMENTS | entry["changes"])
 
     assert result.is_error
     assert result.structured_content is None
@@ -190,7 +190,7 @@ def test_a_request_query_metric_refuses_gets_no_sql(catalog, entry) -> None:
 
 
 def test_a_range_past_the_limit_is_refused(catalog) -> None:
-    result = call(catalog, **request_tool.ARGUMENTS | {"end_date": "2026-12-31"})
+    result = call(catalog, **query.ARGUMENTS | {"end_date": "2026-12-31"})
     assert result.is_error
     assert "the limit at hour grain is 31 days" in result.content[0].text
 
@@ -207,6 +207,7 @@ def test_a_filter_value_is_in_the_answer_and_nowhere_else(tmp_path) -> None:
         env={
             "GOVERNED_METRICS_MANIFEST_DIR": str(published),
             "GOVERNED_METRICS_AUDIT_LOG": str(audit_log),
+            "GOVERNED_METRICS_TRINO_DIR": str(write_credentials(tmp_path / "trino")),
         },
     )
     planted = {"field": "zone__zone_code", "operator": "in", "values": ["Planted O'Value"]}
@@ -215,7 +216,7 @@ def test_a_filter_value_is_in_the_answer_and_nowhere_else(tmp_path) -> None:
     async def session(errlog):
         async with asyncio.timeout(60), Client(stdio_client(params, errlog)) as client:
             return [
-                await client.call_tool("explain_metric", request_tool.ARGUMENTS | {"filters": [f]})
+                await client.call_tool("explain_metric", query.ARGUMENTS | {"filters": [f]})
                 for f in (planted, refused)
             ]
 
