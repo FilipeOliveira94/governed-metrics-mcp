@@ -149,12 +149,16 @@ def test_a_reserve_without_its_accents_is_reported(ask, reserve) -> None:
     assert found["unknown_values"] == [{"field": RESERVE, "values": [plain]}]
 
 
-def test_columns_are_named_right_when_the_request_orders_them_otherwise(ask, query) -> None:
-    dimensions = [RESERVE, "zone__zone_code"]
-    found = ask(start_date=LAST, dimensions=dimensions)
-    reserves = dict(query(f"SELECT zone_code, reserve_name FROM {ZONES}"))  # noqa: S608
+def test_columns_are_named_right_when_the_request_orders_them_otherwise(
+    ask, query, reserve
+) -> None:
+    # Every reserve by zone is more than 5,000 rows on this day.
+    two = [reserve, "Parque Estadual Serra dos Bugios"]
+    filters = [{"field": RESERVE, "operator": "in", "values": two}]
+    found = ask(start_date=LAST, dimensions=[RESERVE, "zone__zone_code"], filters=filters)
+    # Pairs, because two reserves can have a zone with the same code.
+    zones = set(query(f"SELECT reserve_name, zone_code FROM {ZONES}"))  # noqa: S608
 
     rows = [dict(zip(found["columns"], row, strict=True)) for row in found["rows"]]
-    known = [row for row in rows if row["zone__zone_code"] is not None]
-    assert known
-    assert all(row[RESERVE] == reserves[row["zone__zone_code"]] for row in known)
+    assert {row[RESERVE] for row in rows} == set(two)
+    assert {(row[RESERVE], row["zone__zone_code"]) for row in rows} <= zones
