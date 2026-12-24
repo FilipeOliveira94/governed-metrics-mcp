@@ -109,8 +109,9 @@ def table_sql(name: str, days: DayRange) -> str:
     where = {
         "mart_bioguardia_patrol_coverage": f" WHERE hour_start >= timestamp '{days.first} 00:00:00'"
         f" AND hour_start < timestamp '{days.last + _DAY} 00:00:00'",
+        # From the first of the month: an answer always covers whole planting months.
         "mart_bioguardia_planting_survival": " WHERE planted_month BETWEEN"
-        f" date '{days.last - _PLANTING_DAYS}' AND date '{days.last}'",
+        f" date '{(days.last - _PLANTING_DAYS).replace(day=1)}' AND date '{days.last}'",
         "mart_bioguardia_export_days": f" WHERE source_id = '{EXPORT_SOURCE}'"
         f" AND export_date BETWEEN date '{days.first}' AND date '{days.last}'",
     }.get(name, "")

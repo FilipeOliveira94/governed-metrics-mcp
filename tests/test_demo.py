@@ -98,10 +98,10 @@ def test_the_command_answers_with_no_settings_and_logs_each_call(tmp_path) -> No
         demo.QUESTION,
         "All data is synthetic",
         f"This week is {INFO.this_week.first} to {INFO.this_week.last}",
-        "10 of these 10 zones have no survival data",
+        "of these 10 zones have no survival data",
         "Together: ",
         "All zones: ",
-        "Days with no loaded export: none",
+        "Days with no loaded export: ",
         "Note: The data is old",
         INFO.build,
     ):

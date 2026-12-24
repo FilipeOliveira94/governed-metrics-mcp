@@ -16,6 +16,7 @@ from fixtures.gold_duckdb import build
 from fixtures.published import BUILD_ID, dbt_manifest, published_files, write_published
 from fixtures.query import answer
 
+from governed_metrics_mcp.policy.limits import LIMITS, Limit, LimitHit
 from governed_metrics_mcp.sample import METRICS, TABLES, SampleError, sample_context
 from governed_metrics_mcp.semantic.lineage import LineageIndex
 from governed_metrics_mcp.semantic.manifest import ManifestError
@@ -124,6 +125,47 @@ def test_it_reads_only_gold_tables_and_their_snapshots(gold, manifests, old) -> 
         [relation] = [word for word in sql.split() if word.startswith("iceberg")]
         assert relation in relations
         assert sql.count("FROM") == 1
+
+
+def test_it_keeps_the_whole_first_planting_month_that_an_answer_covers(
+    gold, run_sql, manifests, old
+) -> None:
+    """1,830 days before 14 December 2026 is 10 December 2021, and answers widen to its month."""
+    survival = "iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival"
+    for month in ("2021-11-01", "2021-12-01"):
+        gold.execute(
+            f"INSERT INTO {survival} BY NAME SELECT * REPLACE (date '{month}' AS planted_month)"  # noqa: S608
+            f" FROM (SELECT * FROM {survival} LIMIT 1)"
+        )
+    export_sample.export(run_sql, manifests, old)
+    rows = (old / "mart_bioguardia_planting_survival.csv").read_text()
+    assert ",2021-12-01," in rows and ",2021-11-01," not in rows
+
+
+def test_the_command_says_why_it_wrote_nothing(monkeypatch, capsys, tmp_path) -> None:
+    def fails(error: Exception):
+        def export(*_):
+            raise error
+
+        return export
+
+    monkeypatch.setattr(export_sample, "check_credentials", lambda _: None)
+    for error, says in (
+        (SampleError("Gold changed"), "export-sample: SampleError: Gold changed"),
+        (LimitHit(Limit.TIMEOUT, LIMITS), "export-sample: a query passed the "),
+    ):
+        monkeypatch.setattr(export_sample, "export", fails(error))
+        assert export_sample.main([str(tmp_path)]) == 1
+        captured = capsys.readouterr()
+        assert captured.out == ""
+        assert captured.err.startswith(says)
+    assert export_sample.main([]) == 2
+
+
+def test_the_command_needs_the_read_only_credentials(monkeypatch, capsys, tmp_path) -> None:
+    monkeypatch.setenv("GOVERNED_METRICS_TRINO_DIR", str(tmp_path))
+    assert export_sample.main([str(tmp_path)]) == 1
+    assert "export-sample: CredentialsError: " in capsys.readouterr().err
 
 
 def test_weeks_without_the_days_for_a_comparison_are_refused(gold, run_sql, manifests, old) -> None:

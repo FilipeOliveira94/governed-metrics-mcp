@@ -16,6 +16,7 @@ from fixtures.reference import answer_rows, reference_rows, reference_sql, same
 from fixtures.scratch_log import scratch_log
 from mcp import Client
 
+from governed_metrics_mcp import sample
 from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Grain, Metric
 from governed_metrics_mcp.policy.limits import Limit, LimitHit, Limits
 from governed_metrics_mcp.policy.prepare import prepare_sql
@@ -153,6 +154,20 @@ def test_a_missing_file_stops_the_server(copy, name) -> None:
     (copy / name).unlink()
     with pytest.raises(SampleError, match="cannot read"):
         sample_context(copy)
+
+
+def test_the_command_says_why_it_does_not_start(copy, monkeypatch, capsys, tmp_path) -> None:
+    monkeypatch.delenv("GOVERNED_METRICS_AUDIT_LOG", raising=False)
+    assert sample.main() == 2
+    assert "sample: not starting: " in capsys.readouterr().err
+
+    monkeypatch.setenv("GOVERNED_METRICS_AUDIT_LOG", str(tmp_path / "audit.jsonl"))
+    (copy / "sample.json").unlink()
+    monkeypatch.setattr(sample, "sample_context", lambda: sample_context(copy))
+    assert sample.main() == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "sample: not starting: cannot read " in captured.err
 
 
 def test_the_server_lists_the_metrics_of_the_sample_and_refuses_the_others(context) -> None:
