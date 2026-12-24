@@ -140,6 +140,11 @@ def zone_filter(value: str) -> dict:
 # proves that the call reached the server and took the path the case is about.
 CALLS = {
     "answered": (ask(), '["2026-12-01T08:00:00",45.5]', asked("answered")),
+    "whole_range": (
+        ask(grain="whole_range"),
+        '"rows":[[117.5]]',
+        asked("answered", grain="whole_range"),
+    ),
     # The value matches nothing, so the answer repeats it.
     "filter_value": (
         ask(filters=[zone_filter(TYPED)]),

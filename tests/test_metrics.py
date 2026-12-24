@@ -29,7 +29,21 @@ RANGES = {
     Grain.MONTH: (dt.date(2025, 10, 1), dt.date(2026, 12, 31)),
     Grain.QUARTER: (dt.date(2025, 10, 1), dt.date(2026, 12, 31)),
     Grain.YEAR: (dt.date(2025, 1, 1), dt.date(2026, 12, 31)),
+    # From a Monday that opens a month to a Sunday that ends one: whole for every metric.
+    Grain.WHOLE_RANGE: (dt.date(2025, 9, 1), dt.date(2027, 1, 31)),
 }
+# Not in the list: survival at 365 days, which the fixture has for one planting month only.
+NOT_ADDITIVE = [
+    Metric.DAYS_TO_VALIDATION,
+    Metric.HOURS_TO_RESOLUTION,
+    Metric.SURVIVAL_30D,
+    Metric.SURVIVAL_90D,
+    Metric.AGB_CARBON,
+    Metric.TOTAL_CARBON,
+    Metric.NAIVE_OCCUPANCY,
+    Metric.SPECIES_RICHNESS,
+    Metric.BLANK_IMAGE_RATE,
+]
 INCIDENTS = {"metric": "bioguardia_incidents", "grain": "month"}
 
 
@@ -59,7 +73,11 @@ def request(metric: Metric, grain: Grain, dimensions=()) -> dict:
 def test_a_metric_equals_its_reference_at_every_grain_and_dimension(context, conn, metric) -> None:
     info = context.catalog.metrics[metric]
     cases = [(grain, dimensions) for grain in info.grains for dimensions in ((), info.dimensions)]
-    cases += [(info.grains[0], (dimension,)) for dimension in info.dimensions]
+    cases += [
+        (grain, (dimension,))
+        for grain in (info.grains[0], Grain.WHOLE_RANGE)
+        for dimension in info.dimensions
+    ]
     found = answers(context, [request(metric, *case) for case in cases])
     for (grain, dimensions), answered in zip(cases, found, strict=True):
         sql = reference_sql(metric, grain, dimensions, *RANGES[grain])
@@ -73,26 +91,69 @@ def test_a_metric_equals_its_reference_at_every_grain_and_dimension(context, con
 def test_a_range_inside_a_period_has_the_values_of_the_days_it_covers(
     context, conn, metric
 ) -> None:
-    """2 to 9 December is Wednesday to Wednesday, so every grain past the day covers more."""
-    grains = [
-        grain
-        for grain in context.catalog.metrics[metric].grains
-        if grain not in (Grain.HOUR, Grain.DAY)
-    ]
+    """2 to 9 December is Wednesday to Wednesday, so every grain past the day covers more, and so
+    does a whole range of a metric that has no days."""
+    by_day = (Grain.HOUR, Grain.DAY)
+    listed = context.catalog.metrics[metric].grains
+    grains = [grain for grain in listed if grain not in by_day]
     dates = {"start_date": "2026-12-02", "end_date": "2026-12-09"}
     found = answers(context, [request(metric, grain) | dates for grain in grains])
     for grain, answered in zip(grains, found, strict=True):
         covers = [dt.date.fromisoformat(answered["covers"][end]) for end in ("first", "last")]
-        assert covers != [dt.date(2026, 12, 2), dt.date(2026, 12, 9)]
+        exact = grain is Grain.WHOLE_RANGE and listed[0] in by_day
+        assert (covers == [dt.date(2026, 12, 2), dt.date(2026, 12, 9)]) is exact
         sql = reference_sql(metric, grain, (), *covers)
         expected = reference_rows(metric, grain, conn.execute(sql).fetchall())
         assert same(metric, answer_rows(answered, ()), expected), (grain, answered, expected)
 
 
+@pytest.mark.parametrize("metric", NOT_ADDITIVE)
+def test_monthly_values_do_not_combine_into_the_value_of_the_range(context, metric) -> None:
+    """Why the grain exists: neither their sum nor their mean is right."""
+    dates = {"start_date": "2025-10-01", "end_date": "2026-12-31"}
+    monthly, whole = answers(
+        context, [request(metric, grain) | dates for grain in (Grain.MONTH, Grain.WHOLE_RANGE)]
+    )
+    values = [row[-1] for row in monthly["rows"] if row[-1] is not None]
+    [[value]] = whole["rows"]
+    assert len(values) > 1
+    assert value != pytest.approx(sum(values))
+    assert value != pytest.approx(sum(values) / len(values))
+
+
+@pytest.mark.parametrize("metric", list(Metric))
+def test_a_whole_range_has_the_days_and_notes_of_the_finest_grain(context, metric) -> None:
+    """One value or many, the same days are behind them: 18 November to 3 December, with days
+    before the first export and a failed one."""
+    dates = {"start_date": "2026-11-18", "end_date": "2026-12-03"}
+    finest = context.catalog.metrics[metric].grains[0]
+    by_period, whole = answers(
+        context, [request(metric, grain) | dates for grain in (finest, Grain.WHOLE_RANGE)]
+    )
+    for name in ("covers", "as_of", "missing_days", "newest_day", "stale", "notes"):
+        assert whole[name] == by_period[name], name
+    assert whole["missing_days"] and whole["notes"]
+
+
+@pytest.mark.parametrize("metric", list(Metric))
+def test_a_whole_range_without_data_is_one_unknown_value(context, metric) -> None:
+    """No metric has a row in September 2026. A distinct count of nothing is 0, never null."""
+    dates = {"start_date": "2026-09-01", "end_date": "2026-09-30"}
+    dimension = context.catalog.metrics[metric].dimensions[0]
+    whole, grouped = answers(
+        context, [request(metric, Grain.WHOLE_RANGE, by) | dates for by in ((), (dimension,))]
+    )
+    assert whole["columns"] == [metric]
+    assert whole["rows"] == [[0.0 if metric is Metric.SPECIES_RICHNESS else None]]
+    assert "null, absent or 0" in whole["notes"][0]
+    assert "unknown, not zero" in whole["notes"][0]
+    assert grouped["rows"] == []
+
+
+@pytest.mark.parametrize("grain", [Grain.QUARTER, Grain.WHOLE_RANGE])
 @pytest.mark.parametrize("metric", [m for m, reference in REFERENCES.items() if reference.wrong])
-def test_the_likeliest_wrong_formula_gives_another_result(conn, metric) -> None:
+def test_the_likeliest_wrong_formula_gives_another_result(conn, metric, grain) -> None:
     """Without this, the comparison could pass on data that cannot tell the two apart."""
-    grain = Grain.QUARTER
     right, wrong = (
         reference_rows(
             metric,

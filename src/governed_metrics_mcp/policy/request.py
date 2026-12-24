@@ -19,7 +19,7 @@ MAX_VALUES = 20
 
 
 class Operator(StrEnum):
-    """`not_in` also keeps rows whose value is unknown, so `in` and `not_in` add up to the total."""
+    """`not_in` also keeps rows whose value is unknown, so with `in` it covers every row."""
 
     IN = "in"
     NOT_IN = "not_in"
@@ -49,7 +49,8 @@ Filters = Annotated[tuple[MetricFilter, ...], Field(max_length=MAX_FILTERS)]
 class MetricRequest:
     """One metric per period and dimension, from start_date to end_date, both included.
 
-    A row counts when every filter keeps it.
+    `Grain.WHOLE_RANGE` has no periods: one value per dimension. A row counts when every filter
+    keeps it.
     """
 
     metric: Metric
@@ -58,3 +59,10 @@ class MetricRequest:
     end_date: dt.date
     dimensions: tuple[Dimension, ...] = ()
     filters: tuple[MetricFilter, ...] = ()
+
+    def widened_to(self, finest: Grain) -> Grain:
+        """The periods the range is widened to; `finest` is the metric's own grain.
+
+        With no period to group by, MetricFlow widens the range to the metric's own.
+        """
+        return finest if self.grain is Grain.WHOLE_RANGE else self.grain

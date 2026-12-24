@@ -26,10 +26,13 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 - 2026-12-23: Patrol metrics are served at every grain. The hour-only rule was the adapter's guard against a MetricFlow bug, and made a weekly patrol answer by zone too long for the row limit. (GMM-13)
 - 2026-12-23: A zone is identified by its code. ODP-200 made it unique, and `zone_id` stays out of the allowlist. The reference SQL groups by `zone_id`, so two zones under one code fail the tests. (GMM-13)
 - 2026-12-23: Every metric has a hand-written statement in `tests/fixtures/reference.py`, compared with the server's answer at each grain and by each dimension, on DuckDB in CI and on Trino by hand. A metric without one fails CI. (GMM-13)
+- 2026-12-23: One value over a whole range is a grain, `whole_range`, that every metric has. An optional `grain` was rejected: a forgotten one would change the answer without a word. MetricFlow then widens the range to the metric's finest grain, and `covers` names those days; the as-of day and the missing days follow the same rules as at any grain. Approved by Filipe. (GMM-33)
+- 2026-12-23: At `whole_range` without dimensions an empty range has one row, as MetricFlow returns it: null, or 0 for species richness, a distinct count. The server does not change the value. When days are missing, the notes say that a null or a 0 is unknown. Approved by Filipe. (GMM-33)
 
 ## Reports
 
 - [v0.0 proof](../proofs/v0.0.md): one governed metric over MCP, on DuckDB and Trino 484.
+- 2026-12-23 (GMM-33, all of `tests/integration/` on Trino 484 with the ODP-201 Gold, as for GMM-13): 113 tests passed and 5 were skipped. Each of the 21 metrics equals its hand-written SQL at every grain, `whole_range` included, and by each dimension at one grain and at `whole_range`: 328 answers, 37,025 rows, 0.2 to 1.0 s an answer on average per metric. Questions q01 and q19 were asked on this Gold with zones given by code; survival over every planting month equals SQL that has no time range. The 5 skips are again the carbon rule for a zone with two measured months.
 - 2026-12-23 (GMM-13, all of `tests/integration/` on Trino 484 with the ODP-201 Gold, build `20261223T145725Z__good`, scale 0.1, exports of 1 to 6 October 2026): 75 tests passed and 3 were skipped. In `test_metrics_trino.py` each of the 21 metrics equals its hand-written SQL at every grain, and by each dimension at one grain: 197 answers, 25,449 rows, 0.2 to 1.3 s an answer on average per metric. The 3 skips are the carbon rule for a zone with two measured months, which this Gold does not have; the DuckDB tests cover it. The 600 zones have 600 different codes.
 - 2026-12-23 (GMM-11, `tests/integration/test_query_metric_trino.py` on Trino 484 with the ODP-201 Gold, scale 0.1, 1 to 6 October 2026): all 4 tests passed. The failed export of 5 October was reported as missing, a reserve name with accents matched hand-written SQL, and the same name without them was reported as unknown. Each call took 0.5 to 1.4 s. The server accepts the manifest which that build published. An earlier version of these tests also passed on the ODP-175 Gold (scale 1 on part of its days), with calls of 0.2 to 2.1 s. `test_proof_trino.py` passed too, but for one test that skips when no zone has two measured carbon months.
 
@@ -59,7 +62,8 @@ None yet.
 
 - An answer about alerts, incidents, notices, fines, survival or carbon can list days as missing that changed nothing for it. The server knows which exports are loaded, not what a failed one held.
 - Such a metric's days before the first export count as missing. That is right: what happened then is not in the data. An answer on seedlings planted a year ago therefore always says that it can be incomplete.
-- An answer is per period, up to a year. Ratios, averages and distinct counts of two periods cannot be combined, so survival over all planting months has no single value yet (GMM-33).
+- One value covers at most 1,830 days. Ratios, averages and distinct counts of two ranges cannot be combined, so there is no single value for more than about five years.
+- One request has one range. Comparing two takes two requests.
 - Notices, fines, survival and carbon have no grain finer than a month, and camera, species and detection metrics none finer than a week: ODP's marts are built that way.
 - On Trino, the rule that takes the latest measured month of a carbon stock is not proven here: no zone of the ODP-201 Gold has two. DuckDB tests it, and ODP-190 checked it on its own data. ODP-187's history will have them.
 

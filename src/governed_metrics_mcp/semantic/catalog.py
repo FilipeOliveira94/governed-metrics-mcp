@@ -129,7 +129,7 @@ def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
             description=metric.description,
             type=metric.type.value,
             dimensions=tuple(d for d in Dimension if d in dimensions),
-            grains=tuple(g for g in Grain if g in grains),
+            grains=(*(g for g in Grain if g in grains), Grain.WHOLE_RANGE),
             grain_note=note if isinstance(note, str) else None,
         )
     served = {d for info in infos.values() for d in info.dimensions}

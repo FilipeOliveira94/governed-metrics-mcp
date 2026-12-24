@@ -68,8 +68,8 @@ def covered_days(request: MetricRequest, finest: Grain) -> DayRange:
     A weekly metric at a coarser grain counts each week in the period of its Monday, so it leaves
     out the days before the first Monday and runs to the end of the last week.
     """
-    first = _first_day(request.start_date, request.grain)
-    last = _last_day(request.end_date, request.grain)
+    grain = request.widened_to(finest)
+    first, last = _first_day(request.start_date, grain), _last_day(request.end_date, grain)
     if finest is Grain.WEEK:
         first += _DAY * (-first.weekday() % 7)
         last += _DAY * (6 - last.weekday())

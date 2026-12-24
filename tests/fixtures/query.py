@@ -87,3 +87,9 @@ def total(answered: dict) -> float:
     """The sum of the metric over all rows of an answer."""
     column = answered["columns"].index(answered["metric"])
     return sum(row[column] or 0 for row in answered["rows"])
+
+
+def by_group(answered: dict) -> dict:
+    """The value of each group, for an answer with one dimension and no period."""
+    value = answered["columns"].index(answered["metric"])
+    return {row[1 - value]: row[value] for row in answered["rows"]}

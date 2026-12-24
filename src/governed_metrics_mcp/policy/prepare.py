@@ -43,9 +43,11 @@ def prepare_sql(
         # MetricFlow widens a range to whole periods, but not for these (`compile_sql`).
         covers = covered_days(request, Grain.HOUR)
         first, last = covers.first, covers.last
+    whole = request.grain is Grain.WHOLE_RANGE
+    period = () if whole else (f"{METRIC_TIME}__{request.grain}",)
     sql = catalog.compiler.compile_sql(
         [request.metric],
-        [f"{METRIC_TIME}__{request.grain}", *request.dimensions],
+        [*period, *request.dimensions],
         dt.datetime.combine(first, dt.time.min),
         dt.datetime.combine(last, _END_OF_DAY),
         dialect,

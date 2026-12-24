@@ -58,7 +58,7 @@ def _notes(
     if fresh.as_of is None:
         notes.append(
             "No day in `covers` has a loaded export. Any value shown is incomplete, and one that is"
-            " absent is unknown, not zero."
+            " null, absent or 0 is unknown, not zero."
         )
     elif fresh.missing_days:
         missing = sum((r.last - r.first).days + 1 for r in fresh.missing_days)
@@ -67,20 +67,20 @@ def _notes(
             notes.append(
                 f"{missing} of the {covered} days in `covers` have no loaded export"
                 " (`missing_days`). Values that include them are incomplete, and one that is"
-                " absent there is unknown, not zero."
+                " null, absent or 0 there is unknown, not zero."
             )
         elif ARRIVAL[metric] is Arrival.NEXT_DAY:
             notes.append(
                 f"Days with no loaded export: {missing} (`missing_days`). A day's export also"
                 " brings the hours before midnight of patrols that ended on it, so values that"
-                " include such a day or the day before are incomplete, and one that is absent"
-                " there is unknown, not zero."
+                " include such a day or the day before are incomplete, and one that is null,"
+                " absent or 0 there is unknown, not zero."
             )
         else:
             notes.append(
                 "The rows of this metric also change with exports after their period, and"
                 f" {missing} days that can matter have no loaded export (`missing_days`). Any value"
-                " can be incomplete, and one that is absent is unknown, not zero."
+                " can be incomplete, and one that is null, absent or 0 is unknown, not zero."
             )
     if fresh.newest_day is None:
         notes.append("The platform has no loaded day at all.")
@@ -109,23 +109,32 @@ def register(server: MCPServer, context: ServerContext) -> None:
     ) -> MetricAnswer:
         """Values of a governed metric per period and dimension, both dates included.
 
+        For one value over all the days asked for, or one per dimension, use the grain
+        `whole_range`. Never add up or average the values of several periods yourself: that is
+        wrong for ratios, averages, distinct counts and stocks.
+
         Report `as_of` with any number, and everything in `notes`: they say when data is missing or
         old. `covers` are the days the values include: whole periods, so they can differ from the
-        days asked for at both ends. `as_of` is the latest loaded day the values include, and
-        `missing_days` are the days with no loaded export that can leave them incomplete; such a
-        day can still hold a few hours of data. Both can be after `covers` for alerts, incidents,
-        notices, fines, seedling survival and carbon: later exports change the rows of a past
-        period. For patrols they reach one day past `covers`: a patrol that ends after midnight
-        comes with the next day's export. `newest_day` is the latest loaded day of all the data;
-        `stale` is true when it is more than two days ago.
+        days asked for at both ends. At `whole_range` they are whole periods of the metric's finest
+        grain. `as_of` is the latest loaded day the values include, and `missing_days` are the days
+        with no loaded export that can leave them incomplete; such a day can still hold a few hours
+        of data. Both can be after `covers` for alerts, incidents, notices, fines, seedling
+        survival and carbon: later exports change the rows of a past period. For patrols they reach
+        one day past `covers`: a patrol that ends after midnight comes with the next day's export.
+        `newest_day` is the latest loaded day of all the data; `stale` is true when it is more than
+        two days ago.
 
         `columns` names the values in each of `rows`. Times are local, with no UTC offset. A period
-        or group with no data has no row; a null dimension is a value the data does not know.
+        or group with no data has no row; a null dimension is a value the data does not know. At
+        `whole_range` with no dimensions there is always one row: its value is null, or 0 for
+        species richness, when there is no data.
 
         A row counts when every filter keeps it. `not_in` also counts rows whose value is unknown,
-        so `in` and `not_in` add up to the total. `unknown_values` are filter values that do not
-        exist in the data. A value that exists and has no row had nothing recorded on the loaded
-        days.
+        so `in` and `not_in` together count every row. Their values add up to the total for counts
+        and sums only, not for ratios, averages or distinct counts. `unknown_values` are filter
+        values that do not exist in the data. A value that exists and has no row had nothing
+        recorded on the loaded days. A null average or ratio only had nothing to compute it from:
+        alerts can be recorded and still wait for their validation.
         """
         request = MetricRequest(metric, grain, start_date, end_date, dimensions, filters)
         result = run_request(context, request)

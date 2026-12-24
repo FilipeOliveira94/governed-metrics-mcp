@@ -5,8 +5,9 @@ One statement per metric, keyed by `Metric`: a metric without one fails the test
 runs on DuckDB in CI and on Trino in `integration/test_metrics_trino.py`.
 
 The placeholders are the period, the dimensions, the joins they need and the range. The range is
-whole periods. A zone is grouped by its id, so two zones under one code give two rows and the
-comparison with the answer fails.
+whole periods; `whole_range` has no period, so a statement gives one value for all of it. A zone is
+grouped by its id, so two zones under one code give two rows and the comparison with the answer
+fails.
 """
 
 from __future__ import annotations
@@ -31,11 +32,11 @@ class Reference:
 def _survival(check_day: int) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}},
+        SELECT {{keys}}
                CAST(SUM(m.surviving_seedlings) AS DOUBLE) / NULLIF(SUM(m.seedlings_checked), 0)
         FROM {GOLD}_restoration.mart_bioguardia_planting_survival m {{joins}}
         WHERE {{range}} AND m.check_day = {check_day}
-        GROUP BY {{groups}}""",
+        {{groups}}""",
         "m.planted_month",
         # Every lot counts the same, whatever its size.
         (
@@ -48,18 +49,17 @@ def _survival(check_day: int) -> Reference:
 def _carbon(column: str) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}}, SUM(m.{column})
+        SELECT {{keys}}SUM(m.{column})
         FROM (
-            SELECT zone_id, month_start, {column},
+            SELECT m.zone_id, m.month_start, m.{column},
                    ROW_NUMBER() OVER (
-                       PARTITION BY zone_id, date_trunc('{{grain}}', month_start)
-                       ORDER BY month_start DESC
+                       PARTITION BY {{period}} m.zone_id ORDER BY m.month_start DESC
                    ) AS newest
-            FROM {GOLD}_restoration.mart_bioguardia_carbon_stock
-            WHERE {column} IS NOT NULL
+            FROM {GOLD}_restoration.mart_bioguardia_carbon_stock m
+            WHERE {{range}} AND m.{column} IS NOT NULL
         ) m {{joins}}
-        WHERE {{range}} AND m.newest = 1
-        GROUP BY {{groups}}""",
+        WHERE m.newest = 1
+        {{groups}}""",
         "m.month_start",
         ("m.newest = 1", "m.newest >= 1"),
     )
@@ -68,10 +68,10 @@ def _carbon(column: str) -> Reference:
 def _detections(method: str) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}}, SUM(m.detection_count)
+        SELECT {{keys}}SUM(m.detection_count)
         FROM {GOLD}_biodiversity.mart_bioguardia_species_activity m {{joins}}
         WHERE {{range}} AND m.method = '{method}'
-        GROUP BY {{groups}}""",
+        {{groups}}""",
         "m.week_start",
         (f"m.method = '{method}'", "m.method IS NOT NULL"),
     )
@@ -80,10 +80,10 @@ def _detections(method: str) -> Reference:
 def _alerts(value: str, only: str = "", wrong: tuple[str, str] | None = None) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}}, {value}
+        SELECT {{keys}}{value}
         FROM {GOLD}_operations.mart_bioguardia_alert_response m {{joins}}
         WHERE {{range}} {only}
-        GROUP BY {{groups}}""",
+        {{groups}}""",
         "m.detected_on",
         wrong,
     )
@@ -92,10 +92,10 @@ def _alerts(value: str, only: str = "", wrong: tuple[str, str] | None = None) ->
 def _incidents(value: str, wrong: tuple[str, str] | None = None) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}}, {value}
+        SELECT {{keys}}{value}
         FROM {GOLD}_operations.mart_bioguardia_incident_lifecycle m {{joins}}
         WHERE {{range}}
-        GROUP BY {{groups}}""",
+        {{groups}}""",
         "m.reported_day",
         wrong,
     )
@@ -104,10 +104,10 @@ def _incidents(value: str, wrong: tuple[str, str] | None = None) -> Reference:
 def _mart(mart: str, time: str, value: str, wrong: tuple[str, str] | None = None) -> Reference:
     return Reference(
         f"""
-        SELECT {{keys}}, {value}
+        SELECT {{keys}}{value}
         FROM {GOLD}_{mart} m {{joins}}
         WHERE {{range}}
-        GROUP BY {{groups}}""",
+        {{groups}}""",
         time,
         wrong,
     )
@@ -220,19 +220,23 @@ def reference_sql(
     *,
     wrong: bool = False,
 ) -> str:
-    """One row per period and group: the period, the dimensions, then the value."""
+    """One row per period and group: the period, the dimensions, then the value.
+
+    `whole_range` has no period, and without dimensions no GROUP BY: one row.
+    """
     reference = REFERENCES[metric]
     sql = reference.sql
     if wrong:
         assert reference.wrong is not None and reference.wrong[0] in sql, metric
         sql = sql.replace(*reference.wrong)
-    period = f"date_trunc('{grain}', {reference.time})"
-    columns = [COLUMNS[dimension][0] for dimension in dimensions]
-    zone = ["z.zone_id"] if Dimension.ZONE_CODE in dimensions else []
+    whole = grain is Grain.WHOLE_RANGE
+    period = [] if whole else [f"date_trunc('{grain}', {reference.time})"]
+    keys = period + [COLUMNS[dimension][0] for dimension in dimensions]
+    groups = keys + (["z.zone_id"] if Dimension.ZONE_CODE in dimensions else [])
     return sql.format(
-        grain=grain,
-        keys=", ".join([period, *columns]),
-        groups=", ".join([period, *columns, *zone]),
+        period="".join(f"{item}, " for item in period),
+        keys="".join(f"{item}, " for item in keys),
+        groups=f"GROUP BY {', '.join(groups)}" if groups else "",
         joins=" ".join(dict.fromkeys(COLUMNS[dimension][1] for dimension in dimensions)),
         range=f"{reference.time} >= timestamp '{first} 00:00:00'"
         f" AND {reference.time} < timestamp '{last + dt.timedelta(days=1)} 00:00:00'",
@@ -259,7 +263,9 @@ def reference_rows(metric: Metric, grain: Grain, rows: Sequence[Sequence]) -> li
 def answer_rows(answer: dict, dimensions: Sequence[Dimension]) -> list[Row]:
     """The rows of a `query_metric` answer: the period, `dimensions` in this order, the value."""
     columns = answer["columns"]
-    keys = [f"metric_time__{answer['grain']}", *dimensions]
+    whole = answer["grain"] == Grain.WHOLE_RANGE
+    keys = [*([] if whole else [f"metric_time__{answer['grain']}"]), *dimensions]
+    assert sorted(columns) == sorted([*keys, answer["metric"]])
     order = [columns.index(key) for key in keys]
     value = columns.index(answer["metric"])
     return _sorted((tuple(row[i] for i in order), row[value]) for row in answer["rows"])
