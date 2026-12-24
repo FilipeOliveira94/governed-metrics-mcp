@@ -1,0 +1,806 @@
+{
+ "nodes": {
+  "model.open_data_platform.bioguardia_time_spine_day": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "bioguardia_time_spine_day",
+   "alias": "bioguardia_time_spine_day"
+  },
+  "model.open_data_platform.bioguardia_time_spine_hour": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "bioguardia_time_spine_hour",
+   "alias": "bioguardia_time_spine_hour"
+  },
+  "model.open_data_platform.dim_bioguardia_species": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "dim_bioguardia_species",
+   "alias": "dim_bioguardia_species"
+  },
+  "model.open_data_platform.dim_bioguardia_zones": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "dim_bioguardia_zones",
+   "alias": "dim_bioguardia_zones"
+  },
+  "model.open_data_platform.fct_bioguardia_biodiversity_quality_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_biodiversity",
+   "name": "fct_bioguardia_biodiversity_quality_findings",
+   "alias": "fct_bioguardia_biodiversity_quality_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_export_duplicate_keys": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "fct_bioguardia_export_duplicate_keys",
+   "alias": "fct_bioguardia_export_duplicate_keys"
+  },
+  "model.open_data_platform.fct_bioguardia_operations_quality_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_operations",
+   "name": "fct_bioguardia_operations_quality_findings",
+   "alias": "fct_bioguardia_operations_quality_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_reconciliation_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "fct_bioguardia_reconciliation_findings",
+   "alias": "fct_bioguardia_reconciliation_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_restoration_quality_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_restoration",
+   "name": "fct_bioguardia_restoration_quality_findings",
+   "alias": "fct_bioguardia_restoration_quality_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_shared_quality_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "fct_bioguardia_shared_quality_findings",
+   "alias": "fct_bioguardia_shared_quality_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_stream_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "fct_bioguardia_stream_findings",
+   "alias": "fct_bioguardia_stream_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_watershed_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_watershed",
+   "name": "fct_bioguardia_watershed_findings",
+   "alias": "fct_bioguardia_watershed_findings"
+  },
+  "model.open_data_platform.fct_bioguardia_wildfire_quality_findings": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_wildfire",
+   "name": "fct_bioguardia_wildfire_quality_findings",
+   "alias": "fct_bioguardia_wildfire_quality_findings"
+  },
+  "model.open_data_platform.gold_bioguardia_export_days": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "gold_audit",
+   "name": "gold_bioguardia_export_days",
+   "alias": "gold_bioguardia_export_days"
+  },
+  "model.open_data_platform.gold_pending_changes": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "gold_audit",
+   "name": "gold_pending_changes",
+   "alias": "gold_pending_changes"
+  },
+  "model.open_data_platform.int_bioguardia_bronze_records": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "gold_shared",
+   "name": "int_bioguardia_bronze_records",
+   "alias": "int_bioguardia_bronze_records"
+  },
+  "model.open_data_platform.int_bioguardia_silver_records": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "gold_shared",
+   "name": "int_bioguardia_silver_records",
+   "alias": "int_bioguardia_silver_records"
+  },
+  "model.open_data_platform.mart_bioguardia_alert_response": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_operations",
+   "name": "mart_bioguardia_alert_response",
+   "alias": "mart_bioguardia_alert_response"
+  },
+  "model.open_data_platform.mart_bioguardia_camera_effort": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_biodiversity",
+   "name": "mart_bioguardia_camera_effort",
+   "alias": "mart_bioguardia_camera_effort"
+  },
+  "model.open_data_platform.mart_bioguardia_camera_occupancy": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_biodiversity",
+   "name": "mart_bioguardia_camera_occupancy",
+   "alias": "mart_bioguardia_camera_occupancy"
+  },
+  "model.open_data_platform.mart_bioguardia_carbon_stock": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_restoration",
+   "name": "mart_bioguardia_carbon_stock",
+   "alias": "mart_bioguardia_carbon_stock"
+  },
+  "model.open_data_platform.mart_bioguardia_enforcement_outcomes": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_operations",
+   "name": "mart_bioguardia_enforcement_outcomes",
+   "alias": "mart_bioguardia_enforcement_outcomes"
+  },
+  "model.open_data_platform.mart_bioguardia_export_control": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "mart_bioguardia_export_control",
+   "alias": "mart_bioguardia_export_control"
+  },
+  "model.open_data_platform.mart_bioguardia_export_days": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_shared",
+   "name": "mart_bioguardia_export_days",
+   "alias": "mart_bioguardia_export_days"
+  },
+  "model.open_data_platform.mart_bioguardia_export_lineage": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "mart_bioguardia_export_lineage",
+   "alias": "mart_bioguardia_export_lineage"
+  },
+  "model.open_data_platform.mart_bioguardia_fine_reconciliation": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "mart_bioguardia_fine_reconciliation",
+   "alias": "mart_bioguardia_fine_reconciliation"
+  },
+  "model.open_data_platform.mart_bioguardia_fire_detection": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_wildfire",
+   "name": "mart_bioguardia_fire_detection",
+   "alias": "mart_bioguardia_fire_detection"
+  },
+  "model.open_data_platform.mart_bioguardia_incident_lifecycle": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_operations",
+   "name": "mart_bioguardia_incident_lifecycle",
+   "alias": "mart_bioguardia_incident_lifecycle"
+  },
+  "model.open_data_platform.mart_bioguardia_patrol_coverage": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_operations",
+   "name": "mart_bioguardia_patrol_coverage",
+   "alias": "mart_bioguardia_patrol_coverage"
+  },
+  "model.open_data_platform.mart_bioguardia_planting_survival": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_restoration",
+   "name": "mart_bioguardia_planting_survival",
+   "alias": "mart_bioguardia_planting_survival"
+  },
+  "model.open_data_platform.mart_bioguardia_river_gauge_hours": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_watershed",
+   "name": "mart_bioguardia_river_gauge_hours",
+   "alias": "mart_bioguardia_river_gauge_hours"
+  },
+  "model.open_data_platform.mart_bioguardia_soil_drought": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_watershed",
+   "name": "mart_bioguardia_soil_drought",
+   "alias": "mart_bioguardia_soil_drought"
+  },
+  "model.open_data_platform.mart_bioguardia_species_activity": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_biodiversity",
+   "name": "mart_bioguardia_species_activity",
+   "alias": "mart_bioguardia_species_activity"
+  },
+  "model.open_data_platform.mart_bioguardia_stream_completeness": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "mart_bioguardia_stream_completeness",
+   "alias": "mart_bioguardia_stream_completeness"
+  },
+  "model.open_data_platform.mart_bioguardia_stream_landed": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_reconciliation",
+   "name": "mart_bioguardia_stream_landed",
+   "alias": "mart_bioguardia_stream_landed"
+  },
+  "model.open_data_platform.mart_bioguardia_zone_diversity": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_biodiversity",
+   "name": "mart_bioguardia_zone_diversity",
+   "alias": "mart_bioguardia_zone_diversity"
+  },
+  "model.open_data_platform.mart_bioguardia_zone_fire_risk": {
+   "resource_type": "model",
+   "database": "iceberg",
+   "schema": "bioguardia_wildfire",
+   "name": "mart_bioguardia_zone_fire_risk",
+   "alias": "mart_bioguardia_zone_fire_risk"
+  },
+  "test.open_data_platform.unique_dim_bioguardia_species_species_id.b7340fcf29": {
+   "resource_type": "test",
+   "database": "iceberg",
+   "schema": "dbt_test__audit",
+   "name": "unique_dim_bioguardia_species_species_id",
+   "alias": "unique_dim_bioguardia_species_species_id",
+   "column_name": "species_id",
+   "attached_node": "model.open_data_platform.dim_bioguardia_species",
+   "test_metadata": {
+    "name": "unique",
+    "kwargs": {
+     "column_name": "species_id",
+     "model": "{{ get_where_subquery(ref('dim_bioguardia_species')) }}"
+    },
+    "namespace": null
+   },
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "sql_header": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   }
+  },
+  "test.open_data_platform.unique_dim_bioguardia_zones_zone_code.5f538083d7": {
+   "resource_type": "test",
+   "database": "iceberg",
+   "schema": "dbt_test__audit",
+   "name": "unique_dim_bioguardia_zones_zone_code",
+   "alias": "unique_dim_bioguardia_zones_zone_code",
+   "column_name": "zone_code",
+   "attached_node": "model.open_data_platform.dim_bioguardia_zones",
+   "test_metadata": {
+    "name": "unique",
+    "kwargs": {
+     "column_name": "zone_code",
+     "model": "{{ get_where_subquery(ref('dim_bioguardia_zones')) }}"
+    },
+    "namespace": null
+   },
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "sql_header": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   }
+  },
+  "test.open_data_platform.unique_dim_bioguardia_zones_zone_id.20d0e9512f": {
+   "resource_type": "test",
+   "database": "iceberg",
+   "schema": "dbt_test__audit",
+   "name": "unique_dim_bioguardia_zones_zone_id",
+   "alias": "unique_dim_bioguardia_zones_zone_id",
+   "column_name": "zone_id",
+   "attached_node": "model.open_data_platform.dim_bioguardia_zones",
+   "test_metadata": {
+    "name": "unique",
+    "kwargs": {
+     "column_name": "zone_id",
+     "model": "{{ get_where_subquery(ref('dim_bioguardia_zones')) }}"
+    },
+    "namespace": null
+   },
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "sql_header": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   }
+  }
+ },
+ "sources": {
+  "source.open_data_platform.bronze.bioguardia_finance__export_manifest": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "bronze",
+   "name": "bioguardia_finance__export_manifest"
+  },
+  "source.open_data_platform.bronze.bioguardia_ops__export_manifest": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "bronze",
+   "name": "bioguardia_ops__export_manifest"
+  },
+  "source.open_data_platform.bronze_telemetry.bioguardia_telemetry__alerts": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "bronze",
+   "name": "bioguardia_telemetry__alerts"
+  },
+  "source.open_data_platform.bronze_telemetry.bioguardia_telemetry__gateway": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "bronze",
+   "name": "bioguardia_telemetry__gateway"
+  },
+  "source.open_data_platform.gold_staging.quarantine_findings": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "gold_staging",
+   "name": "quarantine_findings"
+  },
+  "source.open_data_platform.silver.bioguardia_finance__export_manifest": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_finance__export_manifest"
+  },
+  "source.open_data_platform.silver.bioguardia_finance__fine_payments": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_finance__fine_payments"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__acoustic_detections": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__acoustic_detections"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__camera_trap_images": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__camera_trap_images"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__canopy_surveys": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__canopy_surveys"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__deforestation_alerts": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__deforestation_alerts"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__deleted_records": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__deleted_records"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__device_daily_counters": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__device_daily_counters"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__devices": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__devices"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__export_manifest": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__export_manifest"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__fire_hotspots": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__fire_hotspots"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__incidents": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__incidents"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__infraction_notices": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__infraction_notices"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__patrol_track_points": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__patrol_track_points"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__patrols": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__patrols"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__planting_lots": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__planting_lots"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__reserves": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__reserves"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__soil_lab_results": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__soil_lab_results"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__species": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__species"
+  },
+  "source.open_data_platform.silver.bioguardia_ops__zones": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__zones"
+  },
+  "source.open_data_platform.silver_audit.scd2_applied": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver_audit",
+   "name": "scd2_applied"
+  },
+  "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_ops__devices_scd2"
+  },
+  "source.open_data_platform.silver_telemetry.bioguardia_telemetry__health": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__health"
+  },
+  "source.open_data_platform.silver_telemetry.bioguardia_telemetry__health_quarantine": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__health_quarantine"
+  },
+  "source.open_data_platform.silver_telemetry.bioguardia_telemetry__readings": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__readings"
+  },
+  "source.open_data_platform.silver_telemetry.bioguardia_telemetry__readings_quarantine": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__readings_quarantine"
+  },
+  "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__alerts": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__alerts"
+  },
+  "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_device_hour": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__readings_device_hour"
+  },
+  "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_zone_hour": {
+   "resource_type": "source",
+   "database": "iceberg",
+   "schema": "silver",
+   "name": "bioguardia_telemetry__readings_zone_hour"
+  }
+ },
+ "parent_map": {
+  "model.open_data_platform.bioguardia_time_spine_day": [],
+  "model.open_data_platform.bioguardia_time_spine_hour": [],
+  "model.open_data_platform.dim_bioguardia_species": [
+   "source.open_data_platform.silver.bioguardia_ops__species"
+  ],
+  "model.open_data_platform.dim_bioguardia_zones": [
+   "source.open_data_platform.silver.bioguardia_ops__reserves",
+   "source.open_data_platform.silver.bioguardia_ops__zones"
+  ],
+  "model.open_data_platform.fct_bioguardia_biodiversity_quality_findings": [
+   "model.open_data_platform.mart_bioguardia_species_activity",
+   "source.open_data_platform.gold_staging.quarantine_findings",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__acoustic_detections",
+   "source.open_data_platform.silver.bioguardia_ops__camera_trap_images",
+   "source.open_data_platform.silver.bioguardia_ops__devices",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest"
+  ],
+  "model.open_data_platform.fct_bioguardia_export_duplicate_keys": [
+   "model.open_data_platform.int_bioguardia_bronze_records",
+   "model.open_data_platform.mart_bioguardia_export_control",
+   "source.open_data_platform.bronze.bioguardia_finance__export_manifest",
+   "source.open_data_platform.bronze.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest"
+  ],
+  "model.open_data_platform.fct_bioguardia_operations_quality_findings": [
+   "model.open_data_platform.mart_bioguardia_alert_response",
+   "model.open_data_platform.mart_bioguardia_patrol_coverage",
+   "source.open_data_platform.gold_staging.quarantine_findings",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__deforestation_alerts",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__incidents",
+   "source.open_data_platform.silver.bioguardia_ops__infraction_notices",
+   "source.open_data_platform.silver.bioguardia_ops__patrol_track_points"
+  ],
+  "model.open_data_platform.fct_bioguardia_reconciliation_findings": [
+   "model.open_data_platform.fct_bioguardia_export_duplicate_keys",
+   "model.open_data_platform.mart_bioguardia_export_control",
+   "model.open_data_platform.mart_bioguardia_export_lineage",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_finance__fine_payments",
+   "source.open_data_platform.silver.bioguardia_ops__infraction_notices"
+  ],
+  "model.open_data_platform.fct_bioguardia_restoration_quality_findings": [
+   "model.open_data_platform.mart_bioguardia_carbon_stock",
+   "source.open_data_platform.gold_staging.quarantine_findings",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__canopy_surveys",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__planting_lots",
+   "source.open_data_platform.silver.bioguardia_ops__soil_lab_results"
+  ],
+  "model.open_data_platform.fct_bioguardia_shared_quality_findings": [
+   "model.open_data_platform.dim_bioguardia_species",
+   "model.open_data_platform.dim_bioguardia_zones",
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.gold_staging.quarantine_findings",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest"
+  ],
+  "model.open_data_platform.fct_bioguardia_stream_findings": [
+   "model.open_data_platform.mart_bioguardia_stream_completeness",
+   "model.open_data_platform.mart_bioguardia_stream_landed",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2"
+  ],
+  "model.open_data_platform.fct_bioguardia_watershed_findings": [
+   "model.open_data_platform.dim_bioguardia_zones",
+   "model.open_data_platform.mart_bioguardia_river_gauge_hours",
+   "model.open_data_platform.mart_bioguardia_soil_drought"
+  ],
+  "model.open_data_platform.fct_bioguardia_wildfire_quality_findings": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.gold_staging.quarantine_findings",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__fire_hotspots",
+   "source.open_data_platform.silver.bioguardia_ops__incidents",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__alerts"
+  ],
+  "model.open_data_platform.mart_bioguardia_alert_response": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__deforestation_alerts",
+   "source.open_data_platform.silver.bioguardia_ops__incidents",
+   "source.open_data_platform.silver.bioguardia_ops__infraction_notices"
+  ],
+  "model.open_data_platform.mart_bioguardia_camera_effort": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "model.open_data_platform.gold_pending_changes",
+   "source.open_data_platform.silver.bioguardia_ops__camera_trap_images",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2"
+  ],
+  "model.open_data_platform.mart_bioguardia_camera_occupancy": [
+   "model.open_data_platform.gold_pending_changes",
+   "model.open_data_platform.mart_bioguardia_camera_effort",
+   "source.open_data_platform.silver.bioguardia_ops__camera_trap_images",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2"
+  ],
+  "model.open_data_platform.mart_bioguardia_carbon_stock": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__canopy_surveys",
+   "source.open_data_platform.silver.bioguardia_ops__soil_lab_results",
+   "source.open_data_platform.silver.bioguardia_ops__zones"
+  ],
+  "model.open_data_platform.mart_bioguardia_enforcement_outcomes": [
+   "source.open_data_platform.silver.bioguardia_ops__incidents",
+   "source.open_data_platform.silver.bioguardia_ops__infraction_notices"
+  ],
+  "model.open_data_platform.mart_bioguardia_export_control": [
+   "model.open_data_platform.int_bioguardia_bronze_records",
+   "source.open_data_platform.bronze.bioguardia_finance__export_manifest",
+   "source.open_data_platform.bronze.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest"
+  ],
+  "model.open_data_platform.mart_bioguardia_export_days": [
+   "model.open_data_platform.dim_bioguardia_species",
+   "model.open_data_platform.dim_bioguardia_zones",
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "model.open_data_platform.mart_bioguardia_alert_response",
+   "model.open_data_platform.mart_bioguardia_camera_effort",
+   "model.open_data_platform.mart_bioguardia_camera_occupancy",
+   "model.open_data_platform.mart_bioguardia_carbon_stock",
+   "model.open_data_platform.mart_bioguardia_enforcement_outcomes",
+   "model.open_data_platform.mart_bioguardia_fire_detection",
+   "model.open_data_platform.mart_bioguardia_incident_lifecycle",
+   "model.open_data_platform.mart_bioguardia_patrol_coverage",
+   "model.open_data_platform.mart_bioguardia_planting_survival",
+   "model.open_data_platform.mart_bioguardia_river_gauge_hours",
+   "model.open_data_platform.mart_bioguardia_soil_drought",
+   "model.open_data_platform.mart_bioguardia_species_activity",
+   "model.open_data_platform.mart_bioguardia_zone_diversity",
+   "model.open_data_platform.mart_bioguardia_zone_fire_risk"
+  ],
+  "model.open_data_platform.mart_bioguardia_export_lineage": [
+   "model.open_data_platform.fct_bioguardia_export_duplicate_keys",
+   "model.open_data_platform.int_bioguardia_bronze_records",
+   "model.open_data_platform.int_bioguardia_silver_records",
+   "model.open_data_platform.mart_bioguardia_export_control",
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__deleted_records",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest"
+  ],
+  "model.open_data_platform.mart_bioguardia_fine_reconciliation": [
+   "source.open_data_platform.silver.bioguardia_finance__export_manifest",
+   "source.open_data_platform.silver.bioguardia_finance__fine_payments",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__infraction_notices"
+  ],
+  "model.open_data_platform.mart_bioguardia_fire_detection": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver.bioguardia_ops__fire_hotspots",
+   "source.open_data_platform.silver.bioguardia_ops__incidents",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__alerts",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_zone_hour"
+  ],
+  "model.open_data_platform.mart_bioguardia_incident_lifecycle": [
+   "source.open_data_platform.silver.bioguardia_ops__incidents"
+  ],
+  "model.open_data_platform.mart_bioguardia_patrol_coverage": [
+   "model.open_data_platform.gold_pending_changes",
+   "source.open_data_platform.silver.bioguardia_ops__patrol_track_points",
+   "source.open_data_platform.silver.bioguardia_ops__patrols"
+  ],
+  "model.open_data_platform.mart_bioguardia_planting_survival": [
+   "source.open_data_platform.silver.bioguardia_ops__planting_lots"
+  ],
+  "model.open_data_platform.mart_bioguardia_river_gauge_hours": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__device_daily_counters",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__alerts",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_device_hour"
+  ],
+  "model.open_data_platform.mart_bioguardia_soil_drought": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__device_daily_counters",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_zone_hour"
+  ],
+  "model.open_data_platform.mart_bioguardia_species_activity": [
+   "model.open_data_platform.gold_pending_changes",
+   "source.open_data_platform.silver.bioguardia_ops__acoustic_detections",
+   "source.open_data_platform.silver.bioguardia_ops__camera_trap_images",
+   "source.open_data_platform.silver.bioguardia_ops__export_manifest",
+   "source.open_data_platform.silver_audit.scd2_applied",
+   "source.open_data_platform.silver_scd2.bioguardia_ops__devices_scd2"
+  ],
+  "model.open_data_platform.mart_bioguardia_stream_completeness": [
+   "model.open_data_platform.mart_bioguardia_stream_landed",
+   "source.open_data_platform.bronze_telemetry.bioguardia_telemetry__gateway",
+   "source.open_data_platform.silver.bioguardia_ops__device_daily_counters"
+  ],
+  "model.open_data_platform.mart_bioguardia_stream_landed": [
+   "source.open_data_platform.bronze_telemetry.bioguardia_telemetry__alerts",
+   "source.open_data_platform.silver.bioguardia_ops__device_daily_counters",
+   "source.open_data_platform.silver_telemetry.bioguardia_telemetry__health",
+   "source.open_data_platform.silver_telemetry.bioguardia_telemetry__health_quarantine",
+   "source.open_data_platform.silver_telemetry.bioguardia_telemetry__readings",
+   "source.open_data_platform.silver_telemetry.bioguardia_telemetry__readings_quarantine"
+  ],
+  "model.open_data_platform.mart_bioguardia_zone_diversity": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "model.open_data_platform.gold_pending_changes",
+   "model.open_data_platform.mart_bioguardia_species_activity"
+  ],
+  "model.open_data_platform.mart_bioguardia_zone_fire_risk": [
+   "model.open_data_platform.gold_bioguardia_export_days",
+   "source.open_data_platform.silver.bioguardia_ops__fire_hotspots",
+   "source.open_data_platform.silver_telemetry_marts.bioguardia_telemetry__readings_zone_hour"
+  ]
+ }
+}
