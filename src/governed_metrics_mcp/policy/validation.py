@@ -51,6 +51,21 @@ def _check_values(item: MetricFilter) -> None:
             )
 
 
+def _check_zone_code(request: MetricRequest, catalog: Catalog) -> None:
+    asked = {*request.dimensions, *(item.field for item in request.filters)}
+    if asked.isdisjoint(catalog.unchecked_names):
+        return
+    raise Refusal(
+        "ambiguous-zone",
+        "The platform build behind this server does not check that a zone code stands for only one"
+        " zone, so two zones could be merged into one value. This server therefore does not group"
+        f" or filter by {Dimension.ZONE_CODE}. Leave it out, or use {Dimension.ZONE_TYPE},"
+        f" {Dimension.RESERVE_NAME} or {Dimension.UF}: their values cover several zones, not one."
+        " If the user needs single zones, tell them that this server needs the manifest of a"
+        " newer platform build, and a restart.",
+    )
+
+
 def _check_dates(request: MetricRequest) -> None:
     if request.end_date < request.start_date:
         raise Refusal(
@@ -86,6 +101,7 @@ def validate(request: MetricRequest, catalog: Catalog) -> None:
         if item.operator not in tuple(Operator):
             raise Refusal("filter-operator", f"Unknown operator. {_one_of(Operator)}")
         _check_values(item)
+    _check_zone_code(request, catalog)
     _check_dates(request)
 
 

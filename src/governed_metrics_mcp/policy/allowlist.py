@@ -141,6 +141,11 @@ FILTER_VALUES: Mapping[Dimension, tuple[str, ...] | None] = {
     Dimension.DETECTION_METHOD: ("acoustic", "camera_trap"),
 }
 
+# Names that a reader takes for one thing, here one zone. They are refused when ODP's build does not
+# check that they are unique: two zones under one code give a wrong number that looks right. The
+# other zone fields are attributes that zones share.
+NAMES_OF_ONE_THING = frozenset({Dimension.ZONE_CODE})
+
 # Fields that are whole numbers in Gold. They are text to the client, in a filter and in an
 # answer, so a value it reads can be sent back.
 WHOLE_NUMBERS = frozenset({Dimension.INCIDENT_SEVERITY})

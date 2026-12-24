@@ -11,7 +11,7 @@ import duckdb
 from mcp import Client
 
 from fixtures.gold_duckdb import TODAY
-from fixtures.published import write_published
+from fixtures.published import published_files, write_published
 from fixtures.scratch_log import scratch_log
 from governed_metrics_mcp.policy.limits import LIMITS, Limits
 from governed_metrics_mcp.semantic.catalog import Catalog, load_catalog
@@ -32,9 +32,10 @@ ARGUMENTS = {
 EXPORT_DAYS_TABLE = "mart_bioguardia_export_days"
 
 
-def fixture_catalog() -> Catalog:
+def fixture_catalog(dbt: dict | None = None) -> Catalog:
+    """The fixture build's catalog; `dbt` replaces its `manifest.json`."""
     with tempfile.TemporaryDirectory() as directory:
-        return load_catalog(write_published(pathlib.Path(directory)))
+        return load_catalog(write_published(pathlib.Path(directory), published_files(dbt=dbt)))
 
 
 def duckdb_context(

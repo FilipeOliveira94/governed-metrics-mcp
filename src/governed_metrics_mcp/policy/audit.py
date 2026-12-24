@@ -30,6 +30,7 @@ LOCK_SECONDS = 1
 # from a value cannot reach the log.
 RULES = frozenset(
     {
+        "ambiguous-zone",
         "date-order",
         "date-range",
         "dimension",

@@ -159,6 +159,13 @@ def test_a_reserve_without_its_accents_is_reported(ask, reserve) -> None:
     assert found["unknown_values"] == [{"field": RESERVE, "values": [plain]}]
 
 
+def test_a_zone_code_is_one_zone_in_the_gold_behind_the_server(query) -> None:
+    """The server reads in the manifest that ODP checks this. Only Gold says that it is so."""
+    sql = f"SELECT count(*), count(DISTINCT zone_id), count(DISTINCT zone_code) FROM {ZONES}"  # noqa: S608
+    [(rows, zones, codes)] = query(sql)
+    assert rows == zones == codes > 0
+
+
 def test_columns_are_named_right_when_the_request_orders_them_otherwise(
     ask, query, reserves
 ) -> None:
