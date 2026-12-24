@@ -40,6 +40,10 @@ def _gold_table(node: Mapping) -> str | None:
     return f"{READ_CATALOG}.{node['schema']}.{node['alias']}"
 
 
+# dbt's defaults for a test that fails on any repeat. Another value can let some through.
+_ANY_REPEAT = {"where": None, "limit": None, "fail_calc": "count(*)", "error_if": "!= 0"}
+
+
 def _checked_unique(node: Mapping) -> tuple[str | None, str | None] | None:
     """The model id and column that a dbt `unique` test checks; None for every other node.
 
@@ -51,8 +55,8 @@ def _checked_unique(node: Mapping) -> tuple[str | None, str | None] | None:
     test, config = node.get("test_metadata") or {}, node.get("config") or {}
     if (test.get("name"), test.get("namespace")) != ("unique", None):
         return None
-    fails = str(config.get("severity")).lower() == "error" and config.get("error_if") == "!= 0"
-    if not fails or config.get("where") is not None:
+    whole = {name: config.get(name) for name in _ANY_REPEAT} == _ANY_REPEAT
+    if not whole or str(config.get("severity")).lower() != "error":
         return None
     return node.get("attached_node"), node.get("column_name")
 
