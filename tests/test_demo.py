@@ -145,6 +145,15 @@ def test_a_zone_in_both_lists_is_said_to_be(found) -> None:
     assert "1 of these zones is also in the first list" in text
 
 
+def test_a_note_on_any_of_the_answers_is_printed(found) -> None:
+    assert len(found.answers) == 4
+    for i, answer in enumerate(found.answers):
+        noted = [*found.answers]
+        noted[i] = {**answer, "notes": [*answer["notes"], "only here"]}
+        text = demo.report(dataclasses.replace(found, answers=noted), INFO)
+        assert text.count("  Note: only here") == 1
+
+
 class Scripted:
     """A client whose answers are given; `None` is a refusal."""
 

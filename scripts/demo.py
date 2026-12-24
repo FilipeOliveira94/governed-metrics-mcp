@@ -141,7 +141,7 @@ async def investigate(client: Client, info: SampleInfo) -> Findings:
         survival,
         _value(together, "the zones where coverage fell"),
         _value(everywhere, "all zones"),
-        (patrols, everywhere),
+        (patrols, by_zone, together, everywhere),
     )
 
 
@@ -160,17 +160,17 @@ def _fall_lines(rows: Sequence[Fall], survival: Mapping[str, float]) -> list[str
     return lines
 
 
-def _data_lines(answer: Mapping) -> list[str]:
+def _data_lines(answer: Mapping) -> tuple[str, ...]:
     missing = [
         first if first == last else f"{first} to {last}"
         for first, last in ((days["first"], days["last"]) for days in answer["missing_days"])
     ]
-    return [
+    return (
         f"- {answer['metric']}: covers {answer['covers']['first']} to {answer['covers']['last']},"
         f" as of {answer['as_of']}",
         f"  Days with no loaded export: {', '.join(missing) or 'none'}",
         *(f"  Note: {note}" for note in answer["notes"]),
-    ]
+    )
 
 
 def report(found: Findings, info: SampleInfo) -> str:
@@ -211,7 +211,8 @@ def report(found: Findings, info: SampleInfo) -> str:
             " that one causes the other.",
             "",
             "Data behind the answer",
-            *(line for answer in found.answers for line in _data_lines(answer)),
+            # The survival answers cover the same days: the same lines are printed once.
+            *(line for lines in dict.fromkeys(map(_data_lines, found.answers)) for line in lines),
             f"- Platform build: {found.answers[0]['build']['id']}",
         ]
     )

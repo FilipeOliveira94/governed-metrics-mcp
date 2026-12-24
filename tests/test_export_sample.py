@@ -173,6 +173,11 @@ def test_weeks_without_the_days_for_a_comparison_are_refused(gold, run_sql, mani
     refused(run_sql, manifests, old, "no two whole weeks")
 
 
+def test_a_table_without_a_snapshot_is_refused(gold, run_sql, manifests, old) -> None:
+    gold.execute('DELETE FROM iceberg_readonly.bioguardia_shared."dim_bioguardia_zones$snapshots"')
+    refused(run_sql, manifests, old, "dim_bioguardia_zones has no snapshot")
+
+
 def test_a_table_newer_than_the_manifest_is_refused(gold, run_sql, manifests, old) -> None:
     gold.execute(
         'INSERT INTO iceberg_readonly.bioguardia_shared."dim_bioguardia_zones$snapshots" VALUES'
