@@ -40,6 +40,27 @@ def _gold_table(node: Mapping) -> str | None:
     return f"{READ_CATALOG}.{node['schema']}.{node['alias']}"
 
 
+# dbt's defaults for a test that fails on any repeat. Another value can let some through.
+_ANY_REPEAT = {"where": None, "limit": None, "fail_calc": "count(*)", "error_if": "!= 0"}
+
+
+def _checked_unique(node: Mapping) -> tuple[str | None, str | None] | None:
+    """The model id and column that a dbt `unique` test checks; None for every other node.
+
+    A test that only warns, skips rows or accepts some repeats does not count: the build succeeds
+    with repeated values. A disabled test is not among the manifest's nodes.
+    """
+    if node["resource_type"] != "test":
+        return None
+    test, config = node.get("test_metadata") or {}, node.get("config") or {}
+    if (test.get("name"), test.get("namespace")) != ("unique", None):
+        return None
+    whole = {name: config.get(name) for name in _ANY_REPEAT} == _ANY_REPEAT
+    if not whole or str(config.get("severity")).lower() != "error":
+        return None
+    return node.get("attached_node"), node.get("column_name")
+
+
 class LineageIndex:
     """The lineage of every BioGuardia Gold table of one build, checked when it is loaded."""
 
@@ -56,6 +77,8 @@ class LineageIndex:
                 table: [(parent, tables[parent]) for parent in doc["parent_map"][node_id]]
                 for node_id, table in gold.items()
             }
+            checked = filter(None, map(_checked_unique, nodes.values()))
+            self._unique = {(gold.get(model), column) for model, column in checked}
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             # The type alone: the text can hold the name of a table outside Gold.
             raise ManifestError(
@@ -64,6 +87,13 @@ class LineageIndex:
         self._parents = parents
         if missing := sorted(set(required_tables) - set(self._names)):
             raise ManifestError(f"{MANIFEST_FILE} has no model for {', '.join(missing)}")
+
+    def is_checked_unique(self, table: str, column: str) -> bool:
+        """Whether ODP's build fails when `column` of the Gold `table` repeats a value.
+
+        It says what the build's code checks, not that the table queried now passed the check.
+        """
+        return (table, column) in self._unique
 
     def behind(self, tables: Iterable[str]) -> Lineage:
         """The Gold models behind `tables`, and how many other tables those models read.

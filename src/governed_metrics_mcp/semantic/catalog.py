@@ -10,7 +10,13 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
 
-from governed_metrics_mcp.policy.allowlist import PERSONAL_COLUMN, Dimension, Grain, Metric
+from governed_metrics_mcp.policy.allowlist import (
+    NAMES_OF_ONE_THING,
+    PERSONAL_COLUMN,
+    Dimension,
+    Grain,
+    Metric,
+)
 from governed_metrics_mcp.semantic.engine import MetricCompiler
 from governed_metrics_mcp.semantic.lineage import LineageIndex
 from governed_metrics_mcp.semantic.manifest import ManifestError
@@ -40,12 +46,17 @@ class MetricInfo:
 
 @dataclass(frozen=True)
 class Catalog:
-    """What the server may serve: every name in it is allowlisted and in the manifest."""
+    """What the server may serve: every name in it is allowlisted and in the manifest.
+
+    `unchecked_names` are the dimensions this build can have repeated names in: the policy refuses
+    them, and serves everything else.
+    """
 
     build: Build
     metrics: Mapping[Metric, MetricInfo]
     compiler: MetricCompiler
     lineage: LineageIndex
+    unchecked_names: frozenset[Dimension]
 
 
 def _table(owner: Any) -> str:
@@ -62,6 +73,12 @@ def _tables(compiler: MetricCompiler) -> set[str]:
     )
 
 
+def _group_by_names(model: Any, dimension: Any) -> set[str]:
+    """The names a request can use for a dimension of a semantic model."""
+    prefixes = {entity.name for entity in model.entities} | {model.primary_entity}
+    return {f"{prefix}__{dimension.name}" for prefix in prefixes}
+
+
 def _check_columns(compiler: MetricCompiler) -> None:
     """Refuse a person, a location or free text, and an allowlisted name on another column.
 
@@ -76,9 +93,8 @@ def _check_columns(compiler: MetricCompiler) -> None:
                     f"{item.name} in semantic model {model.name} looks like"
                     " a person, a location or free text"
                 )
-        prefixes = {entity.name for entity in model.entities} | {model.primary_entity}
         for dimension in model.dimensions:
-            names = {f"{prefix}__{dimension.name}" for prefix in prefixes}
+            names = _group_by_names(model, dimension)
             if dimension.expr not in (None, dimension.name) and names.intersection(Dimension):
                 [name] = names.intersection(Dimension)
                 raise ManifestError(f"{name} is not the column {dimension.name} in the manifest")
@@ -113,6 +129,21 @@ def _check_build_order(compiler: MetricCompiler, lineage: LineageIndex) -> None:
             f"{MANIFEST_FILE}: this Gold build can name a day as loaded before it is in"
             f" {', '.join(late)}"
         )
+
+
+def _unchecked_names(compiler: MetricCompiler, lineage: LineageIndex) -> frozenset[Dimension]:
+    """The names of one thing that ODP's build does not check for repeats.
+
+    `_check_columns` ran before, so such a dimension is the column of its own name.
+    """
+    return frozenset(
+        name
+        for name in NAMES_OF_ONE_THING
+        for model in compiler.manifest.semantic_models
+        for dimension in model.dimensions
+        if name in _group_by_names(model, dimension)
+        and not lineage.is_checked_unique(_table(model), dimension.name)
+    )
 
 
 def _describe(compiler: MetricCompiler) -> dict[Metric, MetricInfo]:
@@ -161,4 +192,5 @@ def load_catalog(directory: pathlib.Path) -> Catalog:
         ) from exc
     lineage = LineageIndex(read_published(directory, run, MANIFEST_FILE), _tables(compiler))
     _check_build_order(compiler, lineage)
-    return Catalog(run.build, MappingProxyType(metrics), compiler, lineage)
+    unchecked = _unchecked_names(compiler, lineage)
+    return Catalog(run.build, MappingProxyType(metrics), compiler, lineage, unchecked)

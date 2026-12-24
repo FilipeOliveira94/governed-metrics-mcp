@@ -42,7 +42,7 @@ The definitions are the platform's; `list_metrics` gives them in full. Each metr
 | Species richness, acoustic detections, camera-trap detections | week | zone, species, detection method |
 | Camera images, blank image rate | week | zone |
 
-"Zone" is the zone's code or type, its reserve or its state; "species" is the scientific name or the taxon group. Any coarser grain works too, up to a year.
+"Zone" is the zone's code or type, its reserve or its state; "species" is the scientific name or the taxon group. The zone code is refused when the platform build does not check that each code is one zone. Any coarser grain works too, up to a year.
 
 The grain `whole_range` gives one value for all the days asked for, up to 1,830, or one per group. Ratios, averages, distinct counts and carbon stock need it for a range of several periods, because their values cannot be added up or averaged. A carbon stock takes each zone's latest measured month in the range.
 
