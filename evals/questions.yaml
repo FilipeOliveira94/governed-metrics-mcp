@@ -36,8 +36,8 @@ build:
     bioguardia_shared.mart_bioguardia_export_days: "17263467968833169"
 
 review:
-  reviewed_by: null
-  reviewed_on: null
+  reviewed_by: Filipe Oliveira
+  reviewed_on: 2026-12-25
 
 questions:
   - id: q01
