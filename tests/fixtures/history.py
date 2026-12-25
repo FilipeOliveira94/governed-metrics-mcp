@@ -2,7 +2,7 @@
 
 ODP loaded it once and sealed it, so the dates are fixed. Dates read from the Gold would move with
 the fault they should catch. For another history, change this file and the dates in the tests that
-name it. `integration/conftest.py` fails the tests on any other Gold.
+name it. `integration/conftest.py` fails the tests on a Gold with other export days.
 """
 
 from __future__ import annotations
