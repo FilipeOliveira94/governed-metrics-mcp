@@ -206,6 +206,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "mcp" },
     { name = "metricflow" },
+    { name = "sqlglot" },
     { name = "trino" },
 ]
 
@@ -214,7 +215,6 @@ dev = [
     { name = "pytest" },
     { name = "pyyaml" },
     { name = "ruff" },
-    { name = "sqlglot" },
 ]
 
 [package.metadata]
@@ -222,6 +222,7 @@ requires-dist = [
     { name = "duckdb", specifier = "==2.0.1" },
     { name = "mcp", specifier = "==2.3.0" },
     { name = "metricflow", specifier = "==0.213.0" },
+    { name = "sqlglot", specifier = "==30.41.0" },
     { name = "trino", specifier = "==0.341.0" },
 ]
 
@@ -230,7 +231,6 @@ dev = [
     { name = "pytest", specifier = "==9.2.0" },
     { name = "pyyaml", specifier = "==6.0.5" },
     { name = "ruff", specifier = "==0.17.8" },
-    { name = "sqlglot", specifier = "==30.41.0" },
 ]
 
 [[package]]

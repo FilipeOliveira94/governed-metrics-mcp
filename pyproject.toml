@@ -9,6 +9,7 @@ dependencies = [
     "duckdb==2.0.1",
     "mcp==2.3.0",
     "metricflow==0.213.0",
+    "sqlglot==30.41.0",
     "trino==0.341.0",
 ]
 
@@ -17,7 +18,6 @@ dev = [
     "pytest==9.2.0",
     "pyyaml==6.0.5",
     "ruff==0.17.8",
-    "sqlglot==30.41.0",
 ]
 
 [build-system]
@@ -39,6 +39,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S"]
 # Fixture DDL and reference SQL are built from module constants; no outside value reaches them.
 "tests/fixtures/*.py" = ["S101", "S608"]
 "tests/test_eval_questions.py" = ["S101", "S608"]
+# Statements the relation check reads; nothing runs them.
+"tests/test_gold_only.py" = ["S101", "S608"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -10,15 +10,18 @@ import subprocess
 import sys
 
 import pytest
+from fixtures.gold_duckdb import build
 from fixtures.proof import END, MANIFEST_PATH, PROOF_QUERIES, START
 from metricflow.protocols.sql_client import SqlEngine
 from metricflow.sql.render.trino import TrinoSqlPlanRenderer
 from metricflow_semantics.errors.error_classes import InvalidManifestException
 
 from governed_metrics_mcp.semantic import engine
-from governed_metrics_mcp.semantic.engine import Dialect, ManifestError, MetricCompiler
+from governed_metrics_mcp.semantic import manifest as manifest_module
+from governed_metrics_mcp.semantic.engine import Dialect, MetricCompiler
+from governed_metrics_mcp.semantic.manifest import ManifestError, load_manifest, sub_daily_metrics
 
-ENGINE_FILE = pathlib.Path(engine.__file__)
+ADAPTER_FILES = [pathlib.Path(module.__file__) for module in (engine, manifest_module)]
 # A relation in a catalog: "iceberg"."x" or iceberg.x, but not iceberg_readonly.
 SOURCE_CATALOG_REF = re.compile(r'(?<![\w"])"?iceberg"?\.')
 
@@ -74,9 +77,14 @@ def test_time_range_is_required_and_ordered(compiler) -> None:
 
 
 @pytest.mark.parametrize("group_by", [(), ("zone__reserve_name",), ("metric_time__day",)])
-def test_hour_grain_metric_without_hour_group_by_is_refused(compiler, group_by) -> None:
-    with pytest.raises(ValueError, match="bioguardia_patrol_minutes has an hour grain: group by"):
-        compiler.compile_sql(["bioguardia_patrol_minutes"], group_by, START, END, Dialect.TRINO)
+def test_an_hour_grain_metric_keeps_its_last_day_without_an_hour_group_by(
+    compiler, group_by
+) -> None:
+    """MetricFlow's own range ends at the last midnight there. Z3 has 7 minutes at 05:00 that day,
+    and Z1 has 200 at the midnight after it."""
+    sql = compiler.compile_sql(["bioguardia_patrol_minutes"], group_by, START, END, Dialect.DUCKDB)
+    with build() as conn:
+        assert sum(row[-1] for row in conn.execute(sql).fetchall()) == 117.5
 
 
 def test_measure_without_a_time_dimension_is_refused_at_load() -> None:
@@ -85,13 +93,11 @@ def test_measure_without_a_time_dimension_is_refused_at_load() -> None:
     model = next(
         m for m in manifest["semantic_models"] if m["name"] == "bioguardia_camera_occupancy"
     )
-    assert "bioguardia_naive_occupancy" not in engine._sub_daily_metrics(
-        engine.load_manifest(json.dumps(manifest))
+    assert "bioguardia_naive_occupancy" not in sub_daily_metrics(
+        load_manifest(json.dumps(manifest))
     )
     model["defaults"] = None
-    assert "bioguardia_naive_occupancy" in engine._sub_daily_metrics(
-        engine.load_manifest(json.dumps(manifest))
-    )
+    assert "bioguardia_naive_occupancy" in sub_daily_metrics(load_manifest(json.dumps(manifest)))
     with pytest.raises(InvalidManifestException, match="aggregation time dimension"):
         MetricCompiler(json.dumps(manifest))
 
@@ -141,8 +147,15 @@ def test_time_spine_outside_bioguardia_gold_is_refused() -> None:
         MetricCompiler(json.dumps(manifest))
 
 
-def test_adapter_uses_public_metricflow_names_only() -> None:
-    source = ENGINE_FILE.read_text()
+def test_the_row_limit_reaches_the_sql(compiler) -> None:
+    q = PROOF_QUERIES[0]
+    sql = compiler.compile_sql(q.metrics, q.group_by, START, END, Dialect.TRINO, limit=7)
+    assert sql.rstrip().endswith("LIMIT 7")
+
+
+@pytest.mark.parametrize("adapter_file", ADAPTER_FILES, ids=lambda path: path.stem)
+def test_adapter_uses_public_metricflow_names_only(adapter_file) -> None:
+    source = adapter_file.read_text()
     tree = ast.parse(source)
     assert len(source.splitlines()) <= 150
 

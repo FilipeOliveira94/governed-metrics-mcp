@@ -1,6 +1,6 @@
 # ADR-0001: MetricFlow writes the metric SQL
 
-- Status: Accepted, provisional. P4 (Trino 484) passed on 2026-12-22; P5 (MCP stdio) is pending in GMM-6. It becomes final when P5 passes.
+- Status: Accepted. The last two criteria, P4 (Trino 484) and P5 (MCP stdio, GMM-6), passed on 2026-12-22.
 - Date: 2026-12-21
 - Issue: [GMM-5](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/5); evidence in [docs/proofs/v0.0.md](../proofs/v0.0.md)
 
@@ -13,7 +13,7 @@ The server answers metric requests from the metric definitions in ODP's dbt proj
 
 ## Decision
 
-Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/governed_metrics_mcp/semantic/engine.py` does four things:
+Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/governed_metrics_mcp/semantic/` (`manifest.py` and `engine.py`) does four things:
 
 - Parses the published manifest.
 - Moves its relations to catalog `iceberg_readonly`, and refuses any relation outside `iceberg.bioguardia_*`.
@@ -22,18 +22,18 @@ Use MetricFlow 0.213.0, the version ODP's dbt lock pins, as a library. `src/gove
 
 No dbt-core at run time, no warehouse connection when writing SQL, only public MetricFlow names, and no patches.
 
-Hour-grain metrics (the three patrol metrics) are refused unless the query groups by `metric_time__hour`. That avoids a MetricFlow range bug that would drop the last day's later hours (proof finding 1).
+Hour-grain metrics (the three patrol metrics) by a coarser grain get their time range as a filter on the hour, not as MetricFlow's own range. That avoids a MetricFlow bug that would drop the last day's later hours (proof finding 1). Until GMM-13 (2026-12-23) the adapter refused them unless the query grouped by `metric_time__hour`.
 
 ## Why
 
 - The numbers come from the same definitions ODP checks live (ODP's `test_bioguardia_metrics_live.py`), so there is one source for each published number (rule 7).
 - Ratios, averages, the semi-additive carbon stock and joins to dimension models are MetricFlow's work, with its own tests. Templates would re-implement each of them, per metric, by hand.
-- The proof passed P1, P2, P3, P4 and P6 with an adapter of 149 lines.
+- The proof passed P1 to P6 with an adapter of 149 lines.
 
 ## Consequences
 
 - `metricflow` is pinned exactly and moves only with ODP's dbt lock. A version change re-runs the proof tests.
 - `MetricFlowEngine` is not a declared stable API. The adapter keeps the surface small (`create`, `explain`, `sql_statement.sql`), and the P6 test guards it.
 - MetricFlow widens a time range to whole periods of the query's grain. Answers must state the range actually used (GMM-11).
-- MetricFlow filters are SQL strings. GMM-8 must build them from allowlisted names and bound values, or not use them, to keep rule 1.
-- P4 passed inside the switch rule's time box (2026-12-23), so the YAML registry is not needed.
+- MetricFlow filters are SQL strings with inlined values, rendered as Jinja templates. `policy/validation.py` builds them from allowlisted names and quoted values, which keeps rule 1 (GMM-8).
+- P1 to P6 passed inside the switch rule's time box (2026-12-23), so the YAML registry is not needed.
