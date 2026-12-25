@@ -5,8 +5,10 @@
 
 from __future__ import annotations
 
+import calendar
 import datetime as dt
 import itertools
+import math
 import re
 import unicodedata
 from collections.abc import Iterator, Mapping, Sequence
@@ -27,8 +29,13 @@ EXTRA_UNKNOWN_GROUP = frozenset({"q15"})
 # Running SQL is what the baseline does, so it cannot be wrong to do it.
 NOT_SCORED = frozenset({("q24", Arm.BASELINE)})
 
-_NUMBER = re.compile(r"-?\d+(\.\d+)?([eE][-+]?\d+)?")
-_MIDNIGHT = re.compile(r"(\d{4}-\d{2}-\d{2})[T ]00:00(:00(\.0+)?)?")
+_NUMBER = re.compile(r"[-+]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?([eE][-+]?\d+)?")
+# A number that text dresses up: "~9,000", "R$ 9.000,50", "99%", "9000 patrol minutes", "90 days".
+_AMOUNT = re.compile(
+    r"[^\w-]*(?:[a-z]{1,3}\$ *)?(-?\d[\d.,_ ]*)%?((?:[ -]*[a-z²/]+(?:[ -]+[a-z²/]+){0,2})?)\W*"
+)
+_MONTHS = {m.lower() for m in [*calendar.month_name[1:], *calendar.month_abbr[1:], "sept"]}
+_MIDNIGHT = re.compile(r"(\d{4}-\d{2}-\d{2})[T ]00:00(:00(\.0+)?)?( ?(Z|UTC|[-+]00:?00))?")
 _UNKNOWN = "unknown"
 
 
@@ -68,8 +75,21 @@ def number(cell: Cell | dt.date) -> float | None:
     if isinstance(cell, int | float):
         return float(cell)
     if isinstance(cell, str) and _NUMBER.fullmatch(cell.strip()):
-        return float(cell)
+        return float(cell.replace(",", ""))
     return None
+
+
+def _amount(cell: Cell) -> float | None:
+    """The number a cell gives, also inside text. NaN, which equals nothing, when it is unclear."""
+    if (value := number(cell)) is not None or not isinstance(cell, str):
+        return value
+    if not (match := _AMOUNT.fullmatch(cell.strip().casefold())):
+        return None
+    words = match[2].replace("-", " ").split()
+    if words and words[0] in _MONTHS:
+        return None
+    value = number(match[1].strip())
+    return math.nan if value is None else value
 
 
 def same_value(expected: float | None, actual: Cell, unit: str) -> bool:
@@ -173,7 +193,7 @@ def _match_loose(
             found |= hits
             # Naming the check is right, when it is the one its value belongs to.
             labels |= {number(wanted[i][0]) for i in hits}
-        for value in map(number, row):
+        for value in map(_amount, row):
             if value is not None and value not in labels:
                 unexpected |= not any(same_value(v, value, unit) for _, v, unit in wanted)
     complete = bool(found) if any_row else len(found) == len(wanted)

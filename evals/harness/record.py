@@ -139,10 +139,13 @@ class Run:
 
 
 def write_json(path: pathlib.Path, document: BaseModel | dict[str, Any]) -> None:
-    """The only way a file of a run is written. Raises `RunError` on anything like an API key."""
     if isinstance(document, BaseModel):
         document = document.model_dump(mode="json")
-    text = json.dumps(document, indent=1, ensure_ascii=False) + "\n"
+    write_text(path, json.dumps(document, indent=1, ensure_ascii=False) + "\n")
+
+
+def write_text(path: pathlib.Path, text: str) -> None:
+    """The only way the harness writes a file. Raises `RunError` on anything like an API key."""
     if _SECRET.search(text):
         raise RunError(f"{path.name} was not written: it holds something like an API key")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -166,7 +169,10 @@ def _read[T: BaseModel](path: pathlib.Path, form: type[T]) -> T:
 
 def load_run(path: pathlib.Path) -> Run:
     """The run, once its files fit together. `incomplete` says what a sound run still lacks."""
+    path = path.resolve()
     info = _read(path / "run.json", RunInfo)
+    if info.id != path.name:
+        raise RunError(f"{path} holds the run {info.id}")
     try:
         questions = (path / "questions.yaml").read_bytes()
     except OSError as exc:

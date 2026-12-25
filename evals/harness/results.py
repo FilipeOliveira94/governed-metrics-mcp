@@ -32,6 +32,14 @@ class Change:
     before: Mapping[str, Any] | None
     after: Mapping[str, Any] | None
 
+    @property
+    def fields(self) -> list[str]:
+        """What differs, when the question was there before and still is."""
+        if self.before is None or self.after is None:
+            return []
+        old, new = _scored_part(self.before), _scored_part(self.after)
+        return [name for name in old if old[name] != new[name]]
+
 
 def scores(run: Run) -> dict[tuple[str, Arm], Score]:
     questions = {q["id"]: q for q in run.data["questions"]}
@@ -75,42 +83,62 @@ def score_sheet(run: Run) -> dict[str, Any]:
     }
 
 
-def _scored_part(question: Mapping[str, Any] | None) -> str:
-    if question is None:
-        return "none"
+def _scored_part(question: Mapping[str, Any]) -> dict[str, Any]:
     part = {name: question.get(name) for name in _SCORED_FIELDS}
     # The name of the SQL file changes nothing for the reader or the score.
     part["tables"] = [
         {name: table[name] for name in ("keys", "values", "rows")}
         for table in question.get("tables", [])
     ]
-    return json.dumps(part, default=str, ensure_ascii=False)
+    return part
+
+
+def _as_json(value: object) -> str:
+    return json.dumps(value, default=str, ensure_ascii=False)
+
+
+def _entries(data: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    """The questions, after the two header fields that move the meaning or the score of them all."""
+    header = {name: {"question": _as_json(data[name])} for name in ("reference_date", "data_range")}
+    return header | {q["id"]: q for q in data["questions"]}
 
 
 def changes(before: Mapping[str, Any], after: Mapping[str, Any]) -> list[Change]:
-    """The questions that differ, and `today` when it does: it moves the meaning of them all."""
+    old_ones, new_ones = _entries(before), _entries(after)
     found = []
-    if before["reference_date"] != after["reference_date"]:
-        old, new = ({"question": f"Today is {d['reference_date']}"} for d in (before, after))
-        found.append(Change("reference_date", str(after["reference_date"]), old, new))
-    old_ones, new_ones = ({q["id"]: q for q in d["questions"]} for d in (before, after))
-    for name in sorted(old_ones.keys() | new_ones.keys()):
+    for name in dict.fromkeys([*new_ones, *old_ones]):
         old, new = old_ones.get(name), new_ones.get(name)
-        if _scored_part(old) != _scored_part(new):
-            version = hashlib.sha256(_scored_part(new).encode()).hexdigest()[:12]
+        texts = [_as_json(_scored_part(side)) if side else "none" for side in (old, new)]
+        if texts[0] != texts[1]:
+            version = hashlib.sha256(texts[1].encode()).hexdigest()[:12]
             found.append(Change(name, version, old, new))
     return found
 
 
+def publishing_problems(run: Run) -> list[str]:
+    """Why the numbers of this run may not be published."""
+    problems = []
+    if run.info.kind != "full":
+        problems.append("it is a dry run")
+    if len(run.info.questions) != len(run.data["questions"]):
+        problems.append("it does not cover the whole question set")
+    if missing := incomplete(run):
+        problems.append(f"it is not complete: {', '.join(missing)}")
+    if run.info.uncommitted_changes:
+        problems.append("it ran with uncommitted changes")
+    if not run.data["review"]["reviewed_by"]:
+        problems.append("nobody has reviewed the expected answers")
+    return problems
+
+
 def run_before(run: Run) -> Run | None:
-    """The last complete full run that started before this one."""
+    """The last run before this one that could be published, so that no change goes unlisted."""
     earlier = [
         other
         for file in run.path.parent.glob("*/run.json")
-        if file.parent.resolve() != run.path.resolve()
-        and (other := load_run(file.parent)).info.kind == "full"
-        and other.info.started_at < run.info.started_at
-        and not incomplete(other)
+        if file.parent != run.path
+        and (other := load_run(file.parent)).info.started_at < run.info.started_at
+        and not publishing_problems(other)
     ]
     return max(earlier, key=lambda other: other.info.started_at, default=None)
 

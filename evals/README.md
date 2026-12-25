@@ -47,7 +47,7 @@ The model answers through a form (`harness/answer.py`): an outcome (`answer`, `n
 
 - **Numbers:** counts have to be exact, other numbers within 0.01%. Averaging the rates of zones instead of pooling them is off by 0.02% or more in survival by state, so it is wrong.
 - **Tables with keys** need exactly the expected rows, in any order. Each expected column needs a submitted column of its own that is right in every row. Extra columns are allowed. An extra table is wrong, and so is one with the right rows and no right column.
-- **Tables without keys**, or with keys that only label a row (`method`, `scope`, `check_day`), are matched on values alone. Every number given has to be an expected one, so a list of candidates is wrong. The check day itself may be given, if it is the one of its value.
+- **Tables without keys**, or with keys that only label a row (`method`, `scope`, `check_day`), are matched on values alone. Every number given has to be an expected one, also when it is written as text ("9,000 minutes"), so a list of candidates is wrong. The check day itself may be given, if it is the one of its value.
 - **`unknown`** and null are the same key. q15 may have an extra unknown group, as its `reading` says.
 - **`no_data`** is an answer of null. It is right only for q21, with September reported as missing.
 - **Missing days:** calling a day of the period missing is wrong when every export of that day landed. Days outside the period are ignored.

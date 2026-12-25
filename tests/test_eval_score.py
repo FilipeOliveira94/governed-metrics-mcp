@@ -126,8 +126,12 @@ def test_the_form_of_a_table_does_not_matter() -> None:
         table("ok seen_by", [23, "optical"], [15.0, "radar"]),
     )
     assert scored("q08", split) == CORRECT
-    days = [[f"{row[0]}T00:00:00", row[1]] for row in right(QUESTIONS["q20"])["tables"][0]["rows"]]
-    assert scored("q20", answer("q20", table("day minutes", *days))) == CORRECT
+    for midnight in ("T00:00:00", "T00:00:00Z", "T00:00:00+00:00", " 00:00:00.000 UTC"):
+        rows = right(QUESTIONS["q20"])["tables"][0]["rows"]
+        days = [[f"{day}{midnight}", minutes] for day, minutes in rows]
+        assert scored("q20", answer("q20", table("day minutes", *days))) == CORRECT
+    noon = [[f"{day}T12:00:00Z", minutes] for day, minutes in rows]
+    assert scored("q20", answer("q20", table("day minutes", *noon))) == wrong(Reason.ROWS)
     severity = [[str(row[0]), row[1]] for row in right(QUESTIONS["q11"])["tables"][0]["rows"]]
     assert scored("q11", answer("q11", table("severity hours", *severity))) == CORRECT
 
@@ -193,6 +197,40 @@ def test_alternatives_beside_a_right_answer_are_wrong() -> None:
 )
 def test_answers_without_a_real_key(question, tables, expected) -> None:
     assert scored(question, answer(question, *tables)) == expected
+
+
+@pytest.mark.parametrize(
+    "candidate",
+    ["9,000", "9000 minutes", "+9000", "~9000", "R$ 9.000,50", "9 000", "99%", "9000 patrol-min"],
+)
+def test_a_candidate_written_as_text_is_still_one(candidate) -> None:
+    value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
+    in_rows = answer("q02", table("minutes", [value], [candidate]))
+    in_columns = answer("q02", table("low high", [candidate, value]))
+    assert scored("q02", in_rows) == scored("q02", in_columns) == wrong(Reason.EXTRA)
+    assert scored("q02", answer("q02", table("minutes", [candidate]))) == wrong(Reason.VALUES)
+
+
+@pytest.mark.parametrize(
+    "label", ["23 Nov", "7 December", "2026-11-23", "2026-W48", "week 48", "-"]
+)
+def test_a_date_or_a_label_is_not_a_candidate(label) -> None:
+    value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
+    assert scored("q02", answer("q02", table("when minutes", [label, value]))) == CORRECT
+
+
+def test_a_check_named_in_text_has_to_be_the_one_of_its_value() -> None:
+    assert scored("q19", answer("q19", table("check rate", ["30 days", 0.7803703514]))) == wrong(
+        Reason.EXTRA
+    )
+
+
+def test_a_total_with_separators_is_as_wrong_as_a_plain_one() -> None:
+    parts = [10933195, 208534]
+    assert scored("q16", answer("q16", table("a c", ["10,933,195", 208534]))) == CORRECT
+    for total in ("11,141,729", "11141729 images"):
+        submission = answer("q16", table("a c total", [*parts, total]))
+        assert scored("q16", submission) == wrong(Reason.EXTRA)
 
 
 def test_a_share_in_percent_is_wrong() -> None:

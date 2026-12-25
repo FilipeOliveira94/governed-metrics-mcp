@@ -122,6 +122,10 @@ def test_a_run_whose_files_do_not_fit_is_not_loaded(tmp_path) -> None:
     with pytest.raises(RunError, match="q02 was answered by claude-haiku-5-5"):
         load_run(path)
 
+    path = broken("copied").rename(tmp_path / "elsewhere")
+    with pytest.raises(RunError, match="holds the run copied"):
+        load_run(path)
+
     path = broken("name")
     (path / "transcripts/q02.governed.json").rename(path / "transcripts/q99.governed.json")
     with pytest.raises(RunError, match="holds q02"):
@@ -186,7 +190,7 @@ def test_the_report_of_a_run(tmp_path) -> None:
         assert fact in text
     # 60 conversations at 0.0162.
     assert "| Total | 60 | 6,000 | 60,000 | 600,000 | 120,000 | 0.97 |" in text
-    assert "no full run was recorded before this one" in text
+    assert "this is the first full run that can be published" in text
     assert report(load_run(path), {}) == text
 
 
@@ -262,17 +266,37 @@ def test_what_counts_as_a_change() -> None:
     [removed], [added] = changes(DATA, fewer), changes(fewer, DATA)
     assert (removed.question, removed.after) == (gone["id"], None)
     assert (added.question, added.before) == (gone["id"], None)
-    assert [c.question for c in changes(DATA, _set() | {"reference_date": "2027-01-01"})] == [
-        "reference_date"
-    ]
+    # Two header fields that bear on every question.
+    other = _set()
+    other["reference_date"] = "2027-01-01"
+    other["data_range"]["missing"]["bioguardia_ops"].pop()
+    assert [c.question for c in changes(DATA, other)] == ["reference_date", "data_range"]
 
 
-def test_only_a_complete_full_run_is_the_one_before(tmp_path) -> None:
+def test_a_change_that_the_answer_does_not_show_is_spelled_out(tmp_path) -> None:
+    data = _set(q02={"metrics": ["bioguardia_carbon"], "period": None})
+    [change] = changes(DATA, data)
+    assert change.fields == ["metrics", "period"]
+    text = report(load_run(_two_runs(tmp_path, data)), {("q02", change.version): "A mistake."})
+    before, now = text.split("## Changed questions and answers")[1].split("**Now**")
+    assert f"Metrics: {', '.join(DATA['questions'][1]['metrics'])}." in before
+    assert "Metrics: bioguardia_carbon." in now
+    assert "Period: 2026-" in before and "Period: none." in now
+
+
+def test_only_a_run_that_could_be_published_is_the_one_before(tmp_path) -> None:
     write_run(tmp_path / "dry", _set(q02={"question": "Dry?"}), kind="dry")
+    write_run(tmp_path / "dirty", _set(q02={"question": "Dirty?"}), uncommitted_changes=True)
     stopped = write_run(tmp_path / "stopped", _set(q02={"question": "Stopped?"}))
     (stopped / "transcripts/q30.baseline.json").unlink()
     last = write_run(tmp_path / "last", started_at="2027-01-10T12:00:00Z")
-    assert "no full run was recorded before this one" in report(load_run(last), {})
+    assert "this is the first full run that can be published" in report(load_run(last), {})
+
+
+def test_a_relative_path_finds_the_run_before_too(tmp_path, monkeypatch) -> None:
+    monkeypatch.chdir(_two_runs(tmp_path, _set(q02={"question": "Other words?"})))
+    with pytest.raises(RunError, match="changed since first with no reason"):
+        report(load_run(pathlib.Path(".")), {})
 
 
 # --- the command
@@ -293,13 +317,25 @@ def test_the_command(tmp_path, capsys) -> None:
     assert not (tmp_path / "reports/dry.md").exists()
 
 
+def test_a_report_never_holds_an_api_key(tmp_path, capsys) -> None:
+    key = "sk-ant-" + "api03-not-a-real-key"
+    path = write_run(tmp_path / "runs/one")
+    (tmp_path / "changes.yaml").write_text("")
+    # Past `write_json`, which refuses it.
+    found = transcript("q02", {"outcome": "answer", "tables": [table("a", [key])]})
+    (path / "transcripts/q02.governed.json").write_text(found.model_dump_json())
+    assert cli.main(["report", str(path)], tmp_path) == 1
+    assert not (tmp_path / "reports/one.md").exists()
+    assert key not in capsys.readouterr().err
+
+
 def test_reasons_are_read_by_question_and_version(tmp_path) -> None:
     file = tmp_path / "changes.yaml"
     file.write_text(
         "- {question: q02, version: abc, reason: Why.}\n- {question: q03, version: d}\n"
     )
     assert load_reasons(file) == {("q02", "abc"): "Why."}
-    assert load_reasons(ROOT / "evals/changes.yaml") == {}
+    load_reasons(ROOT / "evals/changes.yaml")
 
 
 # --- the server

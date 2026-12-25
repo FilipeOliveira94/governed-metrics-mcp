@@ -7,28 +7,20 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from harness.cost import PRICES_READ_ON, PRICES_SOURCE
-from harness.record import Arm, Run, RunError, Transcript, incomplete
-from harness.results import Change, changes, cost, run_before, scores, usage
+from harness.record import Arm, Run, RunError, Transcript
+from harness.results import (
+    Change,
+    changes,
+    cost,
+    publishing_problems,
+    run_before,
+    scores,
+    usage,
+)
 from harness.score import LABEL_KEYS, TOLERANCE, RefusedBy, Score, Verdict
 
 _MAX_ROWS = 20
 _ARM = {Arm.GOVERNED: "Governed tools", Arm.BASELINE: "Text-to-SQL"}
-
-
-def publishing_problems(run: Run) -> list[str]:
-    """Why the numbers of this run may not be published."""
-    problems = []
-    if run.info.kind != "full":
-        problems.append("it is a dry run")
-    if len(run.info.questions) != len(run.data["questions"]):
-        problems.append("it does not cover the whole question set")
-    if missing := incomplete(run):
-        problems.append(f"it is not complete: {', '.join(missing)}")
-    if run.info.uncommitted_changes:
-        problems.append("it ran with uncommitted changes")
-    if not run.data["review"]["reviewed_by"]:
-        problems.append("nobody has reviewed the expected answers")
-    return problems
 
 
 def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
@@ -210,16 +202,23 @@ def _cost(run: Run) -> list[str]:
     ]
 
 
-def _side(question: Mapping[str, Any] | None) -> list[str]:
+def _side(question: Mapping[str, Any] | None, fields: Sequence[str]) -> list[str]:
     if question is None:
         return ["Not in the set."]
-    return [question["question"], *(_expected(question) if "expected" in question else [])]
+    out = [question["question"], *(_expected(question) if "expected" in question else [])]
+    # The two that the question and its answer do not show.
+    if "metrics" in fields:
+        out.append(f"Metrics: {', '.join(question.get('metrics', [])) or 'none'}.")
+    if "period" in fields:
+        days = question.get("period")
+        out.append(f"Period: {_ranges([(days['from'], days['to'])]) if days else 'none'}.")
+    return out
 
 
 def _changed(before: Run | None, found: Sequence[Change], reasons: Mapping) -> list[str]:
     out = ["## Changed questions and answers"]
     if before is None:
-        return [*out, "None: no full run was recorded before this one."]
+        return [*out, "None: this is the first full run that can be published."]
     if not found:
         return [*out, f"None since {before.info.id}."]
     for change in found:
@@ -227,9 +226,9 @@ def _changed(before: Run | None, found: Sequence[Change], reasons: Mapping) -> l
             f"### {change.question}",
             f"Reason: {reasons[change.question, change.version]}",
             "**Before**",
-            *_side(change.before),
+            *_side(change.before, change.fields),
             "**Now**",
-            *_side(change.after),
+            *_side(change.after, change.fields),
         ]
     return out
 

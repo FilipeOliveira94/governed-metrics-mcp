@@ -10,7 +10,7 @@ import argparse
 import pathlib
 import sys
 
-from harness.record import RunError, load_run, write_json
+from harness.record import RunError, load_run, write_json, write_text
 from harness.report import report
 from harness.results import load_reasons, score_sheet
 
@@ -30,8 +30,7 @@ def main(arguments: list[str] | None = None, evals: pathlib.Path = EVALS) -> int
         else:
             text = report(run, load_reasons(evals / "changes.yaml"))
             written = evals / "reports" / f"{run.info.id}.md"
-            written.parent.mkdir(exist_ok=True)
-            written.write_text(text, encoding="utf-8")
+            write_text(written, text)
     except RunError as exc:
         print(f"run.py: {exc}", file=sys.stderr)
         return 1
