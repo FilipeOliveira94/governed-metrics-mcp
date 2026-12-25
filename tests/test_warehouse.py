@@ -276,9 +276,10 @@ def test_the_connection_is_the_read_only_user_over_checked_https(tmp_path) -> No
     ("names", "modules"),
     [
         # A tool that calls `run_sql` or opens a connection itself would skip the limits.
+        # `sample.py` is the other entry point: it loads its files, then hands over the same runner.
         (
             r"run_sql|(duckdb|trino)_runner|connect_readonly|\b(import|from) (duckdb|trino)\b",
-            {"__main__.py", "server/context.py", "server/warehouse.py"},
+            {"__main__.py", "sample.py", "server/context.py", "server/warehouse.py"},
         ),
         # One that compiles SQL itself would skip the allowlist and the Gold check.
         (r"compile_(values_)?sql|\.explain\(", {"semantic/engine.py", "policy/prepare.py"}),

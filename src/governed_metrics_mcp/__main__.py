@@ -34,7 +34,7 @@ def _load() -> Catalog:
     return load_catalog(pathlib.Path(directory).expanduser())
 
 
-def _open_audit_log() -> AuditLog:
+def open_audit_log() -> AuditLog:
     path = os.environ.get(AUDIT_LOG_VARIABLE)
     if not path:
         raise AuditError(f"set {AUDIT_LOG_VARIABLE} to the absolute path of the audit log file")
@@ -51,7 +51,7 @@ def _trino_dir() -> pathlib.Path:
 def main() -> int:
     try:
         catalog = _load()
-        audit_log = _open_audit_log()
+        audit_log = open_audit_log()
         trino_dir = _trino_dir()
     except (ManifestError, AuditError, CredentialsError) as exc:
         print(f"governed-metrics-mcp: not starting: {exc}", file=sys.stderr)
