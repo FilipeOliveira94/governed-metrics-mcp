@@ -2,7 +2,27 @@
 
 An MCP server that lets AI agents ask for governed metrics instead of writing SQL. Agents pick from metrics defined in dbt; the server checks the request, generates the SQL with MetricFlow, runs it read-only, and returns the numbers with their as-of time. The data is BioGuardia, a synthetic environmental agency on the [Open Data Platform](https://github.com/FilipeOliveira94/open-data-platform).
 
-**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`), answers their values from the platform's Trino (`query_metric`), and shows the definition, SQL and Gold models behind a request (`explain_metric`). It serves 21 metrics ([list](#metrics)). The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`), answers their values from the platform's Trino (`query_metric`), and shows the definition, SQL and Gold models behind a request (`explain_metric`). It serves 21 metrics ([list](#metrics)). A [demo](#try-it-without-the-platform) runs without the platform. The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+
+## Try it without the platform
+
+With [uv](https://docs.astral.sh/uv/) installed, a fresh clone answers one question from a small sample:
+
+```sh
+make demo
+```
+
+It asks "Where did patrol coverage fall this week, and is planting survival worse in the same zones?". A scripted MCP client, with no LLM, starts the server on the sample, calls `query_metric` as an agent would, and prints the answer with its as-of days, the missing days and the platform build. "This week" is a fixed week of the sample.
+
+To ask your own questions, give your MCP client the command `uv run --directory /path/to/governed-metrics-mcp python -m governed_metrics_mcp.sample`, with an absolute path in `GOVERNED_METRICS_AUDIT_LOG`. The tools, the limits and the audit log are the same as on the platform, with these differences:
+
+- It serves 5 of the 21 metrics: patrol minutes, patrolled zone-hours, and seedling survival at 30, 90 and 365 days.
+- The data is a fixed copy, so every answer says that it is old.
+- Export days before the sample's first one count as missing. An answer about seedlings, which goes back years, always lists them.
+
+The sample, in [`sample/`](sample/), has aggregates by zone copied from the platform's BioGuardia Gold: no row about a person, a patrol, an alert or an incident. `sample/sample.json` names the build and the days. All of it is synthetic.
+
+With the platform running, `make export-sample` writes it again from the latest Gold build. It refuses when the data and the published manifest are not from the same build, and then the old sample stays.
 
 ## Run the server
 

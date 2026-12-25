@@ -1,0 +1,17 @@
+{
+ "run_label": "bioguardia-history-20261220",
+ "run_prefix": "runs/20261224T223007Z__bioguardia-history-20261220/",
+ "published_at": "2026-12-24T22:30:07.624020Z",
+ "dbt_version": "1.12.6",
+ "invocation_id": "cb99712c-2724-4335-a994-504d18ff2e82",
+ "files": {
+  "manifest.json": {
+   "sha256": "0f4ebf32635d6dca12fd2bb9d0975663df9891bc4673f8efa845a5a6abcc05ae",
+   "bytes": 32624
+  },
+  "semantic_manifest.json": {
+   "sha256": "9263d93346e619c898c2cd8628c70b7db9ebb103025f6cfb99d61b3b28a82762",
+   "bytes": 79973
+  }
+ }
+}
