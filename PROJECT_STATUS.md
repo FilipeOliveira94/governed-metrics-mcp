@@ -6,7 +6,7 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 - **Open milestones:** [v0.1.0 Governed batch metrics for agents](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/2) (current).
 - **Live:** the server runs from a checkout and serves `list_metrics`, `query_metric` and `explain_metric`, on 21 metrics ([README](README.md#run-the-server)). `make demo` answers one question without the platform, from a sample with 5 of them.
-- **In progress:** GMM-15 (PR #21): 30 evaluation questions, answered on the platform's sealed history (ODP-187).
+- **In progress:** the evaluation harness (GMM-16), on the 30 questions with reviewed answers ([evals/README.md](evals/README.md)).
 - **Upstream:** ODP BioGuardia batch Gold is done (ODP v0.3.0): semantic layer (ODP-140), published manifests (ODP-139) and the read-only Trino user (ODP-141).
 
 ## Health
@@ -18,7 +18,6 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 ## Waiting on Filipe
 
-- Review the 30 expected answers on PR #21 (GMM-15).
 - Keep `~/odp-data/bioguardia-history` until the first recorded evaluation run (GMM-17): the expected answers hold only for that Gold build.
 
 ## Known limits
