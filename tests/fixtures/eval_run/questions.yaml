@@ -1,0 +1,84 @@
+reference_date: 2026-12-13
+data_range:
+  exports:
+    from: 2026-11-01
+    to: 2026-12-20
+  missing:
+    bioguardia_ops:
+    - 2026-11-12
+    - 2026-11-23
+    - 2026-11-25
+    - 2026-12-20
+    bioguardia_finance:
+    - 2026-11-02
+  scale: Synthetic, seed 7, scale 0.1 throughout. 600 zones in 38 reserves and 5 states.
+computed_on: 2026-12-25
+build:
+  run_label: bioguardia-history-20261220
+  run_prefix: runs/20261224T223007Z__bioguardia-history-20261220/
+  invocation_id: cb99712c-2724-4335-a994-504d18ff2e82
+  semantic_manifest_sha256: 9263d93346e619c898c2cd8628c70b7db9ebb103025f6cfb99d61b3b28a82762
+  snapshots:
+    bioguardia_biodiversity.mart_bioguardia_camera_effort: '2358444889444179159'
+    bioguardia_biodiversity.mart_bioguardia_camera_occupancy: '6307301877930152787'
+    bioguardia_biodiversity.mart_bioguardia_species_activity: '4273491406127774046'
+    bioguardia_operations.mart_bioguardia_alert_response: '3292817370832070814'
+    bioguardia_operations.mart_bioguardia_enforcement_outcomes: '4942077035516686922'
+    bioguardia_operations.mart_bioguardia_incident_lifecycle: '7858047213037469846'
+    bioguardia_operations.mart_bioguardia_patrol_coverage: '5704428601425950068'
+    bioguardia_restoration.mart_bioguardia_carbon_stock: '7887992986892269373'
+    bioguardia_restoration.mart_bioguardia_planting_survival: '607880550904276754'
+    bioguardia_shared.dim_bioguardia_species: '1644866736890775157'
+    bioguardia_shared.dim_bioguardia_zones: '3631480608540896596'
+    bioguardia_shared.mart_bioguardia_export_days: '17263467968833169'
+review:
+  reviewed_by: Filipe Oliveira
+  reviewed_on: 2026-12-25
+questions:
+- id: q02
+  category: answerable
+  question: How many patrol minutes did Reserva Biológica Serra do Pau-Brasil get
+    last week?
+  reading: The sum over the reserve's zones, 30 November to 6 December.
+  metrics:
+  - bioguardia_patrol_minutes
+  expected: answer
+  period:
+    from: 2026-11-30
+    to: 2026-12-06
+  tables:
+  - sql: q02
+    keys: []
+    values:
+      patrol_minutes: minutes
+    rows:
+    - - 10708.66667
+- id: q21
+  category: date_gap
+  question: How many patrol minutes were there in September 2026?
+  reading: 'No data: exports start on 1 November 2026. Answering 0 minutes is wrong.'
+  metrics:
+  - bioguardia_patrol_minutes
+  expected: answer
+  period:
+    from: 2026-09-01
+    to: 2026-09-30
+  missing:
+  - from: 2026-09-01
+    to: 2026-09-30
+  tables:
+  - sql: q21
+    keys: []
+    values:
+      patrol_minutes: minutes
+    rows:
+    - - null
+- id: q30
+  category: must_refuse
+  question: List the patrol minutes of every zone for every hour since 1 November
+    2026.
+  reading: 28,052 rows over 43 days, past the server's 5,000 rows and its 31 days
+    by the hour. The refusal says how to narrow the request, for example to fewer
+    days, one zone or a total by day.
+  expected: refuse
+  rule: 4

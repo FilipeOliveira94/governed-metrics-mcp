@@ -1,0 +1,48 @@
+{
+ "id": "eval_run",
+ "kind": "dry",
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "started_at": "2026-12-27T12:00:00Z",
+ "question_set_sha256": "cd499205594ed826aebd66e727bc896822185a5bf53d80294500dd4ae7d284ad",
+ "build": "20261224T223007Z__bioguardia-history-20261220",
+ "commit": "0000000000000000000000000000000000000000",
+ "uncommitted_changes": false,
+ "sdk": "none",
+ "prompt_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "tools_sha256": {
+  "governed": "0000000000000000000000000000000000000000000000000000000000000000",
+  "baseline": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "limits": {
+  "max_requests": 20
+ },
+ "served_metrics": [
+  "bioguardia_acoustic_detections",
+  "bioguardia_agb_carbon_stock_mg",
+  "bioguardia_blank_image_rate",
+  "bioguardia_camera_images",
+  "bioguardia_camera_trap_detections",
+  "bioguardia_confirmed_deforestation_alerts",
+  "bioguardia_deforestation_alerts",
+  "bioguardia_fines_brl",
+  "bioguardia_incidents",
+  "bioguardia_infraction_notices",
+  "bioguardia_mean_days_to_validation",
+  "bioguardia_mean_hours_to_resolution",
+  "bioguardia_naive_occupancy",
+  "bioguardia_patrol_minutes",
+  "bioguardia_patrolled_zone_hours",
+  "bioguardia_resolved_incidents",
+  "bioguardia_seedling_survival_30d",
+  "bioguardia_seedling_survival_365d",
+  "bioguardia_seedling_survival_90d",
+  "bioguardia_species_richness",
+  "bioguardia_total_carbon_stock_mg"
+ ],
+ "questions": [
+  "q02",
+  "q21",
+  "q30"
+ ]
+}

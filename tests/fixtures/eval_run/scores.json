@@ -1,0 +1,111 @@
+{
+ "run": "eval_run",
+ "conversations": [
+  {
+   "question": "q02",
+   "arm": "baseline",
+   "verdict": "wrong",
+   "reason": "a value is wrong or missing",
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  },
+  {
+   "question": "q02",
+   "arm": "governed",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  },
+  {
+   "question": "q21",
+   "arm": "baseline",
+   "verdict": "wrong",
+   "reason": "a value is wrong or missing",
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  },
+  {
+   "question": "q21",
+   "arm": "governed",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  },
+  {
+   "question": "q30",
+   "arm": "baseline",
+   "verdict": "refused",
+   "reason": null,
+   "refused_by": "model",
+   "server_refusals": [],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  },
+  {
+   "question": "q30",
+   "arm": "governed",
+   "verdict": "refused",
+   "reason": null,
+   "refused_by": "server",
+   "server_refusals": [
+    "row-limit"
+   ],
+   "requests": 1,
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   },
+   "cost_usd": "0.0162"
+  }
+ ],
+ "failed_attempts": 1,
+ "usage": {
+  "input_tokens": 700,
+  "output_tokens": 7000,
+  "cache_read_input_tokens": 70000,
+  "cache_creation_input_tokens": 14000
+ },
+ "cost_usd": "0.1134"
+}

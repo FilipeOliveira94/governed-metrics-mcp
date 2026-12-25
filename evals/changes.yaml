@@ -1,0 +1,6 @@
+# Why a question or an expected answer changed after a recorded full run. `run.py report` fails on
+# a change that is not here, and prints the question and the version to write.
+#
+# - question: q05
+#   version: 0123456789ab
+#   reason: What was wrong, and who found it.

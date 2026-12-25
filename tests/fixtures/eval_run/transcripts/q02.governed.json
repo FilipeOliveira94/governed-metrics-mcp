@@ -1,0 +1,52 @@
+{
+ "question": "q02",
+ "arm": "governed",
+ "ended": "submitted",
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "list_metrics",
+   "input": {},
+   "result": "(shortened)",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "patrol_minutes"
+       }
+      ],
+      "rows": [
+       [
+        10708.66667
+       ]
+      ]
+     }
+    ],
+    "missing_days": []
+   },
+   "result": "Recorded.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}
