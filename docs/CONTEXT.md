@@ -91,7 +91,7 @@ MCP client -> server -> policy (allowlist, limits, audit) -> MetricFlow SQL -> T
 | Semantic engine | MetricFlow at ODP's pinned version (0.213.0), Apache 2.0; confirmed or replaced by the v0.0 proof (ADR-0001) |
 | Transport | stdio |
 | Live store | Decided at v0.2 start; PostgreSQL preferred (already in ODP Compose) |
-| Evaluation model | `claude-sonnet-5-5`, medium effort, both arms; confirmed with a measured dry run in GMM-16 |
+| Evaluation model | `claude-sonnet-5-6`, medium effort, both arms; its cost is measured with a dry run in GMM-16 |
 | License | Apache 2.0 |
 
 ## Agent workflow

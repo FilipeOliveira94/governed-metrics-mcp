@@ -1,0 +1,18 @@
+{
+ "question": "q02",
+ "arm": "governed",
+ "ended": "error",
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 100,
+    "output_tokens": 1000,
+    "cache_read_input_tokens": 10000,
+    "cache_creation_input_tokens": 2000
+   }
+  }
+ ],
+ "steps": []
+}

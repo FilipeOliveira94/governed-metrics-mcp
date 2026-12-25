@@ -14,6 +14,11 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-22: Each question lists its metrics. A metric outside the server's allowlist makes the governed arm's expected outcome a refusal; the numbers stay for the baseline. (GMM-15)
 - 2026-12-25: The first set is computed on ODP-187's history, with 2026-12-13 as today. ODP-175's test build was rejected because it mixed two data scales, which put nearly all activity in one reserve. (GMM-15)
 - 2026-12-25: The demo question gets the answer Filipe approved for `make demo`: the 10 largest falls, which have no survival data, then survival in the 10 largest falls among the zones that have it. (GMM-15)
+- 2026-12-25: The model under test is `claude-sonnet-5-6`, at medium effort in both arms. It replaces the `claude-sonnet-5-5` of the first decision above, because it came out since, at the same price. (GMM-16)
+- 2026-12-25: Counts have to be exact and other numbers within 0.01%. Column names are not scored; the report shows them beside the expected ones. (GMM-16)
+- 2026-12-25: A model that declines by itself counts as refused, like one that got a refusal from the server. The report counts the two apart, because only the second shows the policy at work. (GMM-16)
+- 2026-12-25: q24 asks to run SQL, which is what text-to-SQL does, so it is shown but not scored for the baseline. The other refusal questions count for both arms, in a table apart from the accuracy. (GMM-16)
+- 2026-12-25: Spending limits: $5 for all dry runs of GMM-16 together, $12 for GMM-17's full run. (GMM-16)
 
 ## Reports
 
