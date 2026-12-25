@@ -201,7 +201,10 @@ def test_answers_without_a_real_key(question, tables, expected) -> None:
 
 @pytest.mark.parametrize(
     "candidate",
-    ["9,000", "9000 minutes", "+9000", "~9000", "R$ 9.000,50", "9 000", "99%", "9000 patrol-min"],
+    """9,000|9000 minutes|+9000|~9000|R$ 9.000,50|9 000|99%|9000 patrol-min|about 9000|approx. 9000
+    |or 9000|total 9000|min=9000|9000 or 9500|9000-9500|9000 to 9500|9,000 / 9,500|9000 (approx)
+    |9000 [alt]|9000 minutes of patrol in total|total: 11,141,729|BRL 24,338,476.92|BRL9000|9e3 min
+    |9000 on 23 Nov|10708.66667 or 9000|\N{MINUS SIGN}9000 min|week 9000|16.5 or so""".split("|"),
 )
 def test_a_candidate_written_as_text_is_still_one(candidate) -> None:
     value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
@@ -212,7 +215,12 @@ def test_a_candidate_written_as_text_is_still_one(candidate) -> None:
 
 
 @pytest.mark.parametrize(
-    "label", ["23 Nov", "7 December", "2026-11-23", "2026-W48", "week 48", "-"]
+    "label",
+    """23 Nov|7 December|30th November|1st of December 2026|Nov 23|November 23rd, 2026|Nov. 2026
+    |16-22 Nov|16 to 22 November 2026|Nov 16\N{EN DASH}22|16 Nov 2026 to 22 Nov 2026|2026-11-23
+    |2026-11-16 to 2026-11-22|2026-11-23T00:00:00Z|2026/11/23|23/11/2026|30.11.2026|2026-W48|W48
+    |week 48|49th week|week of 16 November 2026|zone 0033-551|tCO2e|Q4|-|last week|10708.66667 min
+    """.split("|"),
 )
 def test_a_date_or_a_label_is_not_a_candidate(label) -> None:
     value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
@@ -220,9 +228,19 @@ def test_a_date_or_a_label_is_not_a_candidate(label) -> None:
 
 
 def test_a_check_named_in_text_has_to_be_the_one_of_its_value() -> None:
-    assert scored("q19", answer("q19", table("check rate", ["30 days", 0.7803703514]))) == wrong(
-        Reason.EXTRA
-    )
+    for name in ("90 days", "90-day check", "day 90", "D90", "survival at 90 days, zone 0033-551"):
+        submission = answer("q19", table("check rate", [name, 0.7803703514]))
+        assert scored("q19", submission) == CORRECT
+    for name in ("30 days", "30-day check", "day 365", "30 or 90 days"):
+        submission = answer("q19", table("check rate", [name, 0.7803703514]))
+        assert scored("q19", submission) == wrong(Reason.EXTRA)
+
+
+def test_the_weeks_of_a_change_can_be_named_in_words() -> None:
+    weeks = table("week n", ["16th November", 402789], ["23rd November", 285971])
+    for change in (-116818, "-116,818", "\N{MINUS SIGN}116818"):
+        submission = answer("q23", weeks, table("change", [change]))
+        assert scored("q23", submission) == CORRECT
 
 
 def test_a_total_with_separators_is_as_wrong_as_a_plain_one() -> None:
