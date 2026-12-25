@@ -208,6 +208,7 @@ def test_the_question_about_survival_in_one_zone(context, query) -> None:
     )
     print(f"q19: {zone}, {[answered['rows'] for answered in found]}")
     for check, answered in zip(SURVIVAL, found, strict=True):
+        assert has_values(answered["rows"]), NO_VALUES
         assert answered["rows"] == [[pytest.approx(survival_by_hand(query, check, [zone]))]]
 
 

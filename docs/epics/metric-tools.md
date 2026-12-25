@@ -56,7 +56,8 @@ None yet.
 
 ## Limitations
 
-- The data is synthetic and its history starts on 2026-11-26, with date gaps.
+- The data is synthetic. Its history (ODP-187) has the exports of 2026-11-01 to 2026-12-20, with gaps.
+- The Trino tests expect that history and fail on any other Gold, with a message that names it. Their dates are fixed, in `tests/fixtures/history.py` and in the tests, because dates read from the Gold would move with a fault. A new history needs new dates. (GMM-37)
 - On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
 - The sample starts on the Monday of the demo's first week. Loaded days before it are not in the sample, so its survival answers list them as missing, although their exports are in the values. (GMM-14)
 - The sample is as old as its last export, and only a run of `tests/integration/test_sample_trino.py` against that Gold shows that it equals it. Hashes in `sample.json` stop a changed file, not a sample exported from wrong data. (GMM-14)
@@ -77,7 +78,6 @@ None yet.
 - One value covers at most 1,830 days. Ratios, averages and distinct counts of two ranges cannot be combined, so there is no single value for more than about five years.
 - One request has one range. Comparing two takes two requests.
 - Notices, fines, survival and carbon have no grain finer than a month, and camera, species and detection metrics none finer than a week: ODP's marts are built that way.
-- On Trino, the rule that takes the latest measured month of a carbon stock is not proven here: no zone of the ODP-201 Gold has two. DuckDB tests it, and ODP-190 checked it on its own data. ODP-187's history has them, and the rule held there in a run by hand (see "Reports"); the committed tests cover it on Trino after GMM-37.
 
 ## Risks
 
