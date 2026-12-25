@@ -141,7 +141,7 @@ def missing_problems(question: dict[str, Any], data_range: dict[str, Any]) -> li
         return ["survival is by planting month: no period"] if period else []
     if not period:
         return ["names no period"]
-    # Every mart comes from the ops exports; only the export days themselves cover both sources.
+    # The marts these questions read come from ops exports; q22's export days cover both sources.
     sources = data_range["missing"] if EXPORT_METRIC in metrics else ["bioguardia_ops"]
     failed = {day for source in sources for day in data_range["missing"][source]}
     first = data_range["exports"]["from"]
