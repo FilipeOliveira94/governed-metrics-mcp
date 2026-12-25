@@ -135,9 +135,12 @@ def ranges(missing: list[dict[str, dt.date]]) -> str:
 
 def review(data: dict[str, Any], sql: dict[str, str]) -> str:
     """One section per batch: question, outcome, reading, answer, and the SQL folded below."""
+    today = data["reference_date"]
+    monday, day = today - dt.timedelta(days=today.weekday()), dt.timedelta(days=1)
     out = [
-        f'"Today" is {data["reference_date"]}: this week is 12 to 18 October, last week is 5 to 11 '
-        "October. Reply OK per batch, or name the question and the fix."
+        f'"Today" is {today}. This week is {monday} to {monday + 6 * day}, last week is '
+        f"{monday - 7 * day} to {monday - day}. "
+        "Reply OK per batch, or name the question and the fix."
     ]
     for name, start, stop in BATCHES:
         batch = data["questions"][start:stop]

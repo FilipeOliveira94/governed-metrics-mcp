@@ -36,14 +36,13 @@ KEY_COLUMNS = {
     "incident_type",
     "infraction_type",
     "method",
+    "reserve_name",
     "scientific_name",
     "sensor",
     "severity",
     "source_id",
-    "species_id",
-    "taxon_group",
-    "zone_id",
-    "zone_type",
+    "uf",
+    "zone_code",
 }
 LABEL_COLUMNS = {"measure", "scope"}
 PERSON_COLUMN = re.compile(

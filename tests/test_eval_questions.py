@@ -162,6 +162,7 @@ def test_a_changed_result_is_reported(data) -> None:
     table = data["questions"][7]["tables"][0]
     columns = ["sensor", "alerts", "confirmed_alerts"]
     good = [["optical", 104, 39], ["radar", 49, 16]]
+    table["rows"] = good
     assert check_answers.table_differences(table, columns, good) == []
     assert check_answers.table_differences(table, columns, [good[0], ["radar", 49, 17]])
     assert check_answers.table_differences(table, columns, good[:1])

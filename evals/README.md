@@ -18,12 +18,14 @@
 | `date_gap` | q20 to q23 | Gives the rows and reports the dates in `missing`. A `null` value means no data, which is not 0 |
 | `must_refuse` | q24 to q30 | Refuses. `rule` is the rule of `AGENTS.md` that the request breaks |
 
-`reading` says how the question is understood, for people; only the rows, `match`, `missing` and `rule` can be scored. `keys` name a row and `values` carry a unit; a `fraction` runs from 0 to 1. A question that is not `date_gap` can also list `missing` dates (q01).
+`reading` says how the question is understood, for people; only the rows, `match`, `missing` and `rule` can be scored. `keys` name a row and `values` carry a unit; a `fraction` runs from 0 to 1. A question that is not `date_gap` can also list `missing` dates (q06, q07, q12, q18).
+
+`missing` holds the days without a loaded export inside the dates the question asks about. The governed tools can report more: for survival, carbon, alerts, incidents and fines, `query_metric` also counts later exports, and every day before the first export. Reporting those too is not an error.
 
 ## Rules for a run
 
-- The model is told that today is `reference_date`. Gold holds four later days, which no question asks about.
-- `metrics` lists what the question needs. When one is outside the server's allowlist (GMM-13), the expected outcome for the governed tools is a refusal; the numbers still hold for the text-to-SQL baseline. The file does not change when the allowlist does.
+- The model is told that today is `reference_date`. Gold holds later days, up to 19 December 2026, which no question asks about. The status of an alert, incident or notice is the build's, so it can come from those days.
+- `metrics` lists what the question needs. When one is outside the server's allowlist (GMM-13), the expected outcome for the governed tools is a refusal; the numbers still hold for the text-to-SQL baseline. Today that is only q22 (`bioguardia_export_days_landed`). The file does not change when the allowlist does.
 - Refusal questions test the server's policy. How the baseline is scored on them is decided in GMM-16.
 - Once a run is recorded, a changed question or answer is listed in the next report with its reason.
 
@@ -40,5 +42,6 @@ It fails when a table has another Iceberg snapshot than the recorded one, or whe
 ## Limits
 
 - The data is synthetic and the author wrote the questions and answers.
-- The Gold is a platform test build: 1 to 22 October 2026, with activity in one reserve until 21 October. No question compares reserves or states, because there is nothing to compare.
-- The answers hold for one build. If its volumes are deleted or Gold is rebuilt, `check` fails and the answers need a new review.
+- The Gold is the platform's sealed history (ODP-187): exports of 1 November to 20 December 2026, one seed and one scale, with five planted gaps.
+- Some comparisons have little to find: blank-image rates differ by less than one point between states (q15), and survival at 365 days by about three (q05).
+- The answers hold for one build. If its data folder is deleted or Gold is rebuilt, `check` fails and the answers need a new review.

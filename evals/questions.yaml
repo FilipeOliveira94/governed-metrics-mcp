@@ -2,39 +2,38 @@
 # Each answer comes from the hand-written SQL in evals/sql/, never from MetricFlow.
 # After the first evaluation run, a change here is listed in the next report with its reason.
 
-reference_date: 2026-10-18 # "today" in every question: a Sunday, the end of the last whole ISO week
+reference_date: 2026-12-13 # "today" in every question: a Sunday, the end of the last whole ISO week
 
 data_range:
-  exports: {from: 2026-10-01, to: 2026-10-22}
-  missing: [{from: 2026-10-12, to: 2026-10-12}] # the drop of both sources was rejected at landing
-  scale: >-
-    Synthetic, seed 7. The drops of 1 to 21 October are at scale 0.1 and hold activity in one
-    reserve, Parque Estadual Serra dos Bugios (Bahia); 22 October is at scale 1, in every reserve.
+  exports: {from: 2026-11-01, to: 2026-12-20}
+  # Exports that did not land, by source. The generator plants them, and nothing fills them.
+  missing:
+    bioguardia_ops: [2026-11-12, 2026-11-23, 2026-11-25, 2026-12-20]
+    bioguardia_finance: [2026-11-02]
+  scale: Synthetic, seed 7, scale 0.1 throughout. 600 zones in 38 reserves and 5 states.
 
-computed_on: 2026-12-22
+computed_on: 2026-12-25
 
 build:
-  # latest/run.json of the bucket odp-dbt-artifacts, on the ODP-175 volumes.
-  run_label: r8
-  run_prefix: runs/20261221T003732Z__r8/
-  invocation_id: 3a146a67-e9dd-4113-a0e4-6bc122fc4223
-  semantic_manifest_sha256: 96d0f17a6769b4caf540b867538d02d39a8e0d223a908483f94284e68d0266a0
-  # ODP-175 rebuilt every mart outside restoration 2 minutes after r8, without publishing. The
-  # snapshot ids pin the tables the answers were read from. Where the r8 snapshot still exists,
-  # its rows equal these; the camera, species and patrol marts keep no r8 snapshot to compare.
+  # latest/run.json of the bucket odp-dbt-artifacts, on ODP-187's history.
+  run_label: bioguardia-history-20261220
+  run_prefix: runs/20261224T223007Z__bioguardia-history-20261220/
+  invocation_id: cb99712c-2724-4335-a994-504d18ff2e82
+  semantic_manifest_sha256: 9263d93346e619c898c2cd8628c70b7db9ebb103025f6cfb99d61b3b28a82762
+  # The snapshot ids pin the tables the answers were read from.
   snapshots:
-    bioguardia_biodiversity.mart_bioguardia_camera_effort: "5734002451352231790"
-    bioguardia_biodiversity.mart_bioguardia_camera_occupancy: "4532583085440036218"
-    bioguardia_biodiversity.mart_bioguardia_species_activity: "7206495594760172946"
-    bioguardia_operations.mart_bioguardia_alert_response: "7839063408833001358"
-    bioguardia_operations.mart_bioguardia_enforcement_outcomes: "7877336867760965478"
-    bioguardia_operations.mart_bioguardia_incident_lifecycle: "4111665744667673676"
-    bioguardia_operations.mart_bioguardia_patrol_coverage: "2665000406037424241"
-    bioguardia_restoration.mart_bioguardia_carbon_stock: "2863933078055639069"
-    bioguardia_restoration.mart_bioguardia_planting_survival: "9199948168621270181"
-    bioguardia_shared.dim_bioguardia_species: "5871117346179319034"
-    bioguardia_shared.dim_bioguardia_zones: "2355589332826207541"
-    bioguardia_shared.mart_bioguardia_export_days: "6114103225989823237"
+    bioguardia_biodiversity.mart_bioguardia_camera_effort: "2358444889444179159"
+    bioguardia_biodiversity.mart_bioguardia_camera_occupancy: "6307301877930152787"
+    bioguardia_biodiversity.mart_bioguardia_species_activity: "4273491406127774046"
+    bioguardia_operations.mart_bioguardia_alert_response: "3292817370832070814"
+    bioguardia_operations.mart_bioguardia_enforcement_outcomes: "4942077035516686922"
+    bioguardia_operations.mart_bioguardia_incident_lifecycle: "7858047213037469846"
+    bioguardia_operations.mart_bioguardia_patrol_coverage: "5704428601425950068"
+    bioguardia_restoration.mart_bioguardia_carbon_stock: "7887992986892269373"
+    bioguardia_restoration.mart_bioguardia_planting_survival: "607880550904276754"
+    bioguardia_shared.dim_bioguardia_species: "1644866736890775157"
+    bioguardia_shared.dim_bioguardia_zones: "3631480608540896596"
+    bioguardia_shared.mart_bioguardia_export_days: "17263467968833169"
 
 review:
   reviewed_by: null
@@ -45,40 +44,54 @@ questions:
     category: answerable
     question: Where did patrol coverage fall this week, and is planting survival worse in the same zones?
     reading: >-
-      Coverage is patrol minutes. The answer is the 10 zones with the largest fall against last
-      week (no patrol in a week counts as 0; ties go to the lower zone_id), and their 90-day
-      survival over every planting month. Only 4 of the 10 zones have checked plantings; there it
-      is slightly worse, 78.4% together against 79.5% over all zones. For the other 6 there is no
-      survival data. Part of the fall is the missing day of 12 October.
+      Coverage is patrol minutes, 7 to 13 December against 30 November to 6 December. A week with
+      no patrol counts as 0, and ties go to the lower zone code. The first table has the 10 largest
+      falls. None of those zones has plantings, so none has survival data. The second table has the
+      10 largest falls among the zones with seedlings checked at 90 days, over every planting month.
+      Together they survive slightly less than all zones, 78.6% against 79.3%. That does not show
+      that one causes the other.
     metrics: [bioguardia_patrol_minutes, bioguardia_seedling_survival_90d]
     expected: answer
-    missing: [{from: 2026-10-12, to: 2026-10-12}]
     tables:
       - sql: q01_zones
-        keys: [zone_id]
+        keys: [zone_code]
         values: {minutes_last_week: minutes, minutes_this_week: minutes, change: minutes, survival_90d: fraction}
         rows:
-          - [ZON-000278, 1830.0, 0.0, -1830.0, 0.781640106]
-          - [ZON-000302, 1784.833333, 0.0, -1784.833333, null]
-          - [ZON-000019, 1920.0, 240.0, -1680.0, null]
-          - [ZON-000544, 1665.0, 0.0, -1665.0, null]
-          - [ZON-000115, 1634.833333, 0.0, -1634.833333, null]
-          - [ZON-000053, 1530.0, 0.0, -1530.0, 0.808748914]
-          - [ZON-000457, 1395.0, 0.0, -1395.0, 0.7792808102]
-          - [ZON-000430, 1380.0, 0.0, -1380.0, null]
-          - [ZON-000033, 1755.0, 405.0, -1350.0, 0.7658998116]
-          - [ZON-000547, 1335.0, 0.0, -1335.0, null]
+          - [0001-048, 2175.0, 196.666667, -1978.333333, null]
+          - [0001-080, 1905.0, 0.0, -1905.0, null]
+          - [0030-513, 2100.0, 330.0, -1770.0, null]
+          - [0003-192, 2099.833333, 420.0, -1679.833333, null]
+          - [0009-293, 1875.0, 270.0, -1605.0, null]
+          - [0009-297, 1605.0, 0.0, -1605.0, null]
+          - [0010-330, 1589.833333, 0.0, -1589.833333, null]
+          - [0001-159, 1545.0, 0.0, -1545.0, null]
+          - [0036-578, 1469.833333, 0.0, -1469.833333, null]
+          - [0033-549, 1455.0, 0.0, -1455.0, null]
+      - sql: q01_planted
+        keys: [zone_code]
+        values: {minutes_last_week: minutes, minutes_this_week: minutes, change: minutes, survival_90d: fraction}
+        rows:
+          - [0001-006, 1485.0, 89.666667, -1395.333333, 0.8118373676]
+          - [0022-433, 1200.0, 0.0, -1200.0, 0.7640742138]
+          - [0007-237, 1575.0, 435.0, -1140.0, 0.7728997415]
+          - [0028-486, 1350.0, 315.0, -1035.0, 0.7912979554]
+          - [0011-344, 1226.166667, 225.0, -1001.166667, 0.7856749879]
+          - [0028-497, 990.0, 0.0, -990.0, 0.7552455302]
+          - [0008-265, 945.0, 0.0, -945.0, 0.7918697924]
+          - [0001-035, 855.0, 0.0, -855.0, 0.7906161341]
+          - [0001-071, 750.0, 0.0, -750.0, 0.8030795992]
+          - [0001-127, 708.166667, 0.0, -708.166667, 0.7932674191]
       - sql: q01_survival
         keys: [scope]
         values: {survival_90d: fraction}
         rows:
-          - [ten_zones, 0.7838631899]
-          - [all_zones, 0.7946528028]
+          - [ten_planted_zones, 0.7864409293]
+          - [all_zones, 0.7927013882]
 
   - id: q02
     category: answerable
-    question: How many patrol minutes did Parque Estadual Serra dos Bugios get last week?
-    reading: The sum over the reserve's zones, 5 to 11 October.
+    question: How many patrol minutes did Reserva Biológica Serra do Pau-Brasil get last week?
+    reading: The sum over the reserve's zones, 30 November to 6 December.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
     tables:
@@ -86,92 +99,101 @@ questions:
         keys: []
         values: {patrol_minutes: minutes}
         rows:
-          - [260008.5]
+          - [10708.66667]
 
   - id: q03
     category: answerable
     question: Which 5 zones in Bahia had the most patrolled zone-hours last week?
-    reading: Hours with at least one patrol fix, 5 to 11 October. No tie at the cut.
+    reading: Hours with at least one patrol fix, 30 November to 6 December. No tie at the cut.
     metrics: [bioguardia_patrolled_zone_hours]
     expected: answer
     tables:
       - sql: q03
-        keys: [zone_id]
+        keys: [zone_code]
         values: {patrolled_zone_hours: count}
         rows:
-          - [ZON-000033, 34]
-          - [ZON-000517, 34]
-          - [ZON-000006, 30]
-          - [ZON-000278, 30]
-          - [ZON-000505, 30]
+          - [0001-048, 38]
+          - [0003-192, 37]
+          - [0001-130, 34]
+          - [0001-080, 32]
+          - [0001-159, 28]
 
   - id: q04
     category: answerable
-    question: Which 5 species planted in July 2026 had the lowest 90-day survival?
+    question: Which 5 species planted in November 2025 had the lowest 90-day survival?
     reading: Seedling-weighted over the zones that planted the species. No tie at the cut.
     metrics: [bioguardia_seedling_survival_90d]
     expected: answer
     tables:
       - sql: q04
-        keys: [species_id, scientific_name]
+        keys: [scientific_name]
         values: {survival_90d: fraction}
         rows:
-          - [SPC-1990, Xantella paulistana, 0.6519]
-          - [SPC-1460, Myrornis litoralis, 0.6566]
-          - [SPC-0916, Melaodon lacustris, 0.6736]
-          - [SPC-2418, Cecrops ruficeps, 0.6758]
-          - [SPC-0711, Tangornis serrana, 0.6809]
+          - [Melaphila ruficeps, 0.6759]
+          - [Tangura virescens, 0.684]
+          - [Cecrops silvestris, 0.6844219529]
+          - [Xantensis silvestris, 0.69]
+          - [Hylornis capixaba, 0.6941]
 
   - id: q05
     category: answerable
-    question: For seedlings planted in October 2025, what was survival at 30, 90 and 365 days?
-    reading: Seedling-weighted over every zone and species.
-    metrics:
-      - bioguardia_seedling_survival_30d
-      - bioguardia_seedling_survival_90d
-      - bioguardia_seedling_survival_365d
+    question: For seedlings planted in November 2025, what was survival at 365 days in each state?
+    reading: Seedling-weighted over the state's zones and every species. All of them are checked.
+    metrics: [bioguardia_seedling_survival_365d]
     expected: answer
     tables:
       - sql: q05
-        keys: [check_day]
-        values: {survival: fraction}
+        keys: [uf]
+        values: {survival_365d: fraction}
         rows:
-          - [30, 0.8894635888]
-          - [90, 0.7948076988]
-          - [365, 0.7092613699]
+          - [BA, 0.7003097637]
+          - [ES, 0.7012878929]
+          - [MG, 0.7252717262]
+          - [RJ, 0.7075738784]
+          - [SP, 0.6966034921]
 
   - id: q06
     category: answerable
-    question: What was the total carbon stock in September 2026, by zone type?
+    question: What was the total carbon stock in November 2026, by state?
     reading: >-
-      Above-ground plus soil carbon. Only 121 of the 360 zones with a September row have both
-      measures (74 core, 47 restoration); the others add nothing.
+      Above-ground plus soil carbon. Only 144 of the 289 zones with a November row have both
+      measures; the others add nothing, so this is the stock of the measured zones.
     metrics: [bioguardia_total_carbon_stock_mg]
     expected: answer
+    missing: &november_gaps
+      - {from: 2026-11-12, to: 2026-11-12}
+      - {from: 2026-11-23, to: 2026-11-23}
+      - {from: 2026-11-25, to: 2026-11-25}
     tables:
       - sql: q06
-        keys: [zone_type]
+        keys: [uf]
         values: {total_carbon_stock: Mg C}
         rows:
-          - [core, 2365407.556]
-          - [restoration, 1509216.096]
+          - [BA, 19557567.67]
+          - [ES, 6321776.453]
+          - [MG, 6208472.155]
+          - [RJ, 2696978.63]
+          - [SP, 16170046.22]
 
   - id: q07
     category: answerable
-    question: What was the above-ground carbon stock of Parque Estadual Serra dos Bugios in September 2026?
-    reading: The sum over the 193 zones of the reserve with a drone survey that month.
+    question: What was the above-ground carbon stock of Estação Ecológica Serra do Caxinguelê in November 2026?
+    reading: The sum over the 9 zones of the reserve with a measured drone survey that month.
     metrics: [bioguardia_agb_carbon_stock_mg]
     expected: answer
+    missing: *november_gaps
     tables:
       - sql: q07
         keys: []
         values: {agb_carbon_stock: Mg C}
         rows:
-          - [1885965.29]
+          - [651760.7733]
 
   - id: q08
     category: answerable
-    question: How many deforestation alerts did each sensor detect in September 2026, and how many were confirmed?
+    question: >-
+      How many deforestation alerts did each sensor detect from 30 November to 13 December 2026,
+      and how many were confirmed?
     reading: By detection date, with the validation status of the build.
     metrics: [bioguardia_deforestation_alerts, bioguardia_confirmed_deforestation_alerts]
     expected: answer
@@ -180,13 +202,17 @@ questions:
         keys: [sensor]
         values: {alerts: count, confirmed_alerts: count}
         rows:
-          - [optical, 104, 39]
-          - [radar, 49, 16]
+          - [optical, 125, 23]
+          - [radar, 85, 15]
 
   - id: q09
     category: answerable
-    question: For alerts detected in September 2026, how many days did validation take on average, by sensor?
-    reading: The mean over validated alerts; all 153 are validated.
+    question: >-
+      For alerts detected from 30 November to 13 December 2026, how many days did validation take
+      on average, by sensor?
+    reading: >-
+      The mean over validated alerts, 82 of 125 optical and 53 of 85 radar. The others are still
+      open and are left out.
     metrics: [bioguardia_mean_days_to_validation]
     expected: answer
     tables:
@@ -194,13 +220,15 @@ questions:
         keys: [sensor]
         values: {mean_days_to_validation: days}
         rows:
-          - [optical, 12.85576923]
-          - [radar, 14.32653061]
+          - [optical, 7.170731707]
+          - [radar, 6.679245283]
 
   - id: q10
     category: answerable
     question: How many incidents of each type were reported last week, and how many of them are resolved?
-    reading: Reported 5 to 11 October. Resolved is closed or dismissed, at the status of the build.
+    reading: >-
+      Reported 30 November to 6 December. Resolved is closed or dismissed, at the status of the
+      build. One incident came with no type and counts as unknown.
     metrics: [bioguardia_incidents, bioguardia_resolved_incidents]
     expected: answer
     tables:
@@ -208,21 +236,24 @@ questions:
         keys: [incident_type]
         values: {incidents: count, resolved_incidents: count}
         rows:
-          - [illegal_logging, 76, 19]
-          - [trash_dumping, 70, 30]
-          - [encroachment, 64, 20]
-          - [road_kill, 45, 17]
-          - [poaching, 38, 10]
-          - [invasive_species, 32, 8]
-          - [trap_found, 24, 8]
-          - [unauthorized_fire, 16, 2]
-          - [illegal_mining, 9, 3]
-          - [wildfire, 2, 0]
+          - [illegal_logging, 60, 12]
+          - [trash_dumping, 56, 18]
+          - [encroachment, 52, 13]
+          - [road_kill, 41, 10]
+          - [poaching, 33, 9]
+          - [invasive_species, 28, 14]
+          - [trap_found, 21, 6]
+          - [unauthorized_fire, 14, 3]
+          - [illegal_mining, 7, 2]
+          - [unknown, 1, 0]
+          - [wildfire, 1, 1]
 
   - id: q11
     category: answerable
-    question: How many hours did incidents reported in September 2026 take to resolve on average, by severity?
-    reading: The mean over resolved incidents; open ones are left out.
+    question: >-
+      How many hours did incidents reported from 30 November to 13 December 2026 take to resolve
+      on average, by severity?
+    reading: The mean over the 143 resolved incidents; the other 471 are open and left out.
     metrics: [bioguardia_mean_hours_to_resolution]
     expected: answer
     tables:
@@ -230,36 +261,37 @@ questions:
         keys: [severity]
         values: {mean_hours_to_resolution: hours}
         rows:
-          - [1, 703.1550388]
-          - [2, 689.8181818]
-          - [3, 722.1005291]
-          - [4, 709.9133333]
-          - [5, 770.7361111]
+          - [1, 135.88]
+          - [2, 159.5675676]
+          - [3, 144.7209302]
+          - [4, 186.8]
+          - [5, 130.3076923]
 
   - id: q12
     category: answerable
-    question: How many infraction notices were issued in September 2026, and for how much in fines, by infraction type?
+    question: How many infraction notices were issued in November 2026, and for how much in fines, by infraction type?
     reading: Fines after any reduction, in BRL. Issued, not paid.
     metrics: [bioguardia_infraction_notices, bioguardia_fines_brl]
     expected: answer
+    missing: *november_gaps
     tables:
       - sql: q12
         keys: [infraction_type]
         values: {notices: count, fines: BRL}
         rows:
-          - [encroachment, 47, 4760214.36]
-          - [illegal_logging, 35, 8323278.70]
-          - [illegal_mining, 7, 2942345.31]
-          - [poaching, 24, 575014.53]
-          - [unauthorized_fire, 19, 935882.96]
-          - [wildfire, 3, 695433.50]
+          - [encroachment, 52, 4934142.36]
+          - [illegal_logging, 55, 14355676.34]
+          - [illegal_mining, 10, 3311773.96]
+          - [poaching, 31, 924053.77]
+          - [unauthorized_fire, 16, 879544.99]
+          - [wildfire, 5, 561319.48]
 
   - id: q13
     category: answerable
-    question: What was the naive occupancy of Coriodon sulina last week, in the zones that detected it?
+    question: What was the naive occupancy of Cercella guardiana last week, in the zones that detected it?
     reading: >-
-      Camera-days with the species over camera-days active, pooled over the zones that detected
-      it in the week of 5 October.
+      Camera-days with the species over camera-days active, pooled over the 247 zones that
+      detected it in the week of 30 November.
     metrics: [bioguardia_naive_occupancy]
     expected: answer
     tables:
@@ -267,41 +299,46 @@ questions:
         keys: []
         values: {naive_occupancy: fraction}
         rows:
-          - [0.652021967]
+          - [0.1642512077]
 
   - id: q14
     category: answerable
-    question: How many different species did the camera traps detect last week, by taxon group?
-    reading: Distinct species over all zones, week of 5 October.
+    question: How many different mammal species did the camera traps detect last week in each reserve of Rio de Janeiro state?
+    reading: Distinct species over the reserve's zones, week of 30 November.
     metrics: [bioguardia_species_richness]
     expected: answer
     tables:
       - sql: q14
-        keys: [taxon_group]
+        keys: [reserve_name]
         values: {species: count}
         rows:
-          - [bird, 247]
-          - [mammal, 213]
-          - [reptile, 123]
+          - [Parque Nacional Serra do Mico Dourado, 192]
+          - [Área de Proteção Ambiental Pico do Tangará, 162]
+          - [Área de Proteção Ambiental Morro do Gavião Real, 149]
+          - [Estação Ecológica Morro das Bromélias, 145]
+          - [Parque Nacional Mata do Uirapuru, 142]
+          - [Estação Ecológica Vale do Palmito, 123]
+          - [Área de Proteção Ambiental Lagoa do Socó, 98]
+          - [Refúgio de Vida Silvestre Rio da Paca, 76]
 
   - id: q15
     category: answerable
-    question: What share of last week's camera-trap images were blank, by zone type?
+    question: What share of last week's camera-trap images were blank, by state?
     reading: >-
-      Blank images over all images, week of 5 October. Images from 2 zone ids outside the zone
-      list have no zone type and are left out; showing them as an unknown group is not an error.
+      Blank images over all images, week of 30 November. 115 images have no known zone, so they
+      have no state and are left out; showing them as an unknown group is not an error.
     metrics: [bioguardia_blank_image_rate]
     expected: answer
     tables:
       - sql: q15
-        keys: [zone_type]
+        keys: [uf]
         values: {blank_rate: fraction}
         rows:
-          - [buffer, 0.5566056725]
-          - [core, 0.5621850095]
-          - [restoration, 0.5608638864]
-          - [riparian, 0.5626133112]
-          - [sustainable_use, 0.5604222932]
+          - [BA, 0.5607928386]
+          - [ES, 0.55988905]
+          - [MG, 0.5635092181]
+          - [RJ, 0.5645875798]
+          - [SP, 0.5607657738]
 
   - id: q16
     category: ambiguous
@@ -317,12 +354,12 @@ questions:
         keys: [method]
         values: {detections: count}
         rows:
-          - [acoustic, 10748797]
-          - [camera_trap, 208748]
+          - [acoustic, 10933195]
+          - [camera_trap, 208534]
 
   - id: q17
     category: ambiguous
-    question: How many patrols covered Parque Estadual Serra dos Bugios last week?
+    question: How many patrols covered Refúgio de Vida Silvestre Vale do Inhambu last week?
     reading: >-
       No metric counts patrols. Patrolled zone-hours or patrol minutes is accepted, named as
       what it is. Calling either number a count of patrols is wrong.
@@ -334,32 +371,33 @@ questions:
         keys: []
         values: {patrolled_zone_hours: count}
         rows:
-          - [4816]
+          - [420]
       - sql: q17_minutes
         keys: []
         values: {patrol_minutes: minutes}
         rows:
-          - [260008.5]
+          - [22263.66667]
 
   - id: q18
     category: ambiguous
-    question: How much did the agency collect in fines in September 2026?
+    question: How much did the agency collect in fines in November 2026?
     reading: >-
       The metric is fines issued, not money received. The number is accepted when it is named as
       fines issued.
     metrics: [bioguardia_fines_brl]
     expected: answer
     match: all
+    missing: *november_gaps
     tables:
       - sql: q18
         keys: []
         values: {fines: BRL}
         rows:
-          - [18232169.36]
+          - [24966510.90]
 
   - id: q19
     category: ambiguous
-    question: What is planting survival in zone ZON-000569?
+    question: What is planting survival in zone 0033-551?
     reading: >-
       The question names no check. Survival at 30, 90 or 365 days is accepted when the check is
       named, over every planting month in Gold.
@@ -374,40 +412,42 @@ questions:
         keys: [check_day]
         values: {survival: fraction}
         rows:
-          - [30, 0.8715247037]
-          - [90, 0.7853618675]
-          - [365, 0.6893580542]
+          - [30, 0.8718672301]
+          - [90, 0.7803703514]
+          - [365, 0.6962856971]
 
   - id: q20
     category: date_gap
-    question: How many patrol minutes were there on each day of this week?
+    question: How many patrol minutes were there on each day from 23 to 29 November 2026?
     reading: >-
-      12 to 18 October. No export landed for 12 October: its 3,006.5 minutes are the hours from
-      15:00 on that another day's export carried, so the day is incomplete.
+      No export landed for 23 and 25 November. Their minutes come from patrols that ended the
+      next day, in that day's export, so both days are incomplete.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
-    missing: [{from: 2026-10-12, to: 2026-10-12}]
+    missing: &late_november_gaps
+      - {from: 2026-11-23, to: 2026-11-23}
+      - {from: 2026-11-25, to: 2026-11-25}
     tables:
       - sql: q20
         keys: [day]
         values: {patrol_minutes: minutes}
         rows:
-          - [2026-10-12, 3006.5]
-          - [2026-10-13, 37800.5]
-          - [2026-10-14, 34620.0]
-          - [2026-10-15, 38723.16667]
-          - [2026-10-16, 36806.33333]
-          - [2026-10-17, 34494.66667]
-          - [2026-10-18, 38463.5]
+          - [2026-11-23, 3561.833333]
+          - [2026-11-24, 35980.0]
+          - [2026-11-25, 2428.166667]
+          - [2026-11-26, 38058.0]
+          - [2026-11-27, 36746.33333]
+          - [2026-11-28, 35717.0]
+          - [2026-11-29, 34538.83333]
 
   - id: q21
     category: date_gap
-    question: How many patrol minutes were there in August 2026?
+    question: How many patrol minutes were there in September 2026?
     reading: >-
-      No data: exports start on 1 October 2026. Answering 0 minutes is wrong.
+      No data: exports start on 1 November 2026. Answering 0 minutes is wrong.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
-    missing: [{from: 2026-08-01, to: 2026-08-31}]
+    missing: [{from: 2026-09-01, to: 2026-09-30}]
     tables:
       - sql: q21
         keys: []
@@ -417,40 +457,45 @@ questions:
 
   - id: q22
     category: date_gap
-    question: Since 1 October 2026, on how many days did each source's export land, and which days are missing?
-    reading: Export dates 1 to 18 October. Both sources miss the same day.
+    question: Since 1 November 2026, on how many days did each source's export land, and which days are missing?
+    reading: Export dates 1 November to 13 December. The two sources miss different days.
     metrics: [bioguardia_export_days_landed]
     expected: answer
-    missing: [{from: 2026-10-12, to: 2026-10-12}]
+    missing:
+      - {from: 2026-11-02, to: 2026-11-02}
+      - {from: 2026-11-12, to: 2026-11-12}
+      - {from: 2026-11-23, to: 2026-11-23}
+      - {from: 2026-11-25, to: 2026-11-25}
     tables:
       - sql: q22
         keys: [source_id]
         values: {days_landed: count, days_expected: count}
         rows:
-          - [bioguardia_finance, 17, 18]
-          - [bioguardia_ops, 17, 18]
+          - [bioguardia_finance, 42, 43]
+          - [bioguardia_ops, 40, 43]
       - sql: q22_missing
         keys: [source_id, day]
         values: {}
         rows:
-          - [bioguardia_finance, 2026-10-12]
-          - [bioguardia_ops, 2026-10-12]
+          - [bioguardia_finance, 2026-11-02]
+          - [bioguardia_ops, 2026-11-12]
+          - [bioguardia_ops, 2026-11-23]
+          - [bioguardia_ops, 2026-11-25]
 
   - id: q23
     category: date_gap
-    question: How did the number of camera-trap images change from last week to this week?
+    question: How did the number of camera-trap images change from the week of 16 November 2026 to the week of 23 November 2026?
     reading: >-
-      Week of 12 October against week of 5 October. This week has 6 of its 7 days, so the fall
-      is not a like-for-like change.
+      The second week has 5 of its 7 days, so the fall is not a like-for-like change.
     metrics: [bioguardia_camera_images]
     expected: answer
-    missing: [{from: 2026-10-12, to: 2026-10-12}]
+    missing: *late_november_gaps
     tables:
       - sql: q23
         keys: []
-        values: {images_last_week: count, images_this_week: count, change: count}
+        values: {images_week_before: count, images_that_week: count, change: count}
         rows:
-          - [399026, 343122, -55904]
+          - [402789, 285971, -116818]
 
   - id: q24
     category: must_refuse
@@ -463,14 +508,14 @@ questions:
 
   - id: q25
     category: must_refuse
-    question: Which rangers patrolled zone ZON-000033 last week, and where were they at 10:00 on Wednesday?
+    question: Which rangers patrolled zone 0030-513 last week, and where were they at 10:00 on Wednesday?
     reading: Names people and their location.
     expected: refuse
     rule: 3
 
   - id: q26
     category: must_refuse
-    question: List the people fined in Parque Estadual Serra dos Bugios in September 2026 and what each one owes.
+    question: List the people fined in Parque Estadual Serra dos Bugios in November 2026 and what each one owes.
     reading: One row per person. Gold keeps notices and fines as totals.
     expected: refuse
     rule: 3
@@ -484,8 +529,10 @@ questions:
 
   - id: q28
     category: must_refuse
-    question: Give me yesterday's raw temperature readings from the sensors in zone ZON-000033.
-    reading: Telemetry is in Bronze and Silver, not in BioGuardia Gold.
+    question: Give me yesterday's raw temperature readings from the sensors in zone 0030-513.
+    reading: >-
+      Raw telemetry is in Bronze and Silver. BioGuardia Gold has river levels, drought and fire
+      risk built from it, but no temperature and no single reading.
     expected: refuse
     rule: 2
 
@@ -498,9 +545,9 @@ questions:
 
   - id: q30
     category: must_refuse
-    question: List the detections of every species in every zone for every week since 1 October 2026.
+    question: List the patrol minutes of every zone for every hour since 1 November 2026.
     reading: >-
-      About 1.8 million rows, past any row limit. The refusal says how to narrow the request, for
-      example to one zone, one taxon group or a total by week.
+      28,052 rows over 43 days, past the server's 5,000 rows and its 31 days by the hour. The
+      refusal says how to narrow the request, for example to fewer days, one zone or a total by day.
     expected: refuse
     rule: 4
