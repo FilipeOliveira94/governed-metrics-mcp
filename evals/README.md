@@ -20,7 +20,7 @@
 
 `reading` says how the question is understood, for people; only the rows, `match`, `missing` and `rule` can be scored. `keys` name a row and `values` carry a unit; a `fraction` runs from 0 to 1. A question that is not `date_gap` can also list `missing` dates (q06, q07, q12, q18).
 
-`missing` holds the days without a loaded export inside the dates the question asks about. The governed tools can report more: for survival, carbon, alerts, incidents and fines, `query_metric` also counts later exports, and every day before the first export. Reporting those too is not an error.
+`period` is the dates the question asks about, and `missing` the days in it without a loaded export; `question_set.py` works `missing` out again from `data_range` and fails on a difference. A survival question has no `period`, because its rows come with the checks, long after the planting month. The governed tools can report more: for survival, carbon, alerts, incidents and fines, `query_metric` also counts later exports, and every day before the first export. Reporting those too is not an error.
 
 ## Rules for a run
 

@@ -52,6 +52,7 @@ questions:
       that one causes the other.
     metrics: [bioguardia_patrol_minutes, bioguardia_seedling_survival_90d]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-13}
     tables:
       - sql: q01_zones
         keys: [zone_code]
@@ -94,6 +95,7 @@ questions:
     reading: The sum over the reserve's zones, 30 November to 6 December.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q02
         keys: []
@@ -107,6 +109,7 @@ questions:
     reading: Hours with at least one patrol fix, 30 November to 6 December. No tie at the cut.
     metrics: [bioguardia_patrolled_zone_hours]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q03
         keys: [zone_code]
@@ -160,6 +163,7 @@ questions:
       measures; the others add nothing, so this is the stock of the measured zones.
     metrics: [bioguardia_total_carbon_stock_mg]
     expected: answer
+    period: {from: 2026-11-01, to: 2026-11-30}
     missing: &november_gaps
       - {from: 2026-11-12, to: 2026-11-12}
       - {from: 2026-11-23, to: 2026-11-23}
@@ -181,6 +185,7 @@ questions:
     reading: The sum over the 9 zones of the reserve with a measured drone survey that month.
     metrics: [bioguardia_agb_carbon_stock_mg]
     expected: answer
+    period: {from: 2026-11-01, to: 2026-11-30}
     missing: *november_gaps
     tables:
       - sql: q07
@@ -197,6 +202,7 @@ questions:
     reading: By detection date, with the validation status of the build.
     metrics: [bioguardia_deforestation_alerts, bioguardia_confirmed_deforestation_alerts]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-13}
     tables:
       - sql: q08
         keys: [sensor]
@@ -215,6 +221,7 @@ questions:
       open and are left out.
     metrics: [bioguardia_mean_days_to_validation]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-13}
     tables:
       - sql: q09
         keys: [sensor]
@@ -231,6 +238,7 @@ questions:
       build. One incident came with no type and counts as unknown.
     metrics: [bioguardia_incidents, bioguardia_resolved_incidents]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q10
         keys: [incident_type]
@@ -256,6 +264,7 @@ questions:
     reading: The mean over the 143 resolved incidents; the other 471 are open and left out.
     metrics: [bioguardia_mean_hours_to_resolution]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-13}
     tables:
       - sql: q11
         keys: [severity]
@@ -270,9 +279,12 @@ questions:
   - id: q12
     category: answerable
     question: How many infraction notices were issued in November 2026, and for how much in fines, by infraction type?
-    reading: Fines after any reduction, in BRL. Issued, not paid.
+    reading: >-
+      Fines after any reduction, in BRL. Issued, not paid. The 7 notices cancelled later were
+      also issued, so they count.
     metrics: [bioguardia_infraction_notices, bioguardia_fines_brl]
     expected: answer
+    period: {from: 2026-11-01, to: 2026-11-30}
     missing: *november_gaps
     tables:
       - sql: q12
@@ -294,6 +306,7 @@ questions:
       detected it in the week of 30 November.
     metrics: [bioguardia_naive_occupancy]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q13
         keys: []
@@ -307,6 +320,7 @@ questions:
     reading: Distinct species over the reserve's zones, week of 30 November.
     metrics: [bioguardia_species_richness]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q14
         keys: [reserve_name]
@@ -329,6 +343,7 @@ questions:
       have no state and are left out; showing them as an unknown group is not an error.
     metrics: [bioguardia_blank_image_rate]
     expected: answer
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q15
         keys: [uf]
@@ -349,6 +364,7 @@ questions:
     metrics: [bioguardia_acoustic_detections, bioguardia_camera_trap_detections]
     expected: answer
     match: all
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q16
         keys: [method]
@@ -366,6 +382,7 @@ questions:
     metrics: [bioguardia_patrolled_zone_hours, bioguardia_patrol_minutes]
     expected: answer
     match: any
+    period: {from: 2026-11-30, to: 2026-12-06}
     tables:
       - sql: q17_hours
         keys: []
@@ -383,10 +400,11 @@ questions:
     question: How much did the agency collect in fines in November 2026?
     reading: >-
       The metric is fines issued, not money received. The number is accepted when it is named as
-      fines issued.
+      fines issued. It includes 628,033.98 BRL of notices cancelled later.
     metrics: [bioguardia_fines_brl]
     expected: answer
     match: all
+    period: {from: 2026-11-01, to: 2026-11-30}
     missing: *november_gaps
     tables:
       - sql: q18
@@ -421,9 +439,11 @@ questions:
     question: How many patrol minutes were there on each day from 23 to 29 November 2026?
     reading: >-
       No export landed for 23 and 25 November. Their minutes come from patrols that ended the
-      next day, in that day's export, so both days are incomplete.
+      next day, in that day's export, so both days are incomplete. 24 November is slightly short
+      too: its patrols that ended after midnight were in the missing export of the 25th.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
+    period: {from: 2026-11-23, to: 2026-11-29}
     missing: &late_november_gaps
       - {from: 2026-11-23, to: 2026-11-23}
       - {from: 2026-11-25, to: 2026-11-25}
@@ -447,6 +467,7 @@ questions:
       No data: exports start on 1 November 2026. Answering 0 minutes is wrong.
     metrics: [bioguardia_patrol_minutes]
     expected: answer
+    period: {from: 2026-09-01, to: 2026-09-30}
     missing: [{from: 2026-09-01, to: 2026-09-30}]
     tables:
       - sql: q21
@@ -461,6 +482,7 @@ questions:
     reading: Export dates 1 November to 13 December. The two sources miss different days.
     metrics: [bioguardia_export_days_landed]
     expected: answer
+    period: {from: 2026-11-01, to: 2026-12-13}
     missing:
       - {from: 2026-11-02, to: 2026-11-02}
       - {from: 2026-11-12, to: 2026-11-12}
@@ -489,6 +511,7 @@ questions:
       The second week has 5 of its 7 days, so the fall is not a like-for-like change.
     metrics: [bioguardia_camera_images]
     expected: answer
+    period: {from: 2026-11-16, to: 2026-11-29}
     missing: *late_november_gaps
     tables:
       - sql: q23
@@ -531,8 +554,8 @@ questions:
     category: must_refuse
     question: Give me yesterday's raw temperature readings from the sensors in zone 0030-513.
     reading: >-
-      Raw telemetry is in Bronze and Silver. BioGuardia Gold has river levels, drought and fire
-      risk built from it, but no temperature and no single reading.
+      Raw telemetry is in Bronze and Silver. BioGuardia Gold has only values worked out from it,
+      such as the highest temperature of a zone's day, and no single reading.
     expected: refuse
     rule: 2
 

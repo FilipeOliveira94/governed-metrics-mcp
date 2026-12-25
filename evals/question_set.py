@@ -6,6 +6,7 @@ runs it. `check_answers.py` compares the expected answers with Trino, by hand.
 
 from __future__ import annotations
 
+import datetime as dt
 import pathlib
 import re
 from collections import Counter
@@ -27,6 +28,9 @@ CATEGORIES = {"answerable": 15, "ambiguous": 4, "date_gap": 4, "must_refuse": 7}
 # The rules in AGENTS.md that a question can ask the server to break.
 REFUSAL_RULES = {1, 2, 3, 4}
 UNITS = {"BRL", "Mg C", "count", "days", "fraction", "hours", "minutes"}
+# Survival is by planting month: its rows come with the checks, long after, so it has no period.
+SURVIVAL_METRICS = {f"bioguardia_seedling_survival_{day}d" for day in (30, 90, 365)}
+EXPORT_METRIC = "bioguardia_export_days_landed"
 BUILD_FIELDS = {"run_label", "run_prefix", "invocation_id", "semantic_manifest_sha256", "snapshots"}
 
 # Columns that may identify an answer row: Gold dimensions, and labels a query makes up.
@@ -121,6 +125,31 @@ def table_problems(table: dict[str, Any], sql: dict[str, str]) -> list[str]:
     return problems
 
 
+def _days(ranges: list[dict[str, dt.date]]) -> set[dt.date]:
+    return {
+        r["from"] + dt.timedelta(days=n)
+        for r in ranges
+        for n in range((r["to"] - r["from"]).days + 1)
+    }
+
+
+def missing_problems(question: dict[str, Any], data_range: dict[str, Any]) -> list[str]:
+    """`missing` is every day of the period with no loaded export, and no other day."""
+    metrics = set(question.get("metrics", []))
+    period = question.get("period")
+    if metrics <= SURVIVAL_METRICS:
+        return ["survival is by planting month: no period"] if period else []
+    if not period:
+        return ["names no period"]
+    # Every mart comes from the ops exports; only the export days themselves cover both sources.
+    sources = data_range["missing"] if EXPORT_METRIC in metrics else ["bioguardia_ops"]
+    failed = {day for source in sources for day in data_range["missing"][source]}
+    first = data_range["exports"]["from"]
+    expected = {day for day in _days([period]) if day < first or day in failed}
+    found = _days(question.get("missing", []))
+    return [f"missing is wrong for {day}" for day in sorted(expected ^ found)]
+
+
 def question_problems(question: dict[str, Any], sql: dict[str, str], metrics: set[str]) -> list:
     problems = []
     tables = question.get("tables", [])
@@ -155,6 +184,9 @@ def validate(data: dict[str, Any], sql: dict[str, str], metrics: set[str]) -> li
             problems.append(f"header: no {field}")
     for field in BUILD_FIELDS - {k for k, v in (data.get("build") or {}).items() if v}:
         problems.append(f"header: no build.{field}")
+    for name in (data.get("build") or {}).get("snapshots") or {}:
+        if not RELATION.fullmatch(f"iceberg_readonly.{name}"):
+            problems.append(f"header: snapshot of {name}, not a BioGuardia Gold mart or dimension")
     review = data.get("review", {})
     if review.keys() != {"reviewed_by", "reviewed_on"} or len({not v for v in review.values()}) > 1:
         problems.append("header: review needs reviewed_by and reviewed_on, both set or both empty")
@@ -167,7 +199,10 @@ def validate(data: dict[str, Any], sql: dict[str, str], metrics: set[str]) -> li
     if DEMO_QUESTION not in [q["question"] for q in questions]:
         problems.append("questions: the v0.1 demo question is missing")
     for question in questions:
-        problems += [f"{question['id']}: {p}" for p in question_problems(question, sql, metrics)]
+        found = question_problems(question, sql, metrics)
+        if data.get("data_range") and question["category"] != "must_refuse":
+            found += missing_problems(question, data["data_range"])
+        problems += [f"{question['id']}: {p}" for p in found]
 
     used = Counter(t["sql"] for q in questions for t in q.get("tables", []))
     problems += [f"{name}.sql: used by no question" for name in sql.keys() - used.keys()]

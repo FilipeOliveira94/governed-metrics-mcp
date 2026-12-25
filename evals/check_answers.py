@@ -90,6 +90,9 @@ def snapshot_sql(relation: str) -> str:
 
 def check(data: dict[str, Any], sql: dict[str, str]) -> list[str]:
     snapshots = data["build"]["snapshots"]
+    unknown = [r for r in snapshots if not qs.RELATION.fullmatch(f"iceberg_readonly.{r}")]
+    if unknown:
+        return [f"{name}: not a BioGuardia Gold mart or dimension" for name in unknown]
     read = set().union(*map(qs.relations, sql.values()))
     problems = [
         f"{name}: read by the SQL, but its snapshot is not recorded"
@@ -167,14 +170,16 @@ def review(data: dict[str, Any], sql: dict[str, str]) -> str:
 
 
 def main(mode: str) -> int:
-    sql = qs.load_sql()
+    sql, data = qs.load_sql(), qs.load()
+    if bad := [f"{name}.sql: {p}" for name, text in sql.items() for p in qs.sql_problems(text)]:
+        print("\n".join(bad))
+        return 1
     if mode == "print":
         for name, (columns, rows) in run_all(sql).items():
             print(f"{name}: {', '.join(columns)}")
             for row in rows:
                 print(f"  - [{', '.join(map(yaml_value, row))}]")
         return 0
-    data = qs.load()
     if mode == "review":
         print(review(data, sql))
         return 0

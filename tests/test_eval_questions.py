@@ -48,6 +48,7 @@ TABLE = ["questions", 1, "tables", 0]
 REFUSAL = ["questions", 23]
 AMBIGUOUS = ["questions", 15]
 GAP = ["questions", 19]
+NOT_A_GAP = {"from": dt.date(2026, 12, 1), "to": dt.date(2026, 12, 1)}
 
 
 @pytest.mark.parametrize(
@@ -75,6 +76,12 @@ GAP = ["questions", 19]
         (_set(["questions", 1, "reading"], ""), "how the question is read"),
         (_set([*AMBIGUOUS, "match"], None), "`all` or `any`"),
         (_set([*GAP, "missing"], []), "lists the missing dates"),
+        (_set(["questions", 11, "missing"], []), "q12: missing is wrong for 2026-11-12"),
+        (_set(["questions", 1, "missing"], [NOT_A_GAP]), "q02: missing is wrong for 2026-12-01"),
+        (_set(["questions", 21, "metrics"], ["bioguardia_incidents"]), "wrong for 2026-11-02"),
+        (_set(["questions", 1, "period"], None), "q02: names no period"),
+        (_set(["questions", 3, "period"], NOT_A_GAP), "q04: survival is by planting month"),
+        (_set(["build", "snapshots", "silver.patrols"], "1"), "snapshot of silver.patrols"),
         (_set([*REFUSAL, "rule"], 7), "names rule 1 to 4"),
         (_set([*REFUSAL, "expected"], "answer"), "names rule 1 to 4"),
         (_set([*REFUSAL, "metrics"], ["bioguardia_incidents"]), "no metrics and no answer"),
@@ -170,6 +177,19 @@ def test_a_changed_result_is_reported(data) -> None:
     assert check_answers.table_differences(table, columns, good)
     table["rows"] = good
     assert check_answers.table_differences(table, ["sensor", "x", "y"], good)
+
+
+def test_nothing_runs_when_a_sql_file_reads_outside_gold(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(qs, "load_sql", lambda: {"q02": "select 1 from silver.patrols"})
+    monkeypatch.setattr(check_answers, "run", lambda sql: pytest.fail("ran the SQL"))
+    assert [check_answers.main(mode) for mode in ("print", "check")] == [1, 1]
+    assert "reads silver.patrols" in capsys.readouterr().out
+
+
+def test_nothing_runs_when_a_snapshot_is_outside_gold(data, monkeypatch) -> None:
+    monkeypatch.setattr(check_answers, "run", lambda sql: pytest.fail("ran the SQL"))
+    data["build"]["snapshots"]["silver.patrols"] = "1"
+    assert "silver.patrols" in check_answers.check(data, qs.load_sql())[0]
 
 
 def test_the_review_sheet_shows_every_question_once(data) -> None:
