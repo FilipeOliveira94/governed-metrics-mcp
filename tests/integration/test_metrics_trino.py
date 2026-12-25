@@ -1,9 +1,8 @@
 """GMM-13: every served metric equals hand-written SQL on the real Trino, for fixed dates.
 
 The server's own `query_metric`, called over MCP, against the statements in `fixtures/reference.py`,
-as the read-only `governed-metrics-mcp` user. The Gold is the ODP-201 one: the exports of 1 to 6
-October 2026 without the 5th, seed 7, scale 0.1. For another Gold, change `RANGES`. Never runs in
-CI.
+as the read-only `governed-metrics-mcp` user. The Gold is the ODP-187 history
+(`fixtures/history.py`). Never runs in CI.
 
 Run: `uv run pytest -m integration -s tests/integration/test_metrics_trino.py`
 """
@@ -17,6 +16,7 @@ import time
 from collections.abc import Sequence
 
 import pytest
+from fixtures.history import LAST_EXPORT, NO_VALUES, WEEKS, has_values
 from fixtures.published import write_published
 from fixtures.query import answers, by_group
 from fixtures.reference import (
@@ -39,23 +39,22 @@ pytestmark = pytest.mark.integration
 
 SECRETS_DIR = pathlib.Path(os.environ.get("GMM_TRINO_SECRETS_DIR", DEFAULT_TRINO_DIR)).expanduser()
 
-# Whole periods that hold the rows of this Gold. The rows of an export can belong to an older
-# period: seedlings planted a year ago, incidents of August, the surveys of September.
+# Whole periods that hold rows. The rows of an export can belong to an older period: seedlings
+# planted a year ago, incidents of August, the surveys of October.
 _YEARS = (dt.date(2025, 1, 1), dt.date(2026, 12, 31))
 RANGES = {
-    Grain.HOUR: (dt.date(2026, 10, 1), dt.date(2026, 10, 6)),
-    Grain.DAY: (dt.date(2026, 9, 1), dt.date(2026, 10, 6)),
-    Grain.WEEK: (dt.date(2026, 9, 28), dt.date(2026, 10, 11)),
+    Grain.HOUR: (dt.date(2026, 12, 1), LAST_EXPORT),
+    Grain.DAY: (dt.date(2026, 11, 1), LAST_EXPORT),
+    Grain.WEEK: WEEKS,
     Grain.MONTH: _YEARS,
     Grain.QUARTER: _YEARS,
     Grain.YEAR: _YEARS,
     # Inside a week and a month at both ends: the reference takes the days the answer names.
-    Grain.WHOLE_RANGE: (dt.date(2025, 1, 15), dt.date(2026, 10, 6)),
+    Grain.WHOLE_RANGE: (dt.date(2025, 1, 15), LAST_EXPORT),
 }
-CARBON = (Metric.AGB_CARBON, Metric.TOTAL_CARBON)
 WHOLE = {"grain": Grain.WHOLE_RANGE}
 # As many planting months as a request may cover.
-PLANTED = {"start_date": "2021-10-03", "end_date": "2026-10-06"}
+PLANTED = {"start_date": "2021-12-17", "end_date": "2026-12-19"}
 SURVIVAL = {
     30: Metric.SURVIVAL_30D,
     90: Metric.SURVIVAL_90D,
@@ -117,7 +116,7 @@ def test_a_metric_equals_its_reference_at_every_grain_and_by_every_dimension(
             assert days[0] <= RANGES[grain][0] and days[1] >= RANGES[grain][1]
         sql = reference_sql(metric, grain, dimensions, *days)
         expected = reference_rows(metric, grain, query(sql))
-        assert any(value for _, value in expected), "no values: which Gold is this?"
+        assert has_values(expected), (NO_VALUES, grain, dimensions)
         assert same(metric, answer_rows(answered, dimensions), expected), (grain, dimensions)
         groups += len(expected)
     print(f"{metric}: {len(cases)} answers, {groups} rows equal, {seconds / len(cases):.2f} s each")
@@ -132,8 +131,7 @@ def test_the_likeliest_wrong_formula_gives_another_result(query, metric, grain) 
         )
         for is_wrong in (False, True)
     )
-    if metric in CARBON and same(metric, right, wrong):
-        pytest.skip("no zone has two measured months in this Gold: DuckDB alone tests that rule")
+    assert has_values(right), NO_VALUES
     assert not same(metric, right, wrong)
 
 
@@ -155,7 +153,7 @@ def in_zones(zones: Sequence[str]) -> dict:
 
 
 def test_the_question_about_patrols_and_survival_in_the_same_zones(context, query) -> None:
-    """Evaluation question q01, on the two weeks of this Gold: the 10 zones where patrols fell
+    """Evaluation question q01, on two weeks of December: the 10 zones where patrols fell
     most, and their 90-day survival: each, together, and against all zones. Only zones with a
     checked planting are taken, so each of the 10 has a survival to compare."""
     planted = query(
@@ -164,7 +162,7 @@ def test_the_question_about_patrols_and_survival_in_the_same_zones(context, quer
         " WHERE m.check_day = 90 AND m.seedlings_checked > 0"
     )
     by_zone = {"dimensions": ["zone__zone_code"]}
-    weeks = (("2026-09-28", "2026-10-04"), ("2026-10-05", "2026-10-11"))
+    weeks = (("2026-11-30", "2026-12-06"), ("2026-12-07", "2026-12-13"))
     before, after = (
         by_group(found)
         for found in answers(
@@ -176,6 +174,8 @@ def test_the_question_about_patrols_and_survival_in_the_same_zones(context, quer
             ],
         )
     )
+    # A zone without patrols counts as 0 below, so an empty week would look like a fall.
+    assert any(before.values()) and any(after.values()), NO_VALUES
     change = {zone: after.get(zone, 0) - before.get(zone, 0) for (zone,) in planted}
     fell_most = sorted(change, key=lambda zone: (change[zone], zone))[:10]
     assert len(fell_most) == 10
@@ -212,20 +212,23 @@ def test_the_question_about_survival_in_one_zone(context, query) -> None:
 
 
 def test_a_gap_after_the_period_is_reported(context) -> None:
-    """September's alerts are validated in October, and the export of 5 October failed."""
+    """October's alerts are validated in November, when three exports failed."""
     [found] = answers(
         context,
         [
             {
                 "metric": Metric.DAYS_TO_VALIDATION,
                 "grain": Grain.MONTH,
-                "start_date": "2026-09-01",
-                "end_date": "2026-09-30",
+                "start_date": "2026-10-01",
+                "end_date": "2026-10-31",
             }
         ],
     )
-    assert found["as_of"] == "2026-10-06"
+    assert has_values(answer_rows(found, ())), NO_VALUES
+    assert found["as_of"] == "2026-12-19"
     assert found["missing_days"] == [
-        {"first": "2026-09-01", "last": "2026-09-30"},
-        {"first": "2026-10-05", "last": "2026-10-05"},
+        {"first": "2026-10-01", "last": "2026-10-31"},
+        {"first": "2026-11-12", "last": "2026-11-12"},
+        {"first": "2026-11-23", "last": "2026-11-23"},
+        {"first": "2026-11-25", "last": "2026-11-25"},
     ]
