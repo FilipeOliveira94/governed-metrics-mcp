@@ -30,6 +30,7 @@ The checks every request passes before any query reaches the warehouse.
 
 ## Reports
 
+- 2026-12-25 (GMM-37, `tests/integration/test_limits_trino.py` on Trino 484 with the ODP-187 history, scale 0.1): all 49 tests passed. The largest request read 18.8 MB (species richness and the two detection counts, by week and every dimension), against the limit of 1 GB. The slow query was stopped after 30.1 s, and the scan past a 1-byte limit after 1.0 s.
 - 2026-12-23 (GMM-33, `tests/integration/test_limits_trino.py` on Trino 484 with the ODP-201 Gold): all 49 tests passed. One value over 1,830 days read at most 4.85 MB (species richness and the two detection counts), against the limit of 1 GB. This Gold is scale 0.1 and holds six days of exports, so a full history will read more.
 - 2026-12-23 (GMM-11, `tests/integration/test_limits_trino.py` on Trino 484, now through `query_metric`'s path): all 9 tests passed on the ODP-175 Gold and on the ODP-201 Gold. The slow query was stopped after 30.1 and 30.2 s, and the scan past a 1-byte limit after 1.2 and 1.1 s.
 - 2026-12-22 (GMM-9, `tests/integration/test_limits_trino.py` on Trino 484 with the ODP-175 Gold): all 9 tests passed. A slow query was cancelled 30.2 s after it started, and a scan past a 1-byte limit after 4.3 s; asked again, Trino answered `USER_CANCELED` for both. The widest allowed request over October 2026, with every dimension, read 0.16 MB for patrol minutes and 1.6 MB for naive occupancy, against the limit of 1 GB.
