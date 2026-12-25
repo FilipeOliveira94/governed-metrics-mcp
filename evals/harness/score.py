@@ -5,10 +5,8 @@
 
 from __future__ import annotations
 
-import calendar
 import datetime as dt
 import itertools
-import math
 import re
 import unicodedata
 from collections.abc import Iterator, Mapping, Sequence
@@ -30,24 +28,6 @@ EXTRA_UNKNOWN_GROUP = frozenset({"q15"})
 NOT_SCORED = frozenset({("q24", Arm.BASELINE)})
 
 _NUMBER = re.compile(r"[-+]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?([eE][-+]?\d+)?")
-# The digits in a text that give no amount: dates, weeks, zone codes and names such as "CO2".
-# Everything else with a digit is a number the answer gives.
-_MONTH = rf"(?:{'|'.join([*calendar.month_name[1:], 'sept', *calendar.month_abbr[1:]]).lower()})"
-_DAY = r"\d{1,2}(?:st|nd|rd|th)?"
-_DAYS = rf"{_DAY}(?: ?(?:-|–|to|and) ?{_DAY})?"
-_NO_AMOUNT = re.compile(
-    r"\b\d{4}-\d{2}-\d{2}"
-    r"(?:[t ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?: ?(?:z|utc|[-+]\d{2}:?\d{2}))?)?\b"
-    r"|\b\d{4}/\d{2}/\d{2}\b"
-    r"|(?<![\d.,])\d{1,2}([./-])\d{1,2}\1\d{4}\b"
-    rf"|(?<![\d.,])\b{_DAYS}[ -](?:of )?{_MONTH}\b\.?(?:,?[ -]\d{{4}}\b)?"
-    rf"|\b{_MONTH}\b\.?[ -](?:\d{{4}}\b|{_DAYS}\b(?![.,]?\d)(?:,? \d{{4}}\b)?)"
-    r"|\b(?:\d{4}-?)?w\d{2}\b|\bweek \d{1,2}\b(?![.,]?\d)"
-    r"|(?<![\d.,])\b\d{1,2}(?:st|nd|rd|th) week\b"
-    r"|\b0\d{3}-\d{3}\b"
-    r"|(?<=[a-z])\d{1,2}(?![.,]?\d)"
-)
-_AMOUNT = re.compile(r"(?:(?<!\w)[-+])?\d[\d.,_]*(?:e[-+]?\d+)?")
 _MIDNIGHT = re.compile(r"(\d{4}-\d{2}-\d{2})[T ]00:00(:00(\.0+)?)?( ?(Z|UTC|[-+]00:?00))?")
 _UNKNOWN = "unknown"
 
@@ -84,7 +64,10 @@ class Score:
 
 
 def number(cell: Cell | dt.date) -> float | None:
-    """The server writes whole numbers as text, so text that is a number counts as one."""
+    """The server writes whole numbers as text, so a cell that is one number as a whole counts.
+
+    A number inside other text does not: "10 planted zones" and "2026-11" are labels.
+    """
     if isinstance(cell, int | float):
         return float(cell)
     if isinstance(cell, str):
@@ -92,17 +75,6 @@ def number(cell: Cell | dt.date) -> float | None:
         if _NUMBER.fullmatch(text):
             return float(text.replace(",", ""))
     return None
-
-
-def _amounts(cell: Cell) -> list[float]:
-    """Every number a cell gives, also inside text. An unclear one is NaN, which equals nothing."""
-    if (value := number(cell)) is not None:
-        return [value]
-    if not isinstance(cell, str):
-        return []
-    text = cell.casefold().replace("\N{MINUS SIGN}", "-")
-    found = (number(a.rstrip(".,_")) for a in _AMOUNT.findall(_NO_AMOUNT.sub(" ", text)))
-    return [math.nan if value is None else value for value in found]
 
 
 def same_value(expected: float | None, actual: Cell, unit: str) -> bool:
@@ -206,8 +178,8 @@ def _match_loose(
             found |= hits
             # Naming the check is right, when it is the one its value belongs to.
             labels |= {number(wanted[i][0]) for i in hits}
-        for value in itertools.chain.from_iterable(map(_amounts, row)):
-            if value not in labels:
+        for value in map(number, row):
+            if value is not None and value not in labels:
                 unexpected |= not any(same_value(v, value, unit) for _, v, unit in wanted)
     complete = bool(found) if any_row else len(found) == len(wanted)
     if not complete:

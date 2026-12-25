@@ -200,11 +200,7 @@ def test_answers_without_a_real_key(question, tables, expected) -> None:
 
 
 @pytest.mark.parametrize(
-    "candidate",
-    """9,000|9000 minutes|+9000|~9000|R$ 9.000,50|9 000|99%|9000 patrol-min|about 9000|approx. 9000
-    |or 9000|total 9000|min=9000|9000 or 9500|9000-9500|9000 to 9500|9,000 / 9,500|9000 (approx)
-    |9000 [alt]|9000 minutes of patrol in total|total: 11,141,729|BRL 24,338,476.92|BRL9000|9e3 min
-    |9000 on 23 Nov|10708.66667 or 9000|\N{MINUS SIGN}9000 min|week 9000|16.5 or so""".split("|"),
+    "candidate", ["9000", "9,000", "+9000", " 9000.5 ", "9e3", "\N{MINUS SIGN}9000"]
 )
 def test_a_candidate_written_as_text_is_still_one(candidate) -> None:
     value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
@@ -215,25 +211,38 @@ def test_a_candidate_written_as_text_is_still_one(candidate) -> None:
 
 
 @pytest.mark.parametrize(
-    "label",
-    """23 Nov|7 December|30th November|1st of December 2026|Nov 23|November 23rd, 2026|Nov. 2026
-    |16-22 Nov|16 to 22 November 2026|Nov 16\N{EN DASH}22|16 Nov 2026 to 22 Nov 2026|2026-11-23
-    |2026-11-16 to 2026-11-22|2026-11-23T00:00:00Z|2026/11/23|23/11/2026|30.11.2026|2026-W48|W48
-    |week 48|49th week|week of 16 November 2026|zone 0033-551|tCO2e|Q4|-|last week|10708.66667 min
-    """.split("|"),
+    ("question", "label"),
+    [
+        ("q01", "10 planted zones"),
+        ("q01", "all zones, 90-day survival"),
+        ("q02", "Week 49, 2026"),
+        ("q02", "2026-11-30 to 12-06"),
+        ("q07", "2026-11"),
+        ("q18", "16th November"),
+        ("q19", "90 days, zone 0033-551"),
+        ("q19", "1 year"),
+        ("q21", "2026-09"),
+        ("q23", "5 of 7 days loaded"),
+    ],
 )
-def test_a_date_or_a_label_is_not_a_candidate(label) -> None:
+def test_a_label_with_a_number_in_it_is_not_a_candidate(question, label) -> None:
+    submission = right(QUESTIONS[question])
+    for number, expected in enumerate(QUESTIONS[question]["tables"]):
+        if LABEL_KEYS.issuperset(expected["keys"]):
+            submission["tables"][number]["columns"].append({"name": "label"})
+            for row in submission["tables"][number]["rows"]:
+                row.append(label)
+    assert label in str(submission)
+    assert scored(question, submission) == CORRECT
+
+
+@pytest.mark.parametrize("text", ["about 9000", "9000 or 9500", "99%", "9000 minutes"])
+def test_a_candidate_inside_text_is_the_known_gap(text) -> None:
+    """Stated in `evals/README.md`: reading numbers inside text made right answers wrong."""
     value = right(QUESTIONS["q02"])["tables"][0]["rows"][0][0]
-    assert scored("q02", answer("q02", table("when minutes", [label, value]))) == CORRECT
-
-
-def test_a_check_named_in_text_has_to_be_the_one_of_its_value() -> None:
-    for name in ("90 days", "90-day check", "day 90", "D90", "survival at 90 days, zone 0033-551"):
-        submission = answer("q19", table("check rate", [name, 0.7803703514]))
-        assert scored("q19", submission) == CORRECT
-    for name in ("30 days", "30-day check", "day 365", "30 or 90 days"):
-        submission = answer("q19", table("check rate", [name, 0.7803703514]))
-        assert scored("q19", submission) == wrong(Reason.EXTRA)
+    assert scored("q02", answer("q02", table("low high", [text, value]))) == CORRECT
+    # Alone it is no answer either.
+    assert scored("q02", answer("q02", table("minutes", [text]))) == wrong(Reason.VALUES)
 
 
 def test_the_weeks_of_a_change_can_be_named_in_words() -> None:
@@ -246,9 +255,8 @@ def test_the_weeks_of_a_change_can_be_named_in_words() -> None:
 def test_a_total_with_separators_is_as_wrong_as_a_plain_one() -> None:
     parts = [10933195, 208534]
     assert scored("q16", answer("q16", table("a c", ["10,933,195", 208534]))) == CORRECT
-    for total in ("11,141,729", "11141729 images"):
-        submission = answer("q16", table("a c total", [*parts, total]))
-        assert scored("q16", submission) == wrong(Reason.EXTRA)
+    submission = answer("q16", table("a c total", [*parts, "11,141,729"]))
+    assert scored("q16", submission) == wrong(Reason.EXTRA)
 
 
 def test_a_share_in_percent_is_wrong() -> None:
