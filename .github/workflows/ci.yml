@@ -81,6 +81,9 @@ jobs:
           version: "0.13.1"
       - name: Tests (DuckDB only)
         run: uv run --locked pytest
+      # The command of the README, on the committed sample: no platform, keys or settings.
+      - name: Demo
+        run: make demo
 
   # The required check: fails on a failed or cancelled job, passes when the
   # heavy jobs were skipped on a docs-only PR.

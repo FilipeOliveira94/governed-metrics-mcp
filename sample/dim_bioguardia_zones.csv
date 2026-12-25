@@ -1,0 +1,601 @@
+zone_id,zone_code,zone_type,reserve_name,uf
+ZON-000001,0001-000,core,Parque Estadual Serra dos Bugios,BA
+ZON-000002,0001-001,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000003,0001-002,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000004,0001-003,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000005,0001-004,core,Parque Estadual Serra dos Bugios,BA
+ZON-000006,0001-005,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000007,0001-006,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000008,0001-007,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000009,0001-008,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000010,0001-009,core,Parque Estadual Serra dos Bugios,BA
+ZON-000011,0001-010,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000012,0001-011,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000013,0001-012,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000014,0001-013,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000015,0001-014,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000016,0001-015,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000017,0001-016,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000018,0001-017,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000019,0001-018,core,Parque Estadual Serra dos Bugios,BA
+ZON-000020,0001-019,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000021,0001-020,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000022,0001-021,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000023,0001-022,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000024,0001-023,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000025,0001-024,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000026,0001-025,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000027,0001-026,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000028,0001-027,core,Parque Estadual Serra dos Bugios,BA
+ZON-000029,0001-028,core,Parque Estadual Serra dos Bugios,BA
+ZON-000030,0001-029,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000031,0001-030,core,Parque Estadual Serra dos Bugios,BA
+ZON-000032,0001-031,core,Parque Estadual Serra dos Bugios,BA
+ZON-000033,0001-032,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000034,0001-033,core,Parque Estadual Serra dos Bugios,BA
+ZON-000035,0001-034,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000036,0001-035,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000037,0001-036,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000038,0001-037,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000039,0001-038,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000040,0001-039,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000041,0001-040,core,Parque Estadual Serra dos Bugios,BA
+ZON-000042,0001-041,core,Parque Estadual Serra dos Bugios,BA
+ZON-000043,0001-042,core,Parque Estadual Serra dos Bugios,BA
+ZON-000044,0001-043,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000045,0001-044,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000046,0001-045,core,Parque Estadual Serra dos Bugios,BA
+ZON-000047,0001-046,core,Parque Estadual Serra dos Bugios,BA
+ZON-000048,0001-047,core,Parque Estadual Serra dos Bugios,BA
+ZON-000049,0001-048,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000050,0001-049,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000051,0001-050,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000052,0001-051,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000053,0001-052,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000054,0001-053,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000055,0001-054,core,Parque Estadual Serra dos Bugios,BA
+ZON-000056,0001-055,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000057,0001-056,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000058,0001-057,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000059,0001-058,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000060,0001-059,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000061,0001-060,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000062,0001-061,core,Parque Estadual Serra dos Bugios,BA
+ZON-000063,0001-062,core,Parque Estadual Serra dos Bugios,BA
+ZON-000064,0001-063,core,Parque Estadual Serra dos Bugios,BA
+ZON-000065,0001-064,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000066,0001-065,core,Parque Estadual Serra dos Bugios,BA
+ZON-000067,0001-066,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000068,0001-067,core,Parque Estadual Serra dos Bugios,BA
+ZON-000069,0001-068,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000070,0001-069,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000071,0001-070,core,Parque Estadual Serra dos Bugios,BA
+ZON-000072,0001-071,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000073,0001-072,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000074,0001-073,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000075,0001-074,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000076,0001-075,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000077,0001-076,core,Parque Estadual Serra dos Bugios,BA
+ZON-000078,0001-077,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000079,0001-078,core,Parque Estadual Serra dos Bugios,BA
+ZON-000080,0001-079,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000081,0001-080,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000082,0001-081,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000083,0001-082,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000084,0001-083,core,Parque Estadual Serra dos Bugios,BA
+ZON-000085,0001-084,core,Parque Estadual Serra dos Bugios,BA
+ZON-000086,0001-085,core,Parque Estadual Serra dos Bugios,BA
+ZON-000087,0001-086,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000088,0001-087,core,Parque Estadual Serra dos Bugios,BA
+ZON-000089,0001-088,core,Parque Estadual Serra dos Bugios,BA
+ZON-000090,0001-089,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000091,0001-090,core,Parque Estadual Serra dos Bugios,BA
+ZON-000092,0001-091,core,Parque Estadual Serra dos Bugios,BA
+ZON-000093,0001-092,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000094,0001-093,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000095,0001-094,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000096,0001-095,core,Parque Estadual Serra dos Bugios,BA
+ZON-000097,0001-096,core,Parque Estadual Serra dos Bugios,BA
+ZON-000098,0001-097,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000099,0001-098,core,Parque Estadual Serra dos Bugios,BA
+ZON-000100,0001-099,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000101,0001-100,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000102,0001-101,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000103,0001-102,core,Parque Estadual Serra dos Bugios,BA
+ZON-000104,0001-103,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000105,0001-104,core,Parque Estadual Serra dos Bugios,BA
+ZON-000106,0001-105,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000107,0001-106,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000108,0001-107,core,Parque Estadual Serra dos Bugios,BA
+ZON-000109,0001-108,core,Parque Estadual Serra dos Bugios,BA
+ZON-000110,0001-109,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000111,0001-110,core,Parque Estadual Serra dos Bugios,BA
+ZON-000112,0001-111,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000113,0001-112,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000114,0001-113,core,Parque Estadual Serra dos Bugios,BA
+ZON-000115,0001-114,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000116,0001-115,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000117,0001-116,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000118,0001-117,core,Parque Estadual Serra dos Bugios,BA
+ZON-000119,0001-118,core,Parque Estadual Serra dos Bugios,BA
+ZON-000120,0001-119,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000121,0001-120,core,Parque Estadual Serra dos Bugios,BA
+ZON-000122,0001-121,core,Parque Estadual Serra dos Bugios,BA
+ZON-000123,0001-122,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000124,0001-123,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000125,0001-124,core,Parque Estadual Serra dos Bugios,BA
+ZON-000126,0001-125,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000127,0001-126,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000128,0001-127,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000129,0001-128,core,Parque Estadual Serra dos Bugios,BA
+ZON-000130,0001-129,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000131,0001-130,core,Parque Estadual Serra dos Bugios,BA
+ZON-000132,0001-131,core,Parque Estadual Serra dos Bugios,BA
+ZON-000133,0001-132,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000134,0001-133,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000135,0001-134,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000136,0001-135,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000137,0001-136,core,Parque Estadual Serra dos Bugios,BA
+ZON-000138,0001-137,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000139,0001-138,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000140,0001-139,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000141,0001-140,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000142,0001-141,core,Parque Estadual Serra dos Bugios,BA
+ZON-000143,0001-142,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000144,0001-143,core,Parque Estadual Serra dos Bugios,BA
+ZON-000145,0001-144,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000146,0001-145,core,Parque Estadual Serra dos Bugios,BA
+ZON-000147,0001-146,core,Parque Estadual Serra dos Bugios,BA
+ZON-000148,0001-147,core,Parque Estadual Serra dos Bugios,BA
+ZON-000149,0001-148,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000150,0001-149,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000151,0001-150,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000152,0001-151,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000153,0001-152,core,Parque Estadual Serra dos Bugios,BA
+ZON-000154,0001-153,core,Parque Estadual Serra dos Bugios,BA
+ZON-000155,0001-154,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000156,0001-155,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000157,0001-156,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000158,0001-157,core,Parque Estadual Serra dos Bugios,BA
+ZON-000159,0001-158,restoration,Parque Estadual Serra dos Bugios,BA
+ZON-000160,0001-159,core,Parque Estadual Serra dos Bugios,BA
+ZON-000161,0001-160,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000162,0001-161,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000163,0001-162,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000164,0001-163,core,Parque Estadual Serra dos Bugios,BA
+ZON-000165,0001-164,buffer,Parque Estadual Serra dos Bugios,BA
+ZON-000166,0001-165,sustainable_use,Parque Estadual Serra dos Bugios,BA
+ZON-000167,0001-166,core,Parque Estadual Serra dos Bugios,BA
+ZON-000168,0001-167,riparian,Parque Estadual Serra dos Bugios,BA
+ZON-000169,0001-168,core,Parque Estadual Serra dos Bugios,BA
+ZON-000170,0001-169,core,Parque Estadual Serra dos Bugios,BA
+ZON-000171,0002-170,buffer,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000172,0002-171,buffer,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000173,0002-172,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000174,0002-173,restoration,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000175,0002-174,riparian,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000176,0002-175,restoration,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000177,0002-176,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000178,0002-177,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000179,0002-178,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000180,0002-179,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000181,0002-180,buffer,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000182,0002-181,core,Estação Ecológica Cachoeira do Muriqui,BA
+ZON-000183,0003-182,restoration,Estação Ecológica Vale da Juçara,BA
+ZON-000184,0003-183,restoration,Estação Ecológica Vale da Juçara,BA
+ZON-000185,0003-184,core,Estação Ecológica Vale da Juçara,BA
+ZON-000186,0003-185,sustainable_use,Estação Ecológica Vale da Juçara,BA
+ZON-000187,0003-186,core,Estação Ecológica Vale da Juçara,BA
+ZON-000188,0003-187,riparian,Estação Ecológica Vale da Juçara,BA
+ZON-000189,0003-188,buffer,Estação Ecológica Vale da Juçara,BA
+ZON-000190,0003-189,buffer,Estação Ecológica Vale da Juçara,BA
+ZON-000191,0003-190,core,Estação Ecológica Vale da Juçara,BA
+ZON-000192,0003-191,buffer,Estação Ecológica Vale da Juçara,BA
+ZON-000193,0003-192,core,Estação Ecológica Vale da Juçara,BA
+ZON-000194,0003-193,sustainable_use,Estação Ecológica Vale da Juçara,BA
+ZON-000195,0003-194,buffer,Estação Ecológica Vale da Juçara,BA
+ZON-000196,0003-195,core,Estação Ecológica Vale da Juçara,BA
+ZON-000197,0004-196,buffer,Estação Ecológica Morro do Macuco,BA
+ZON-000198,0004-197,restoration,Estação Ecológica Morro do Macuco,BA
+ZON-000199,0004-198,core,Estação Ecológica Morro do Macuco,BA
+ZON-000200,0005-199,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000201,0005-200,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000202,0005-201,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000203,0005-202,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000204,0005-203,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000205,0005-204,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000206,0005-205,restoration,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000207,0005-206,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000208,0005-207,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000209,0005-208,restoration,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000210,0005-209,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000211,0005-210,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000212,0005-211,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000213,0005-212,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000214,0005-213,core,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000215,0005-214,restoration,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000216,0005-215,buffer,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000217,0005-216,sustainable_use,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000218,0005-217,sustainable_use,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000219,0005-218,buffer,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000220,0005-219,riparian,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000221,0005-220,riparian,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000222,0005-221,sustainable_use,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000223,0005-222,riparian,Estação Ecológica Serra do Caxinguelê,BA
+ZON-000224,0006-223,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000225,0006-224,restoration,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000226,0006-225,riparian,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000227,0006-226,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000228,0006-227,restoration,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000229,0006-228,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000230,0006-229,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000231,0006-230,restoration,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000232,0006-231,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000233,0006-232,buffer,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000234,0006-233,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000235,0006-234,riparian,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000236,0006-235,core,Estação Ecológica Mata do Sabiá-Cinza,BA
+ZON-000237,0007-236,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000238,0007-237,restoration,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000239,0007-238,buffer,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000240,0007-239,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000241,0007-240,riparian,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000242,0007-241,restoration,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000243,0007-242,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000244,0007-243,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000245,0007-244,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000246,0007-245,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000247,0007-246,sustainable_use,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000248,0007-247,buffer,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000249,0007-248,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000250,0007-249,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000251,0007-250,buffer,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000252,0007-251,riparian,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000253,0007-252,buffer,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000254,0007-253,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000255,0007-254,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000256,0007-255,core,Estação Ecológica Restinga das Tartarugas,BA
+ZON-000257,0008-256,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000258,0008-257,riparian,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000259,0008-258,sustainable_use,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000260,0008-259,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000261,0008-260,restoration,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000262,0008-261,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000263,0008-262,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000264,0008-263,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000265,0008-264,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000266,0008-265,restoration,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000267,0008-266,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000268,0008-267,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000269,0008-268,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000270,0008-269,core,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000271,0008-270,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000272,0008-271,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000273,0008-272,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000274,0008-273,buffer,Reserva Biológica Serra do Pau-Brasil,BA
+ZON-000275,0009-274,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000276,0009-275,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000277,0009-276,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000278,0009-277,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000279,0009-278,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000280,0009-279,riparian,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000281,0009-280,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000282,0009-281,sustainable_use,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000283,0009-282,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000284,0009-283,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000285,0009-284,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000286,0009-285,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000287,0009-286,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000288,0009-287,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000289,0009-288,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000290,0009-289,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000291,0009-290,riparian,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000292,0009-291,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000293,0009-292,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000294,0009-293,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000295,0009-294,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000296,0009-295,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000297,0009-296,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000298,0009-297,riparian,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000299,0009-298,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000300,0009-299,riparian,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000301,0009-300,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000302,0009-301,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000303,0009-302,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000304,0009-303,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000305,0009-304,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000306,0009-305,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000307,0009-306,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000308,0009-307,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000309,0009-308,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000310,0009-309,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000311,0009-310,riparian,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000312,0009-311,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000313,0009-312,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000314,0009-313,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000315,0009-314,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000316,0009-315,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000317,0009-316,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000318,0009-317,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000319,0009-318,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000320,0009-319,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000321,0009-320,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000322,0009-321,core,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000323,0009-322,restoration,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000324,0009-323,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000325,0009-324,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000326,0009-325,buffer,Refúgio de Vida Silvestre Vale do Inhambu,ES
+ZON-000327,0010-326,restoration,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000328,0010-327,core,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000329,0010-328,restoration,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000330,0010-329,restoration,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000331,0010-330,core,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000332,0010-331,core,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000333,0010-332,buffer,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000334,0010-333,core,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000335,0010-334,core,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000336,0010-335,buffer,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000337,0010-336,riparian,Reserva Biológica Rio das Antas Azuis,ES
+ZON-000338,0011-337,riparian,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000339,0011-338,restoration,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000340,0011-339,riparian,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000341,0011-340,restoration,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000342,0011-341,restoration,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000343,0011-342,buffer,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000344,0011-343,restoration,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000345,0011-344,restoration,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000346,0011-345,sustainable_use,Reserva Biológica Rio do Jacu Verde,ES
+ZON-000347,0012-346,buffer,Parque Nacional Pico das Neblinas Frias,ES
+ZON-000348,0012-347,core,Parque Nacional Pico das Neblinas Frias,ES
+ZON-000349,0012-348,sustainable_use,Parque Nacional Pico das Neblinas Frias,ES
+ZON-000350,0013-349,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000351,0013-350,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000352,0013-351,restoration,Estação Ecológica Serra Fina do Leste,ES
+ZON-000353,0013-352,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000354,0013-353,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000355,0013-354,sustainable_use,Estação Ecológica Serra Fina do Leste,ES
+ZON-000356,0013-355,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000357,0013-356,buffer,Estação Ecológica Serra Fina do Leste,ES
+ZON-000358,0013-357,buffer,Estação Ecológica Serra Fina do Leste,ES
+ZON-000359,0013-358,buffer,Estação Ecológica Serra Fina do Leste,ES
+ZON-000360,0013-359,buffer,Estação Ecológica Serra Fina do Leste,ES
+ZON-000361,0013-360,riparian,Estação Ecológica Serra Fina do Leste,ES
+ZON-000362,0013-361,restoration,Estação Ecológica Serra Fina do Leste,ES
+ZON-000363,0013-362,buffer,Estação Ecológica Serra Fina do Leste,ES
+ZON-000364,0013-363,core,Estação Ecológica Serra Fina do Leste,ES
+ZON-000365,0013-364,sustainable_use,Estação Ecológica Serra Fina do Leste,ES
+ZON-000366,0014-365,core,RPPN Vale do Jequitibá,ES
+ZON-000367,0014-366,buffer,RPPN Vale do Jequitibá,ES
+ZON-000368,0014-367,buffer,RPPN Vale do Jequitibá,ES
+ZON-000369,0014-368,core,RPPN Vale do Jequitibá,ES
+ZON-000370,0014-369,sustainable_use,RPPN Vale do Jequitibá,ES
+ZON-000371,0015-370,core,Estação Ecológica Serra da Onça Parda,MG
+ZON-000372,0015-371,buffer,Estação Ecológica Serra da Onça Parda,MG
+ZON-000373,0015-372,sustainable_use,Estação Ecológica Serra da Onça Parda,MG
+ZON-000374,0016-373,core,Refúgio de Vida Silvestre Mata das Orquídeas Raras,MG
+ZON-000375,0016-374,riparian,Refúgio de Vida Silvestre Mata das Orquídeas Raras,MG
+ZON-000376,0016-375,buffer,Refúgio de Vida Silvestre Mata das Orquídeas Raras,MG
+ZON-000377,0016-376,riparian,Refúgio de Vida Silvestre Mata das Orquídeas Raras,MG
+ZON-000378,0017-377,buffer,RPPN Rio das Lontras,MG
+ZON-000379,0017-378,buffer,RPPN Rio das Lontras,MG
+ZON-000380,0017-379,buffer,RPPN Rio das Lontras,MG
+ZON-000381,0017-380,restoration,RPPN Rio das Lontras,MG
+ZON-000382,0017-381,riparian,RPPN Rio das Lontras,MG
+ZON-000383,0017-382,buffer,RPPN Rio das Lontras,MG
+ZON-000384,0017-383,core,RPPN Rio das Lontras,MG
+ZON-000385,0017-384,core,RPPN Rio das Lontras,MG
+ZON-000386,0017-385,buffer,RPPN Rio das Lontras,MG
+ZON-000387,0017-386,restoration,RPPN Rio das Lontras,MG
+ZON-000388,0017-387,core,RPPN Rio das Lontras,MG
+ZON-000389,0017-388,buffer,RPPN Rio das Lontras,MG
+ZON-000390,0017-389,buffer,RPPN Rio das Lontras,MG
+ZON-000391,0017-390,buffer,RPPN Rio das Lontras,MG
+ZON-000392,0017-391,core,RPPN Rio das Lontras,MG
+ZON-000393,0017-392,riparian,RPPN Rio das Lontras,MG
+ZON-000394,0017-393,riparian,RPPN Rio das Lontras,MG
+ZON-000395,0017-394,sustainable_use,RPPN Rio das Lontras,MG
+ZON-000396,0017-395,buffer,RPPN Rio das Lontras,MG
+ZON-000397,0017-396,riparian,RPPN Rio das Lontras,MG
+ZON-000398,0017-397,buffer,RPPN Rio das Lontras,MG
+ZON-000399,0017-398,riparian,RPPN Rio das Lontras,MG
+ZON-000400,0017-399,riparian,RPPN Rio das Lontras,MG
+ZON-000401,0018-400,restoration,Estação Ecológica Mata do Tiê-Sangue,MG
+ZON-000402,0018-401,core,Estação Ecológica Mata do Tiê-Sangue,MG
+ZON-000403,0018-402,buffer,Estação Ecológica Mata do Tiê-Sangue,MG
+ZON-000404,0018-403,buffer,Estação Ecológica Mata do Tiê-Sangue,MG
+ZON-000405,0019-404,core,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000406,0019-405,core,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000407,0019-406,sustainable_use,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000408,0019-407,buffer,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000409,0019-408,sustainable_use,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000410,0019-409,core,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000411,0019-410,core,Reserva Biológica Ilha das Garças Brancas,MG
+ZON-000412,0020-411,buffer,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000413,0020-412,restoration,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000414,0020-413,sustainable_use,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000415,0020-414,core,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000416,0020-415,core,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000417,0020-416,core,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000418,0020-417,restoration,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000419,0020-418,riparian,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000420,0020-419,core,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000421,0020-420,sustainable_use,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000422,0020-421,core,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000423,0020-422,buffer,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000424,0020-423,buffer,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000425,0020-424,sustainable_use,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000426,0020-425,riparian,Parque Nacional Serra do Mico Dourado,RJ
+ZON-000427,0021-426,core,Estação Ecológica Vale do Palmito,RJ
+ZON-000428,0021-427,riparian,Estação Ecológica Vale do Palmito,RJ
+ZON-000429,0021-428,restoration,Estação Ecológica Vale do Palmito,RJ
+ZON-000430,0021-429,buffer,Estação Ecológica Vale do Palmito,RJ
+ZON-000431,0022-430,core,Refúgio de Vida Silvestre Rio da Paca,RJ
+ZON-000432,0022-431,core,Refúgio de Vida Silvestre Rio da Paca,RJ
+ZON-000433,0022-432,core,Refúgio de Vida Silvestre Rio da Paca,RJ
+ZON-000434,0022-433,restoration,Refúgio de Vida Silvestre Rio da Paca,RJ
+ZON-000435,0023-434,core,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000436,0023-435,core,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000437,0023-436,buffer,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000438,0023-437,core,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000439,0023-438,core,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000440,0023-439,riparian,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000441,0023-440,core,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000442,0023-441,restoration,Área de Proteção Ambiental Pico do Tangará,RJ
+ZON-000443,0024-442,buffer,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000444,0024-443,core,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000445,0024-444,restoration,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000446,0024-445,core,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000447,0024-446,riparian,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000448,0024-447,core,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000449,0024-448,core,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000450,0024-449,buffer,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000451,0024-450,core,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000452,0024-451,riparian,Área de Proteção Ambiental Morro do Gavião Real,RJ
+ZON-000453,0025-452,riparian,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000454,0025-453,buffer,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000455,0025-454,core,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000456,0025-455,buffer,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000457,0025-456,restoration,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000458,0025-457,buffer,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000459,0025-458,buffer,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000460,0025-459,sustainable_use,Área de Proteção Ambiental Lagoa do Socó,RJ
+ZON-000461,0026-460,riparian,Parque Nacional Mata do Uirapuru,RJ
+ZON-000462,0026-461,core,Parque Nacional Mata do Uirapuru,RJ
+ZON-000463,0026-462,sustainable_use,Parque Nacional Mata do Uirapuru,RJ
+ZON-000464,0026-463,buffer,Parque Nacional Mata do Uirapuru,RJ
+ZON-000465,0026-464,buffer,Parque Nacional Mata do Uirapuru,RJ
+ZON-000466,0026-465,buffer,Parque Nacional Mata do Uirapuru,RJ
+ZON-000467,0026-466,sustainable_use,Parque Nacional Mata do Uirapuru,RJ
+ZON-000468,0026-467,core,Parque Nacional Mata do Uirapuru,RJ
+ZON-000469,0026-468,core,Parque Nacional Mata do Uirapuru,RJ
+ZON-000470,0026-469,core,Parque Nacional Mata do Uirapuru,RJ
+ZON-000471,0026-470,restoration,Parque Nacional Mata do Uirapuru,RJ
+ZON-000472,0027-471,core,Estação Ecológica Morro das Bromélias,RJ
+ZON-000473,0027-472,core,Estação Ecológica Morro das Bromélias,RJ
+ZON-000474,0027-473,restoration,Estação Ecológica Morro das Bromélias,RJ
+ZON-000475,0027-474,core,Estação Ecológica Morro das Bromélias,RJ
+ZON-000476,0027-475,core,Estação Ecológica Morro das Bromélias,RJ
+ZON-000477,0027-476,restoration,Estação Ecológica Morro das Bromélias,RJ
+ZON-000478,0028-477,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000479,0028-478,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000480,0028-479,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000481,0028-480,buffer,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000482,0028-481,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000483,0028-482,buffer,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000484,0028-483,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000485,0028-484,sustainable_use,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000486,0028-485,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000487,0028-486,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000488,0028-487,riparian,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000489,0028-488,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000490,0028-489,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000491,0028-490,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000492,0028-491,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000493,0028-492,sustainable_use,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000494,0028-493,buffer,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000495,0028-494,sustainable_use,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000496,0028-495,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000497,0028-496,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000498,0028-497,restoration,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000499,0028-498,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000500,0028-499,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000501,0028-500,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000502,0028-501,riparian,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000503,0028-502,riparian,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000504,0028-503,core,Estação Ecológica Vale das Araucárias Altas,SP
+ZON-000505,0029-504,sustainable_use,RPPN Rio Preto do Sul,SP
+ZON-000506,0029-505,buffer,RPPN Rio Preto do Sul,SP
+ZON-000507,0029-506,riparian,RPPN Rio Preto do Sul,SP
+ZON-000508,0029-507,restoration,RPPN Rio Preto do Sul,SP
+ZON-000509,0029-508,buffer,RPPN Rio Preto do Sul,SP
+ZON-000510,0029-509,riparian,RPPN Rio Preto do Sul,SP
+ZON-000511,0029-510,buffer,RPPN Rio Preto do Sul,SP
+ZON-000512,0030-511,sustainable_use,RPPN Baía dos Botos,SP
+ZON-000513,0030-512,buffer,RPPN Baía dos Botos,SP
+ZON-000514,0030-513,riparian,RPPN Baía dos Botos,SP
+ZON-000515,0030-514,restoration,RPPN Baía dos Botos,SP
+ZON-000516,0030-515,core,RPPN Baía dos Botos,SP
+ZON-000517,0030-516,buffer,RPPN Baía dos Botos,SP
+ZON-000518,0030-517,core,RPPN Baía dos Botos,SP
+ZON-000519,0030-518,core,RPPN Baía dos Botos,SP
+ZON-000520,0030-519,riparian,RPPN Baía dos Botos,SP
+ZON-000521,0030-520,sustainable_use,RPPN Baía dos Botos,SP
+ZON-000522,0030-521,core,RPPN Baía dos Botos,SP
+ZON-000523,0030-522,buffer,RPPN Baía dos Botos,SP
+ZON-000524,0030-523,core,RPPN Baía dos Botos,SP
+ZON-000525,0030-524,core,RPPN Baía dos Botos,SP
+ZON-000526,0031-525,core,Parque Estadual Serra dos Bugios 2,SP
+ZON-000527,0031-526,buffer,Parque Estadual Serra dos Bugios 2,SP
+ZON-000528,0031-527,core,Parque Estadual Serra dos Bugios 2,SP
+ZON-000529,0031-528,core,Parque Estadual Serra dos Bugios 2,SP
+ZON-000530,0031-529,restoration,Parque Estadual Serra dos Bugios 2,SP
+ZON-000531,0031-530,sustainable_use,Parque Estadual Serra dos Bugios 2,SP
+ZON-000532,0031-531,riparian,Parque Estadual Serra dos Bugios 2,SP
+ZON-000533,0031-532,buffer,Parque Estadual Serra dos Bugios 2,SP
+ZON-000534,0031-533,core,Parque Estadual Serra dos Bugios 2,SP
+ZON-000535,0031-534,restoration,Parque Estadual Serra dos Bugios 2,SP
+ZON-000536,0031-535,restoration,Parque Estadual Serra dos Bugios 2,SP
+ZON-000537,0031-536,riparian,Parque Estadual Serra dos Bugios 2,SP
+ZON-000538,0032-537,core,RPPN Cachoeira do Muriqui,SP
+ZON-000539,0032-538,riparian,RPPN Cachoeira do Muriqui,SP
+ZON-000540,0032-539,core,RPPN Cachoeira do Muriqui,SP
+ZON-000541,0032-540,buffer,RPPN Cachoeira do Muriqui,SP
+ZON-000542,0032-541,riparian,RPPN Cachoeira do Muriqui,SP
+ZON-000543,0033-542,core,Reserva Biológica Vale da Juçara,SP
+ZON-000544,0033-543,riparian,Reserva Biológica Vale da Juçara,SP
+ZON-000545,0033-544,core,Reserva Biológica Vale da Juçara,SP
+ZON-000546,0033-545,buffer,Reserva Biológica Vale da Juçara,SP
+ZON-000547,0033-546,core,Reserva Biológica Vale da Juçara,SP
+ZON-000548,0033-547,core,Reserva Biológica Vale da Juçara,SP
+ZON-000549,0033-548,riparian,Reserva Biológica Vale da Juçara,SP
+ZON-000550,0033-549,sustainable_use,Reserva Biológica Vale da Juçara,SP
+ZON-000551,0033-550,riparian,Reserva Biológica Vale da Juçara,SP
+ZON-000552,0033-551,restoration,Reserva Biológica Vale da Juçara,SP
+ZON-000553,0033-552,core,Reserva Biológica Vale da Juçara,SP
+ZON-000554,0033-553,core,Reserva Biológica Vale da Juçara,SP
+ZON-000555,0033-554,restoration,Reserva Biológica Vale da Juçara,SP
+ZON-000556,0034-555,restoration,Parque Estadual Morro do Macuco,SP
+ZON-000557,0034-556,core,Parque Estadual Morro do Macuco,SP
+ZON-000558,0034-557,buffer,Parque Estadual Morro do Macuco,SP
+ZON-000559,0034-558,restoration,Parque Estadual Morro do Macuco,SP
+ZON-000560,0034-559,riparian,Parque Estadual Morro do Macuco,SP
+ZON-000561,0034-560,core,Parque Estadual Morro do Macuco,SP
+ZON-000562,0034-561,core,Parque Estadual Morro do Macuco,SP
+ZON-000563,0034-562,riparian,Parque Estadual Morro do Macuco,SP
+ZON-000564,0035-563,buffer,Reserva Biológica Serra do Caxinguelê,SP
+ZON-000565,0035-564,buffer,Reserva Biológica Serra do Caxinguelê,SP
+ZON-000566,0035-565,riparian,Reserva Biológica Serra do Caxinguelê,SP
+ZON-000567,0035-566,riparian,Reserva Biológica Serra do Caxinguelê,SP
+ZON-000568,0035-567,core,Reserva Biológica Serra do Caxinguelê,SP
+ZON-000569,0036-568,restoration,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000570,0036-569,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000571,0036-570,sustainable_use,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000572,0036-571,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000573,0036-572,sustainable_use,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000574,0036-573,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000575,0036-574,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000576,0036-575,restoration,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000577,0036-576,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000578,0036-577,sustainable_use,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000579,0036-578,core,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000580,0036-579,restoration,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000581,0036-580,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000582,0036-581,buffer,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000583,0036-582,sustainable_use,Refúgio de Vida Silvestre Mata do Sabiá-Cinza,SP
+ZON-000584,0037-583,buffer,Parque Estadual Restinga das Tartarugas,SP
+ZON-000585,0037-584,core,Parque Estadual Restinga das Tartarugas,SP
+ZON-000586,0037-585,core,Parque Estadual Restinga das Tartarugas,SP
+ZON-000587,0037-586,core,Parque Estadual Restinga das Tartarugas,SP
+ZON-000588,0037-587,core,Parque Estadual Restinga das Tartarugas,SP
+ZON-000589,0038-588,riparian,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000590,0038-589,core,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000591,0038-590,buffer,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000592,0038-591,riparian,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000593,0038-592,restoration,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000594,0038-593,core,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000595,0038-594,buffer,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000596,0038-595,sustainable_use,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000597,0038-596,buffer,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000598,0038-597,core,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000599,0038-598,buffer,Área de Proteção Ambiental Serra do Pau-Brasil,SP
+ZON-000600,0038-599,buffer,Área de Proteção Ambiental Serra do Pau-Brasil,SP

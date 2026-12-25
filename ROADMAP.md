@@ -33,6 +33,7 @@ Value: an agent answers BioGuardia questions from at least five governed metrics
 | [GMM-30](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/30) | A zone code can stand for two zones | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-31](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/31) | An answer can name a day its values do not have yet, while Gold builds | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-33](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/33) | One value over a whole time range | metric-tools | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
+| [GMM-37](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/37) | Trino tests have fixed dates of an older Gold | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Med/- | Sm/- | Planned |
 
 ## Delivered
 
