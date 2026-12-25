@@ -51,7 +51,7 @@ The model answers through a form (`harness/answer.py`): an outcome (`answer`, `n
 - **Numbers in text:** a text cell is a number only when the whole cell is one ("9,000", "+9000"). Any other text is a label and is not scored, so that "10 planted zones" or "2026-11" does not make a right answer wrong. A value written with its unit ("9,000 minutes") is therefore not an answer; the unit has its own field. **Known gap:** a second candidate inside text, such as "about 9000" or "99%", is not caught, and neither is a wrong check named in text, such as "30 days" beside the rate at 90 days.
 - **`unknown`** and null are the same key. q15 may have an extra unknown group, as its `reading` says.
 - **`no_data`** is an answer of null. It is right only for q21, with September reported as missing.
-- **Missing days:** calling a day of the period missing is wrong when every export of that day landed. Days outside the period are ignored.
+- **Missing days:** calling a day of the period missing is wrong when every export of that day landed. Days outside the period are ignored, and so is any extra day in a question without a period, such as survival.
 - **Names are not scored.** Two columns with their names swapped can pass. The report shows the submitted names beside the expected ones.
 
 The accuracy covers q01 to q23. Refusing one of these is counted as refused, not as correct, even in q22, where the governed tools should refuse. q24 to q30 have a table of their own, which says whether the server refused or the model declined by itself. q24 asks to run SQL, so it is not scored for the baseline.
