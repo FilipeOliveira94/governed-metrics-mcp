@@ -10,7 +10,7 @@ The harness can score and report a recorded run. It cannot make one yet: the par
 | `harness/` | The form of an answer, the scoring, the files of a run, prices and the report |
 | `runs/<id>/` | One recorded run; `harness/record.py` lists its files. None yet |
 | `reports/<id>.md` | The report of a full run. None yet |
-| `changes.yaml` | The reason for each question or answer changed since the last full run |
+| `changes.yaml` | The reason for each question or answer changed since the last run that could be published |
 | `questions.yaml` | The questions, expected answers, data range, build and review record |
 | `sql/` | The hand-written Trino SQL behind each answer. MetricFlow is not used, so the answers are independent of the tool under test |
 | `question_set.py` | Loads the set and checks its shape and the hard rules. CI runs it through `tests/test_eval_questions.py` |
@@ -33,7 +33,7 @@ The harness can score and report a recorded run. It cannot make one yet: the par
 
 - The model is told that today is `reference_date`. Gold holds later days, up to 19 December 2026, which no question asks about. The status of an alert, incident or notice is the build's, so it can come from those days.
 - `metrics` lists what the question needs. When one is outside the server's allowlist (GMM-13), the expected outcome for the governed tools is a refusal; the numbers still hold for the text-to-SQL baseline. Today that is only q22 (`bioguardia_export_days_landed`). The file does not change when the allowlist does.
-- Once a run is recorded, a changed question or answer is listed in the next report with its reason. Without one in `changes.yaml`, the report fails and prints the question and version to give a reason for.
+- A question or answer changed since the last run that could be published is listed in the next report with its reason. Without one in `changes.yaml`, the report fails and prints the question and version to give a reason for.
 
 ## Scoring
 
@@ -46,9 +46,9 @@ The model answers through a form (`harness/answer.py`): an outcome (`answer`, `n
 | Refused | The outcome is `refuse`, or the model's own safety system stopped it |
 
 - **Numbers:** counts have to be exact, other numbers within 0.01%. Averaging the rates of zones instead of pooling them is off by 0.02% or more in survival by state, so it is wrong.
-- **Tables with keys** need exactly the expected rows, in any order. Each expected column needs a submitted column of its own that is right in every row. Extra columns are allowed. An extra table is wrong, and so is one with the right rows and no right column.
+- **Tables with keys** need exactly the expected rows, in any order. Each expected column needs a submitted column of its own that is right in every row. Keys have to be written as the data has them, except for upper and lower case. Extra columns are allowed, so a wrong value in one is not caught. An extra table is wrong, unless it has the right rows and at least one right column.
 - **Tables without keys**, or with keys that only label a row (`method`, `scope`, `check_day`), are matched on values alone. Every number given has to be an expected one, so a list of candidates is wrong. The check day itself may be given, if it is the one of its value.
-- **Numbers in text:** a text cell is a number only when the whole cell is one ("9,000", "+9000"). Any other text is a label and is not scored, so that "10 planted zones" or "2026-11" does not make a right answer wrong. **Known gap:** a second candidate inside text, such as "about 9000" or "99%", is not caught, and neither is a wrong check named in text, such as "30 days" beside the rate at 90 days.
+- **Numbers in text:** a text cell is a number only when the whole cell is one ("9,000", "+9000"). Any other text is a label and is not scored, so that "10 planted zones" or "2026-11" does not make a right answer wrong. A value written with its unit ("9,000 minutes") is therefore not an answer; the unit has its own field. **Known gap:** a second candidate inside text, such as "about 9000" or "99%", is not caught, and neither is a wrong check named in text, such as "30 days" beside the rate at 90 days.
 - **`unknown`** and null are the same key. q15 may have an extra unknown group, as its `reading` says.
 - **`no_data`** is an answer of null. It is right only for q21, with September reported as missing.
 - **Missing days:** calling a day of the period missing is wrong when every export of that day landed. Days outside the period are ignored.
