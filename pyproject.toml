@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
+    "pyyaml==6.0.5",
     "ruff==0.17.8",
 ]
 
@@ -37,11 +38,12 @@ select = ["E", "F", "W", "I", "B", "UP", "S"]
 "tests/**" = ["S101"]
 # Fixture DDL and reference SQL are built from module constants; no outside value reaches them.
 "tests/fixtures/*.py" = ["S101", "S608"]
+"tests/test_eval_questions.py" = ["S101", "S608"]
 # Statements the relation check reads; nothing runs them.
 "tests/test_gold_only.py" = ["S101", "S608"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "evals"]
 addopts = "--strict-markers -m 'not integration'"
 markers = ["integration: needs the ODP Compose stack; never runs in CI"]
