@@ -1,8 +1,8 @@
 """GMM-9: the server's own time and scan limits stop queries on the real Trino.
 
-Runs as the read-only `governed-metrics-mcp` user against the BioGuardia Gold of the ODP Compose
-stack, October 2026 (the ODP-175 volumes). Never runs in CI. It takes about a minute, because one
-test waits for the 30 s limit.
+Runs as the read-only `governed-metrics-mcp` user against the BioGuardia Gold of the ODP-187
+history (`fixtures/history.py`). Never runs in CI. It takes about a minute, because one test waits
+for the 30 s limit.
 
 Run: `uv run pytest -m integration -s tests/integration/test_limits_trino.py`
 """
@@ -16,6 +16,7 @@ import time
 
 import pytest
 import trino
+from fixtures.history import LAST_EXPORT, NO_VALUES, has_values
 from fixtures.published import write_published
 from fixtures.query import metric_only
 
@@ -34,13 +35,13 @@ pytestmark = pytest.mark.integration
 SECRETS_DIR = pathlib.Path(
     os.environ.get("GMM_TRINO_SECRETS_DIR", "~/.config/odp/trino/governed-metrics-mcp")
 ).expanduser()
-LAST_EXPORT = dt.date(2026, 10, 22)
 # The rows of an export can belong to an older period: seedlings planted a year ago, an incident
-# of August. So a metric's widest range starts earlier when its grain allows it.
+# of August. So a metric's widest range starts earlier when its grain allows it. By hour it is the
+# 31 days that a request may cover.
 FIRST_DAYS = {
-    Grain.HOUR: dt.date(2026, 10, 1),
-    Grain.DAY: dt.date(2025, 10, 23),
-    Grain.WEEK: dt.date(2026, 9, 28),
+    Grain.HOUR: dt.date(2026, 11, 19),
+    Grain.DAY: dt.date(2025, 12, 19),
+    Grain.WEEK: dt.date(2026, 10, 26),
     Grain.MONTH: dt.date(2025, 1, 1),
 }
 
@@ -76,7 +77,7 @@ def catalog(tmp_path_factory):
 
 
 def widest(catalog, metric: Metric) -> MetricRequest:
-    """Every row the Gold here holds for the metric, by every dimension."""
+    """Every row this Gold holds for the metric, or as many days as allowed, by every dimension."""
     info = catalog.metrics[metric]
     grain = info.grains[0]
     assert (LAST_EXPORT - FIRST_DAYS[grain]).days < LIMITS.max_days[grain]
@@ -100,15 +101,16 @@ def test_the_widest_request_reads_far_less_than_the_scan_limit(catalog, metric, 
     rows = cursor.fetchall()
 
     print(f"{metric}: {len(rows)} rows, {seen['physicalInputBytes']:,} bytes read")
-    assert rows, "is BioGuardia Gold built for October 2026?"
+    assert has_values(rows), NO_VALUES
     assert 0 < seen["physicalInputBytes"] < LIMITS.max_scan_bytes / 4
 
 
 def test_a_normal_request_is_answered(catalog) -> None:
     context = ServerContext(catalog, Dialect.TRINO, trino_runner(connect))
-    day = dt.date(2026, 10, 2)
+    day = dt.date(2026, 12, 2)
     rows = run_request(context, MetricRequest(Metric.PATROL_MINUTES, Grain.HOUR, day, day)).rows
-    assert 0 < len(rows) <= 24
+    assert has_values(rows), NO_VALUES
+    assert len(rows) <= 24
 
 
 @pytest.mark.parametrize(

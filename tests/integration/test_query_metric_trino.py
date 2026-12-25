@@ -1,9 +1,8 @@
 """GMM-11: an MCP client asks the real server for a metric, and it answers from the real Trino.
 
 Runs `python -m governed_metrics_mcp` as an MCP client would, as the read-only
-`governed-metrics-mcp` user on the BioGuardia Gold of the ODP Compose stack: 1 to 6 October 2026,
-without the 5th (the ODP-201 volumes). The numbers are compared with hand-written SQL. Never runs
-in CI.
+`governed-metrics-mcp` user on the BioGuardia Gold of the ODP-187 history (`fixtures/history.py`).
+The numbers are compared with hand-written SQL. Never runs in CI.
 
 Run: `uv run pytest -m integration -s tests/integration/test_query_metric_trino.py`
 """
@@ -17,6 +16,7 @@ import pathlib
 import sys
 
 import pytest
+from fixtures.history import NO_VALUES, has_values
 from fixtures.published import write_published
 from mcp import Client, StdioServerParameters, stdio_client
 
@@ -31,10 +31,10 @@ PATROLS = f"{GOLD}_operations.mart_bioguardia_patrol_coverage"
 ZONES = f"{GOLD}_shared.dim_bioguardia_zones"
 EXPORT_DAYS = f"{GOLD}_shared.mart_bioguardia_export_days"
 RESERVE = "zone__reserve_name"
-FIRST, LAST = "2026-10-01", "2026-10-06"
-FAILED = "2026-10-05"
+FIRST, LAST = "2026-11-20", "2026-12-19"
+FAILED = ("2026-11-23", "2026-11-25")
 # The newest loaded day is LAST, and the next day's export brings the last evening's hours.
-NOT_YET = "2026-10-07"
+NOT_YET = "2026-12-20"
 ARGUMENTS = {
     "metric": "bioguardia_patrol_minutes",
     "grain": "hour",
@@ -69,7 +69,7 @@ def reserves(query) -> list[str]:
         " GROUP BY 1 HAVING sum(p.patrol_minutes) > 0 ORDER BY 1"
     )
     names = sorted((name for (name,) in rows if name), key=str.isascii)
-    assert len(names) > 1 and not names[0].isascii(), "too few patrols: which Gold is this?"
+    assert len(names) > 1 and not names[0].isascii(), NO_VALUES
     return names[:2]
 
 
@@ -116,6 +116,7 @@ def total(answer: dict) -> float:
 
 def test_the_as_of_day_and_the_gap_are_those_of_the_export_days(ask, query) -> None:
     found = ask()
+    assert has_values(found["rows"]), NO_VALUES
     landed = dict(
         query(
             f"SELECT export_date, drop_landed FROM {EXPORT_DAYS}"  # noqa: S608
@@ -124,11 +125,12 @@ def test_the_as_of_day_and_the_gap_are_those_of_the_export_days(ask, query) -> N
     )
     loaded = sorted(str(day) for day, ok in landed.items() if ok)
 
-    # The failed day still has hours that another day's export brought, so an as-of read from the
+    # A failed day still has hours that another day's export brought, so an as-of read from the
     # metric's rows would call it complete.
-    assert FAILED not in loaded
-    assert any(row[0].startswith(FAILED) for row in found["rows"])
-    assert found["missing_days"] == [{"first": day, "last": day} for day in (FAILED, NOT_YET)]
+    for failed in FAILED:
+        assert failed not in loaded
+        assert any(row[0].startswith(failed) for row in found["rows"])
+    assert found["missing_days"] == [{"first": day, "last": day} for day in (*FAILED, NOT_YET)]
     assert found["as_of"] == LAST
     assert found["newest_day"] == loaded[-1]
     assert found["stale"] is True

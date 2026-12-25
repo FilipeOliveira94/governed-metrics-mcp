@@ -1,9 +1,9 @@
 """GMM-5 P4: MetricFlow's SQL on Trino 484 equals hand-written reference SQL.
 
 Runs as the read-only `governed-metrics-mcp` user on `iceberg_readonly`, against the
-BioGuardia Gold of the ODP Compose stack. Needs the stack with Gold and the time spines
-built; never runs in CI. The password and CA certificate are read from
-`~/.config/odp/trino/governed-metrics-mcp/` here and go nowhere else.
+BioGuardia Gold of the ODP-187 history (`fixtures/history.py`). Never runs in CI.
+The password and CA certificate are read from `~/.config/odp/trino/governed-metrics-mcp/` here and
+go nowhere else.
 
 Run: `uv run pytest -m integration -s tests/integration/test_proof_trino.py`
 """
@@ -16,6 +16,7 @@ import pathlib
 import time
 
 import pytest
+from fixtures.history import CARBON_MONTHS, NO_VALUES, WEEKS, has_values
 from fixtures.proof import (
     GOLD,
     MANIFEST_PATH,
@@ -34,12 +35,12 @@ SECRETS_DIR = pathlib.Path(
 ).expanduser()
 USER = "governed-metrics-mcp"
 
-# Two whole ISO weeks around the days that the ODP-201 Gold holds (2026-10-01 to 10-06).
-START = dt.datetime(2026, 9, 28)
-END = dt.datetime(2026, 10, 11, 23, 59, 59)
-PERIODS = {
-    "semi_additive_period": (dt.datetime(2026, 9, 1), dt.datetime(2026, 10, 31, 23, 59, 59)),
-}
+
+def whole_days(first: dt.date, last: dt.date) -> tuple[dt.datetime, dt.datetime]:
+    return dt.datetime.combine(first, dt.time()), dt.datetime.combine(last, dt.time(23, 59, 59))
+
+
+PERIODS = {"semi_additive_period": whole_days(*CARBON_MONTHS)}
 
 
 @pytest.fixture(scope="module")
@@ -75,7 +76,7 @@ def test_trino_is_484(cursor) -> None:
 
 @pytest.mark.parametrize("query", PROOF_QUERIES, ids=lambda q: q.key)
 def test_trino_results_equal_reference_sql(cursor, compiler, query) -> None:
-    start, end = PERIODS.get(query.key, (START, END))
+    start, end = PERIODS.get(query.key, whole_days(*WEEKS))
     started = time.perf_counter()
     sql = compiler.compile_sql(query.metrics, query.group_by, start, end, Dialect.TRINO)
     compiled = time.perf_counter()
@@ -83,9 +84,7 @@ def test_trino_results_equal_reference_sql(cursor, compiler, query) -> None:
     ran = time.perf_counter()
     expected = fetch_rows(cursor, reference_sql(start, end)[query.key])
 
-    assert any(row[-1] is not None for row in expected), (
-        "the reference returned no values: is BioGuardia Gold built for the period?"
-    )
+    assert has_values(expected), NO_VALUES
     assert_rows_match(query.key, actual, expected)
     # On a pass, counts and timings only; a failure message shows the differing aggregate rows.
     print(
@@ -105,6 +104,6 @@ def test_semi_additive_period_differs_from_a_plain_sum(cursor) -> None:
             FROM {GOLD}.bioguardia_restoration.mart_bioguardia_carbon_stock
             WHERE month_start BETWEEN date '{start.date()}' AND date '{end.date()}'""",  # noqa: S608 (fixed dates)
     )
-    if measured == zones:
-        pytest.skip("no zone has two measured months in this Gold; the DuckDB fixture has them")
+    assert latest_month_total, NO_VALUES
+    assert measured > zones, "no zone has two measured months, so a plain sum would be right too"
     assert latest_month_total < plain_sum * 0.99

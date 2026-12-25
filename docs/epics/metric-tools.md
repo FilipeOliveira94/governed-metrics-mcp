@@ -38,8 +38,9 @@ The MCP tools an agent calls to find, query and explain governed metrics.
 ## Reports
 
 - [v0.0 proof](../proofs/v0.0.md): one governed metric over MCP, on DuckDB and Trino 484.
+- 2026-12-25 (GMM-37, all of `tests/integration/` on Trino 484 with the ODP-187 history, build `20261224T223007Z__bioguardia-history-20261220`): 129 tests passed and none was skipped. Each of the 21 metrics equals its hand-written SQL at every grain, and by each dimension at one grain and at `whole_range`: 328 answers, 69,018 rows, 0.1 to 0.6 s an answer on average per metric. The carbon rule is now proven on Trino: 54 zones have two measured months, and a plain sum gives another number. In a copy with the periods moved to years without data, and without the 10 sample tests, whose days come from the sample, 111 tests failed with "no values in the period"; the 8 that passed read no metric values.
 - 2026-12-24 (GMM-14, `tests/integration/test_sample_trino.py` on Trino 484 with the ODP-187 history, build `20261224T223007Z__bioguardia-history-20261220`): all 10 tests passed. The rows of the 5 sample tables equal those of Gold for the sample's days, and the 5 metrics on the sample equal hand-written SQL on Trino.
-- 2026-12-24 (GMM-14, the carbon rule for a zone with two measured months, on the same Gold): the 5 tests that GMM-33 skipped passed, run from a copy with its dates changed. The committed Trino tests name October days that this Gold does not have; GMM-37 changes that.
+- 2026-12-24 (GMM-14, the carbon rule for a zone with two measured months, on the same Gold): the 5 tests that GMM-33 skipped passed, run from a copy with its dates changed.
 - 2026-12-23 (GMM-33, all of `tests/integration/` on Trino 484 with the ODP-201 Gold, as for GMM-13): 113 tests passed and 5 were skipped. Each of the 21 metrics equals its hand-written SQL at every grain, `whole_range` included, and by each dimension at one grain and at `whole_range`: 328 answers, 37,025 rows, 0.2 to 1.0 s an answer on average per metric. Questions q01 and q19 were asked on this Gold with zones given by code; survival over every planting month equals SQL that has no time range. The 5 skips are again the carbon rule for a zone with two measured months.
 - 2026-12-23 (GMM-13, all of `tests/integration/` on Trino 484 with the ODP-201 Gold, build `20261223T145725Z__good`, scale 0.1, exports of 1 to 6 October 2026): 75 tests passed and 3 were skipped. In `test_metrics_trino.py` each of the 21 metrics equals its hand-written SQL at every grain, and by each dimension at one grain: 197 answers, 25,449 rows, 0.2 to 1.3 s an answer on average per metric. The 3 skips are the carbon rule for a zone with two measured months, which this Gold does not have; the DuckDB tests cover it. The 600 zones have 600 different codes.
 - 2026-12-23 (GMM-11, `tests/integration/test_query_metric_trino.py` on Trino 484 with the ODP-201 Gold, scale 0.1, 1 to 6 October 2026): all 4 tests passed. The failed export of 5 October was reported as missing, a reserve name with accents matched hand-written SQL, and the same name without them was reported as unknown. Each call took 0.5 to 1.4 s. The server accepts the manifest which that build published. An earlier version of these tests also passed on the ODP-175 Gold (scale 1 on part of its days), with calls of 0.2 to 2.1 s. `test_proof_trino.py` passed too, but for one test that skips when no zone has two measured carbon months.
@@ -56,7 +57,8 @@ None yet.
 
 ## Limitations
 
-- The data is synthetic and its history starts on 2026-11-26, with date gaps.
+- The data is synthetic. Its history (ODP-187) has the exports of 2026-11-01 to 2026-12-20, with gaps.
+- The Trino tests expect that history and fail on a Gold with other export days, with a message that names it. A Gold with the same days and another scale or seed is not told apart. Their dates are fixed, in `tests/fixtures/history.py` and in the tests, because dates read from the Gold would move with a fault. A new history needs new dates. (GMM-37)
 - On a fixed history, such as an evaluation or the demo sample, answers say the data is stale once it is more than 2 days old.
 - The sample starts on the Monday of the demo's first week. Loaded days before it are not in the sample, so its survival answers list them as missing, although their exports are in the values. (GMM-14)
 - The sample is as old as its last export, and only a run of `tests/integration/test_sample_trino.py` against that Gold shows that it equals it. Hashes in `sample.json` stop a changed file, not a sample exported from wrong data. (GMM-14)
@@ -77,7 +79,6 @@ None yet.
 - One value covers at most 1,830 days. Ratios, averages and distinct counts of two ranges cannot be combined, so there is no single value for more than about five years.
 - One request has one range. Comparing two takes two requests.
 - Notices, fines, survival and carbon have no grain finer than a month, and camera, species and detection metrics none finer than a week: ODP's marts are built that way.
-- On Trino, the rule that takes the latest measured month of a carbon stock is not proven here: no zone of the ODP-201 Gold has two. DuckDB tests it, and ODP-190 checked it on its own data. ODP-187's history has them, and the rule held there in a run by hand (see "Reports"); the committed tests cover it on Trino after GMM-37.
 
 ## Risks
 

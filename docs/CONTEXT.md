@@ -81,7 +81,7 @@ MCP client -> server -> policy (allowlist, limits, audit) -> MetricFlow SQL -> T
 - The data is synthetic, and the author wrote the questions and answers. The report says so and shows every wrong answer.
 - It runs on one machine and has no production users; nothing published claims otherwise.
 - Trino authenticates every client over HTTPS (ODP-141), but the stack runs on one machine, so access control is not a multi-tenant control.
-- The BioGuardia history starts on 2026-11-26 and has date gaps.
+- The BioGuardia history (ODP-187) starts on 2026-11-01, ends on 2026-12-20 and has date gaps.
 
 ## Decisions
 
