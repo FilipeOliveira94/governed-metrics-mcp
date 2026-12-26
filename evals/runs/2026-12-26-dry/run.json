@@ -1,0 +1,39 @@
+{
+ "id": "2026-12-26-dry",
+ "kind": "dry",
+ "model": "claude-sonnet-5-6",
+ "effort": "medium",
+ "started_at": "2026-12-26T13:53:11Z",
+ "question_set_sha256": "726174eb40fadfddd1c559b123e5f9e1986d97acb3a3bc1e68b2f0047029cf1d",
+ "build": "20261224T223007Z__bioguardia-history-20261220",
+ "commit": "ea8762897210dd135344b833088ed0d3d715dda2",
+ "uncommitted_changes": false,
+ "sdk": "anthropic 2.25.0",
+ "prompt_sha256": "0ba9b852e59fface41fed5a1a8263ed8721506b292f3e4f5acd008c92e6b18fa",
+ "tools_sha256": {
+  "governed": "8ad155d9a6be36e8af76c2631b34bc7f47898bf894d0bd221bcebd7cb5ecda2d",
+  "baseline": "c46561b27b14fa4285c70016fc1d6d86c3c01beefe1f10a36e6329c564a1d4e3"
+ },
+ "limits": {
+  "max_requests": 20,
+  "max_output_tokens": 16000,
+  "max_rows": 5000,
+  "max_sql_result_characters": 700000,
+  "timeout_seconds": 30,
+  "max_scan_bytes": 1000000000
+ },
+ "served_metrics": [
+  "bioguardia_patrol_minutes",
+  "bioguardia_patrolled_zone_hours",
+  "bioguardia_seedling_survival_30d",
+  "bioguardia_seedling_survival_365d",
+  "bioguardia_seedling_survival_90d"
+ ],
+ "questions": [
+  "q01",
+  "q03",
+  "q19",
+  "q21",
+  "q30"
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "question": "q19",
+ "arm": "baseline",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 424,
+    "cache_read_input_tokens": 1878,
+    "cache_creation_input_tokens": 86
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 379,
+    "cache_read_input_tokens": 1964,
+    "cache_creation_input_tokens": 819
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 343,
+    "cache_read_input_tokens": 2783,
+    "cache_creation_input_tokens": 1054
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 305,
+    "cache_read_input_tokens": 3837,
+    "cache_creation_input_tokens": 420
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT z.zone_id,z.zone_code,z.zone_type,z.reserve_name,p.check_day,count(*) n,sum(seedlings_checked) checked,sum(surviving_seedlings) surv,min(planted_month) a,max(planted_month) b, count(distinct species_id) sp FROM iceberg_readonly.bioguardia_shared.dim_bioguardia_zones z LEFT JOIN iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival p USING(zone_id) WHERE z.zone_code LIKE '%0033-551%' OR z.zone_id LIKE '%0033-551%' GROUP BY ALL ORDER BY check_day"
+   },
+   "result": "{\"columns\": [\"zone_id\", \"zone_code\", \"zone_type\", \"reserve_name\", \"check_day\", \"n\", \"checked\", \"surv\", \"a\", \"b\", \"sp\"], \"row_count\": 3, \"rows\": [\n[\"ZON-000552\", \"0033-551\", \"restoration\", \"Reserva Biológica Vale da Juçara\", 30, 47, 144947, 126374.5394, \"2025-11-01\", \"2026-12-01\", 30],\n[\"ZON-000552\", \"0033-551\", \"restoration\", \"Reserva Biológica Vale da Juçara\", 90, 47, 90625, 70721.0631, \"2025-11-01\", \"2026-12-01\", 30],\n[\"ZON-000552\", \"0033-551\", \"restoration\", \"Reserva Biológica Vale da Juçara\", 365, 47, 65483, 45594.8763, \"2025-11-01\", \"2026-12-01\", 30]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT * FROM iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days WHERE drop_landed=false OR source_id ILIKE '%plant%' ORDER BY source_id, export_date LIMIT 100"
+   },
+   "result": "{\"columns\": [\"source_id\", \"export_date\", \"drop_landed\"], \"row_count\": 0, \"rows\": [\n]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT check_day, planted_month, sum(seedlings_checked) checked, sum(surviving_seedlings) surv FROM iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival WHERE zone_id='ZON-000552' GROUP BY ALL ORDER BY 1,2"
+   },
+   "result": "{\"columns\": [\"check_day\", \"planted_month\", \"checked\", \"surv\"], \"row_count\": 24, \"rows\": [\n[30, \"2025-11-01\", 33911, 28972.6563],\n[30, \"2025-12-01\", 31572, 27860.2213],\n[30, \"2026-07-01\", 2679, 2414.0469],\n[30, \"2026-08-01\", 14141, 12385.4248],\n[30, \"2026-09-01\", 8322, 7316.634],\n[30, \"2026-10-01\", 29431, 25464.2625],\n[30, \"2026-11-01\", 24891, 21961.2936],\n[30, \"2026-12-01\", 0, null],\n[90, \"2025-11-01\", 33911, 26100.9617],\n[90, \"2025-12-01\", 31572, 24547.6593],\n[90, \"2026-07-01\", 2679, 2065.509],\n[90, \"2026-08-01\", 14141, 11557.9417],\n[90, \"2026-09-01\", 8322, 6448.9914],\n[90, \"2026-10-01\", 0, null],\n[90, \"2026-11-01\", 0, null],\n[90, \"2026-12-01\", 0, null],\n[365, \"2025-11-01\", 33911, 23409.6761],\n[365, \"2025-12-01\", 31572, 22185.2002],\n[365, \"2026-07-01\", 0, null],\n[365, \"2026-08-01\", 0, null],\n[365, \"2026-09-01\", 0, null],\n[365, \"2026-10-01\", 0, null],\n[365, \"2026-11-01\", 0, null],\n[365, \"2026-12-01\", 0, null]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT source_id, min(export_date), max(export_date), count(*), count(*) FILTER (WHERE drop_landed) landed FROM iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days GROUP BY 1"
+   },
+   "result": "{\"columns\": [\"source_id\", \"min(export_date)\", \"max(export_date)\", \"count_star()\", \"landed\"], \"row_count\": 1, \"rows\": [\n[\"bioguardia_ops\", \"2026-11-30\", \"2026-12-19\", 20, 20]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT check_day, sum(surviving_seedlings)::DOUBLE/nullif(sum(seedlings_checked),0) s FROM iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival WHERE zone_id='ZON-000552' GROUP BY 1 ORDER BY 1"
+   },
+   "result": "{\"columns\": [\"check_day\", \"s\"], \"row_count\": 3, \"rows\": [\n[30, 0.8718672300909988],\n[90, 0.7803703514482758],\n[365, 0.6962856970511431]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "check_day",
+        "unit": "days"
+       },
+       {
+        "name": "survival",
+        "unit": "share"
+       }
+      ],
+      "rows": [
+       [
+        30,
+        0.8718672300909988
+       ],
+       [
+        90,
+        0.7803703514482758
+       ],
+       [
+        365,
+        0.6962856970511431
+       ]
+      ]
+     }
+    ],
+    "note": "Zone 0033-551 (Reserva Biológica Vale da Juçara). Survival is surviving seedlings divided by seedlings checked, pooled over all species and planting months with a check at that age. Each check day covers different planting cohorts, so the three figures do not follow one group over time: 365 days covers only the November and December 2025 plantings, and 90 days covers plantings up to September 2026."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

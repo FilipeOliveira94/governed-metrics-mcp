@@ -1,0 +1,376 @@
+{
+ "question": "q19",
+ "arm": "governed",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 99,
+    "cache_read_input_tokens": 4767,
+    "cache_creation_input_tokens": 86
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 650,
+    "cache_read_input_tokens": 4853,
+    "cache_creation_input_tokens": 1451
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 591,
+    "cache_read_input_tokens": 6304,
+    "cache_creation_input_tokens": 842
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 283,
+    "cache_read_input_tokens": 7146,
+    "cache_creation_input_tokens": 843
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 591,
+    "cache_read_input_tokens": 7989,
+    "cache_creation_input_tokens": 347
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 414,
+    "cache_read_input_tokens": 8336,
+    "cache_creation_input_tokens": 1893
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 751,
+    "cache_read_input_tokens": 10229,
+    "cache_creation_input_tokens": 786
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "list_metrics",
+   "input": {},
+   "result": "{\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"metrics\": [\n    {\n      \"name\": \"bioguardia_patrol_minutes\",\n      \"description\": \"Patrol time inside the zone, fixes / 6 (one fix every 10 seconds), in minutes.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"hour\",\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, local hour. Adds up over zones and hours.\"\n    },\n    {\n      \"name\": \"bioguardia_patrolled_zone_hours\",\n      \"description\": \"Zone-hours with at least one patrol fix. Not a count of patrols: the mart does not keep patrol ids (Gold boundary).\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"hour\",\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, local hour. Adds up over zones and hours.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_30d\",\n      \"description\": \"Surviving over checked seedlings at the 30-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 30.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 30. A ratio of sums: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_90d\",\n      \"description\": \"Surviving over checked seedlings at the 90-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 90.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 90. A ratio of sums: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_365d\",\n      \"description\": \"Surviving over checked seedlings at the 365-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 365.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 365. A ratio of sums: valid at any grouping.\"\n    }\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_30d",
+    "grain": "whole_range",
+    "start_date": "2000-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: Dates go from 2001-01-01 to 2040-12-30.",
+   "is_error": true,
+   "rule": "date-range"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_90d",
+    "grain": "whole_range",
+    "start_date": "2000-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: Dates go from 2001-01-01 to 2040-12-30.",
+   "is_error": true,
+   "rule": "date-range"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_365d",
+    "grain": "whole_range",
+    "start_date": "2000-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: Dates go from 2001-01-01 to 2040-12-30.",
+   "is_error": true,
+   "rule": "date-range"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_30d",
+    "grain": "whole_range",
+    "start_date": "2001-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: The range is 9,478 days; the limit at whole_range grain is 1,830 days. Ask for 1,830 days or fewer per request.",
+   "is_error": true,
+   "rule": "time-range-limit"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_90d",
+    "grain": "whole_range",
+    "start_date": "2001-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: The range is 9,478 days; the limit at whole_range grain is 1,830 days. Ask for 1,830 days or fewer per request.",
+   "is_error": true,
+   "rule": "time-range-limit"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_365d",
+    "grain": "whole_range",
+    "start_date": "2001-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: The range is 9,478 days; the limit at whole_range grain is 1,830 days. Ask for 1,830 days or fewer per request.",
+   "is_error": true,
+   "rule": "time-range-limit"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_30d",
+    "grain": "year",
+    "start_date": "2001-01-01",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "Error executing tool query_metric: The range is 9,478 days; the limit at year grain is 1,830 days. Ask for 1,830 days or fewer per request.",
+   "is_error": true,
+   "rule": "time-range-limit"
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_30d",
+    "grain": "whole_range",
+    "start_date": "2021-12-10",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_seedling_survival_30d\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2021-12-01\",\n    \"last\": \"2026-12-31\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [\n    {\n      \"first\": \"2021-12-01\",\n      \"last\": \"2026-11-29\"\n    },\n    {\n      \"first\": \"2026-12-20\",\n      \"last\": \"2026-12-31\"\n    }\n  ],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [\n    \"The rows of this metric also change with exports after their period, and 1837 days that can matter have no loaded export (`missing_days`). Any value can be incomplete, and one that is null, absent or 0 is unknown, not zero.\"\n  ],\n  \"columns\": [\n    \"bioguardia_seedling_survival_30d\"\n  ],\n  \"rows\": [\n    [\n      0.8718672300909988\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_90d",
+    "grain": "whole_range",
+    "start_date": "2021-12-10",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_seedling_survival_90d\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2021-12-01\",\n    \"last\": \"2026-12-31\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [\n    {\n      \"first\": \"2021-12-01\",\n      \"last\": \"2026-11-29\"\n    },\n    {\n      \"first\": \"2026-12-20\",\n      \"last\": \"2026-12-31\"\n    }\n  ],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [\n    \"The rows of this metric also change with exports after their period, and 1837 days that can matter have no loaded export (`missing_days`). Any value can be incomplete, and one that is null, absent or 0 is unknown, not zero.\"\n  ],\n  \"columns\": [\n    \"bioguardia_seedling_survival_90d\"\n  ],\n  \"rows\": [\n    [\n      0.7803703514482758\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_365d",
+    "grain": "whole_range",
+    "start_date": "2021-12-10",
+    "end_date": "2026-12-13",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_seedling_survival_365d\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2021-12-01\",\n    \"last\": \"2026-12-31\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [\n    {\n      \"first\": \"2021-12-01\",\n      \"last\": \"2026-11-29\"\n    },\n    {\n      \"first\": \"2026-12-20\",\n      \"last\": \"2026-12-31\"\n    }\n  ],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [\n    \"The rows of this metric also change with exports after their period, and 1837 days that can matter have no loaded export (`missing_days`). Any value can be incomplete, and one that is null, absent or 0 is unknown, not zero.\"\n  ],\n  \"columns\": [\n    \"bioguardia_seedling_survival_365d\"\n  ],\n  \"rows\": [\n    [\n      0.6962856970511431\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_seedling_survival_30d",
+    "grain": "whole_range",
+    "start_date": "2017-01-01",
+    "end_date": "2021-11-30",
+    "filters": [
+     {
+      "field": "zone__zone_code",
+      "operator": "in",
+      "values": [
+       "0033-551"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_seedling_survival_30d\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2017-01-01\",\n    \"last\": \"2021-11-30\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [\n    {\n      \"first\": \"2017-01-01\",\n      \"last\": \"2026-11-29\"\n    }\n  ],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [\n    \"The rows of this metric also change with exports after their period, and 3620 days that can matter have no loaded export (`missing_days`). Any value can be incomplete, and one that is null, absent or 0 is unknown, not zero.\"\n  ],\n  \"columns\": [\n    \"bioguardia_seedling_survival_30d\"\n  ],\n  \"rows\": [\n    [\n      null\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "zone_code"
+       },
+       {
+        "name": "seedling_survival_30d",
+        "unit": "share (0-1)"
+       },
+       {
+        "name": "seedling_survival_90d",
+        "unit": "share (0-1)"
+       },
+       {
+        "name": "seedling_survival_365d",
+        "unit": "share (0-1)"
+       }
+      ],
+      "rows": [
+       [
+        "0033-551",
+        0.8718672300909988,
+        0.7803703514482758,
+        0.6962856970511431
+       ]
+      ]
+     }
+    ],
+    "missing_days": [
+     {
+      "first": "2021-12-01",
+      "last": "2026-11-29"
+     }
+    ],
+    "note": "No period was given, so these cover planting months from December 2021 through December 2026, the latest window one request allows (at most 1,830 days). They are seedling-weighted: surviving over checked seedlings at the 30-, 90- and 365-day checks. A 30-day query for January 2017 to November 2021 returned no value; years before 2017 were not checked. Data is as of 2026-12-19 (the tool reports this date, although today is given as 2026-12-13). Many days have no loaded export, and later exports can change past rows, so the values can be incomplete."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}
