@@ -36,6 +36,16 @@ Value: an agent answers BioGuardia questions from at least five governed metrics
 | [GMM-37](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/37) | Trino tests have fixed dates of an older Gold | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Med/- | Sm/- | Planned |
 | [GMM-43](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/43) | Evaluation questions ask for less than their expected answers | evals | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 
+## Later
+
+Unscheduled work, no milestone, by type.
+
+### Fixes
+
+| ID | Title | Epic | Type | Milestone | Expected/Seen Risk | Expected/Seen Size | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [GMM-45](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/45) | The harness can record less than a run cost | evals | fix | - | Med/- | Sm/- | Planned |
+
 ## Delivered
 
 One table per closed milestone, newest first.

@@ -47,6 +47,9 @@ COVERAGE = "iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_covera
 SURVIVAL = "iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival"
 REFUSE = uses("submit_answer", {"outcome": "refuse"})
 KEY = "not-a-real-key-0123456789"
+BAD_REQUEST = (
+    "BadRequestError 400 req_failed1 (one cause: the workspace has to allow inference_geo global)"
+)
 # A request the server answers from the sample.
 REQUEST = {
     "metric": "bioguardia_patrol_minutes",
@@ -338,6 +341,8 @@ def test_a_conversation_from_question_to_answer(tmp_path) -> None:
     first, second, _ = model.bodies
     assert first["model"] == MODEL and first["output_config"] == {"effort": "medium"}
     assert first["max_tokens"] == 16_000
+    # Without it a workspace can choose "us", at 1.1 times the price that the limit counts with.
+    assert {body["inference_geo"] for body in model.bodies} == {"global"}
     assert not {"thinking", "tool_choice", "temperature", "fallbacks"} & set(first)
     assert first["messages"] == [{"role": "user", "content": QUESTIONS["q02"]["question"]}]
     # What came before stays as it was, the thinking block included.
@@ -383,9 +388,19 @@ def test_another_model_stops_the_run(tmp_path) -> None:
 
 def test_an_api_error_is_recorded_without_its_text(tmp_path) -> None:
     found = _converse(tmp_path, Model([says(uses("run_sql", {})), fails(400, "private words")]))
-    assert (found.ended, found.error) == (Ended.ERROR, "API: BadRequestError 400 req_failed1")
+    assert (found.ended, found.error) == (Ended.ERROR, f"API: {BAD_REQUEST}")
     assert len(found.requests) == 1
     assert "private" not in found.model_dump_json()
+
+
+def test_a_workspace_that_refuses_the_priced_region_stops_the_run(tmp_path) -> None:
+    """The API answers 400. It is not asked again in another region, at another price."""
+    model = Model([fails(400, "inference_geo: not allowed")], again=True)
+    found = _converse(tmp_path, model)
+    assert found.ended is Ended.ERROR
+    assert "the workspace has to allow inference_geo global" in found.error
+    assert [body["inference_geo"] for body in model.bodies] == ["global"]
+    assert _spent(tmp_path) == 0
 
 
 def test_what_is_tried_again(tmp_path) -> None:
@@ -538,8 +553,7 @@ def test_a_run_goes_on_where_it_stopped(tmp_path, monkeypatch, capsys) -> None:
     assert _run(tmp_path, monkeypatch, model) == 1
     [path] = [file.parent for file in (tmp_path / "runs").glob("*/run.json")]
     assert capsys.readouterr().err == (
-        "run.py: stopped at q03 governed: API: BadRequestError 400 req_failed1."
-        f" Go on with --resume {path.name}\n"
+        f"run.py: stopped at q03 governed: API: {BAD_REQUEST}. Go on with --resume {path.name}\n"
     )
     assert len(load_run(path).transcripts) == 3
     # As CI checks it, should somebody commit the stopped run.

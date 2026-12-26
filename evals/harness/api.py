@@ -21,6 +21,10 @@ BASE_URL = "https://api.anthropic.com"
 MODEL = "claude-sonnet-5-6"
 EFFORT = "medium"
 MAX_OUTPUT_TOKENS = 16_000
+# The region that PRICES are for. Left out, the workspace's default counts, and "us" costs 1.1 times
+# as much. A workspace that does not allow this one answers 400.
+# https://platform.claude.com/docs/en/manage-claude/data-residency
+INFERENCE_GEO = "global"
 SDK = f"anthropic {anthropic.__version__}"
 # The API adds text of its own when a request has tools. Far more than it takes today.
 _HIDDEN_INPUT_TOKENS = 3_000
@@ -69,6 +73,7 @@ class Api:
             "max_tokens": MAX_OUTPUT_TOKENS,
             # No `fallbacks`: another model would answer after a refusal, and this one is tested.
             "output_config": {"effort": EFFORT},
+            "inference_geo": INFERENCE_GEO,
             # The prompt and tools are the same in every conversation of an arm; the second marker
             # moves along with the conversation.
             "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
@@ -113,6 +118,9 @@ def _described(error: anthropic.APIError) -> str:
     parts = [type(error).__name__, str(status or "")]
     if re.fullmatch(r"req_\w{1,64}", request_id):
         parts.append(request_id)
+    if status == 400:
+        # The docs do not give the API's own words for it, which are never shown anyway.
+        parts.append(f"(one cause: the workspace has to allow inference_geo {INFERENCE_GEO})")
     return " ".join(part for part in parts if part)
 
 

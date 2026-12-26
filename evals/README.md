@@ -80,7 +80,7 @@ uv run python evals/run.py full --max-usd 12        # all 30 on Trino, with the 
 ```
 
 - **Key:** in the environment variable `GOVERNED_METRICS_EVAL_API_KEY`. The harness uses no other credential, takes the key out of its environment at once, and refuses to write a file that holds it.
-- **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so commit that file with the run.
+- **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so make and resume a run in one checkout and commit that file with it. Every request asks for `inference_geo` `global`, the region the prices are for; a workspace that allows only `us`, at 1.1 times the price, stops the run.
 - **A failure** of the API or the platform stops the run. `--resume <id>` goes on with it, as long as the code, questions and data are the same, and never asks an answered question again.
 - **A pause:** `--pause-after 1` stops the run once q01 has both answers, to look for technical faults before the rest is paid for. `--resume <id>` goes on. The answers count and are not asked again, so a pause is no second try.
 - **The code** has to be committed. Committing a stopped run before its `--resume` is fine.
