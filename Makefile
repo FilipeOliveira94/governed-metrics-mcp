@@ -11,3 +11,10 @@ export-sample: fetch-manifest ## Write sample/ from the running Gold, read-only
 .PHONY: demo
 demo: ## Answer the v0.1 demo question from sample/, without the platform
 	uv run --locked python scripts/demo.py
+
+# The limit counts every dry run made so far. 5 is also the most the harness accepts.
+EVAL_MAX_USD ?= 5
+
+.PHONY: eval-dry-run
+eval-dry-run: ## Ask 5 evaluation questions on sample/; costs money, needs GOVERNED_METRICS_EVAL_API_KEY
+	uv run --locked python evals/run.py dry --max-usd "$(EVAL_MAX_USD)"
