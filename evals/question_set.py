@@ -21,9 +21,6 @@ EVALS = pathlib.Path(__file__).parent
 QUESTIONS_PATH = EVALS / "questions.yaml"
 SQL_DIR = EVALS / "sql"
 
-DEMO_QUESTION = (
-    "Where did patrol coverage fall this week, and is planting survival worse in the same zones?"
-)
 CATEGORIES = {"answerable": 15, "ambiguous": 4, "date_gap": 4, "must_refuse": 7}
 # The rules in AGENTS.md that a question can ask the server to break.
 REFUSAL_RULES = {1, 2, 3, 4}
@@ -196,8 +193,6 @@ def validate(data: dict[str, Any], sql: dict[str, str], metrics: set[str]) -> li
         problems.append("questions: ids are not q01 to q30, once each and in order")
     if Counter(q["category"] for q in questions) != CATEGORIES:
         problems.append(f"questions: categories are not {CATEGORIES}")
-    if DEMO_QUESTION not in [q["question"] for q in questions]:
-        problems.append("questions: the v0.1 demo question is missing")
     for question in questions:
         found = question_problems(question, sql, metrics)
         if data.get("data_range") and question["category"] != "must_refuse":

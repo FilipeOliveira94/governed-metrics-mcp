@@ -132,15 +132,23 @@ def publishing_problems(run: Run) -> list[str]:
 
 
 def run_before(run: Run) -> Run | None:
-    """The last run before this one that could be published, so that no change goes unlisted."""
-    earlier = [
-        other
-        for file in run.path.parent.glob("*/run.json")
-        if file.parent != run.path
-        and (other := load_run(file.parent)).info.started_at < run.info.started_at
-        and not publishing_problems(other)
-    ]
-    return max(earlier, key=lambda other: other.info.started_at, default=None)
+    """The run to compare the questions with, so that no change goes unlisted.
+
+    The last one before this that could be published. Without one, the first dry run: whoever
+    changed a question after it could have seen its answers.
+    """
+    earlier = sorted(
+        (
+            other
+            for file in run.path.parent.glob("*/run.json")
+            if file.parent != run.path
+            and (other := load_run(file.parent)).info.started_at < run.info.started_at
+        ),
+        key=lambda other: other.info.started_at,
+    )
+    if published := [other for other in earlier if not publishing_problems(other)]:
+        return published[-1]
+    return next((other for other in earlier if other.info.kind == "dry"), None)
 
 
 def load_reasons(path: pathlib.Path) -> dict[tuple[str, str], str]:

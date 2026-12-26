@@ -57,7 +57,6 @@ NOT_A_GAP = {"from": dt.date(2026, 12, 1), "to": dt.date(2026, 12, 1)}
         (lambda d: d["questions"].pop(), "ids are not q01 to q30"),
         (_set(["questions", 1, "id"], "q01"), "ids are not q01 to q30"),
         (_set(["questions", 1, "category"], "ambiguous"), "categories are not"),
-        (_set(["questions", 0, "question"], "Where did coverage fall?"), "demo question"),
         (_set(["reference_date"], None), "no reference_date"),
         (_set(["data_range"], None), "no data_range"),
         (_set(["build", "invocation_id"], ""), "no build.invocation_id"),

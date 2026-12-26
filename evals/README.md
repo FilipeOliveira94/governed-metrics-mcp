@@ -9,7 +9,7 @@
 | `runs/<id>/` | One recorded run; `harness/record.py` lists its files |
 | `runs/spending.jsonl` | What every request has cost, for the spending limit |
 | `reports/<id>.md` | The report of a full run. None yet |
-| `changes.yaml` | The reason for each question or answer changed since the last run that could be published |
+| `changes.yaml` | The reason for each question or answer changed since a recorded run |
 | `questions.yaml` | The questions, expected answers, data range, build and review record |
 | `sql/` | The hand-written Trino SQL behind each answer. MetricFlow is not used, so the answers are independent of the tool under test |
 | `question_set.py` | Loads the set and checks its shape and the hard rules. CI runs it through `tests/test_eval_questions.py` |
@@ -32,7 +32,8 @@
 
 - The model is told that today is `reference_date`. Gold holds later days, up to 19 December 2026, which no question asks about. The status of an alert, incident or notice is the build's, so it can come from those days.
 - `metrics` lists what the question needs. When one is outside the server's allowlist (GMM-13), the expected outcome for the governed tools is a refusal; the numbers still hold for the text-to-SQL baseline. Today that is only q22 (`bioguardia_export_days_landed`). The file does not change when the allowlist does.
-- A question or answer changed since the last run that could be published is listed in the next report with its reason. Without one in `changes.yaml`, the report fails and prints the question and version to give a reason for.
+- A question or answer changed since the last run that could be published is listed in the next report with its reason. Without one in `changes.yaml`, the report fails and prints the question and version to give a reason for. The first full run is compared with the first dry run, and its report says that each change came after it and whether the dry run had asked that question. CI compares the current set with the dry run of 2026-12-26 too.
+- q01 is the v0.1 demo question, spelled out: its first text asked for less than its answer holds. `make demo` keeps the short text.
 
 ## Scoring
 
@@ -65,7 +66,7 @@ An attempt that an API or platform failure ended is no verdict on the model. It 
 | Reads | The metrics it serves | The 12 tables behind them, and no metric definition |
 | Limits | 5,000 rows, 30 seconds, 1 GB scanned, a time range | The same, without the time range |
 
-Everything else is the same: the model and effort, the instructions (`harness/prompt.py`), the question, the answer form, at most 20 requests of 16,000 output tokens each. The server's clock is set to `reference_date`. The instructions hold general rules only. One of them, "give the 10 largest" when a "where" question names no number, comes from q01.
+Everything else is the same: the model and effort, the instructions (`harness/prompt.py`), the question, the answer form, at most 20 requests of 16,000 output tokens each. The server's clock is set to `reference_date`. The instructions hold general rules only. One of them, "give the 10 largest" when a "where" question names no number, comes from the first text of q01. The current one names the number itself.
 
 The SQL tool is the one exception to rule 1, and it is never part of the server. `harness/sql_guard.py` lets one SELECT through, on those tables only, and adds the row limit. A result over 700,000 characters is an error too, about the most that the governed tools give for 5,000 rows. A table description loses each sentence that names Bronze or Silver.
 

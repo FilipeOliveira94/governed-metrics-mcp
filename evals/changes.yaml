@@ -1,6 +1,35 @@
-# Why a question or an expected answer changed after a recorded full run. `run.py report` fails on
-# a change that is not here, and prints the question and the version to write.
+# Why a question or an expected answer changed after a recorded run, the first dry run included.
+# `run.py report` fails on a change that is not here, and prints the question and the version to
+# write. CI fails on one too, against the first dry run.
 #
 # - question: q05
 #   version: 0123456789ab
 #   reason: What was wrong, and who found it.
+
+# GMM-43: the text asked for less than the expected answer. No expected answer changed. Filipe
+# approved the four new texts on 2026-12-26.
+- question: q01
+  version: baf0a9cc2d17
+  reason: >-
+    The expected answer has three tables, and the old text asked for one. It did not name patrol
+    minutes, the 90-day check, or 0 minutes for a week with no patrol either. The new text was
+    written after the dry run of 2026-12-26, in which both arms got the old one wrong, and after
+    reading their answers. The expected answer is the same.
+- question: q04
+  version: 21039ac587d2
+  reason: >-
+    The expected answer has each species' scientific name and survival, and the old text asked for
+    neither. The baseline also sees a common name, and an answer with only that one was wrong.
+    Found by comparing the text with the expected answer, which is the same.
+- question: q13
+  version: c7bb2203cb8c
+  reason: >-
+    The expected answer is one number over all the zones, and the old text could also be read as
+    one number for each zone. Found by comparing the text with the expected answer, which is the
+    same.
+- question: q22
+  version: 7e61a1a9975e
+  reason: >-
+    The expected answer has the number of days in the period for each source, which the old text did
+    not ask for, and the missing days of each source, which it did not say. Found by comparing the
+    text with the expected answer, which is the same.

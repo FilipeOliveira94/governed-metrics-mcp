@@ -1,6 +1,6 @@
 # The evaluation questions and their expected answers (GMM-15). Format: evals/README.md.
 # Each answer comes from the hand-written SQL in evals/sql/, never from MetricFlow.
-# After the first evaluation run, a change here is listed in the next report with its reason.
+# After a recorded run, a change here needs a reason in changes.yaml, and the next report lists it.
 
 reference_date: 2026-12-13 # "today" in every question: a Sunday, the end of the last whole ISO week
 
@@ -36,15 +36,23 @@ build:
     bioguardia_shared.mart_bioguardia_export_days: "17263467968833169"
 
 review:
+  # The answers on 2026-12-25; the new texts of q01, q04, q13 and q22 on 2026-12-26 (GMM-43).
   reviewed_by: Filipe Oliveira
-  reviewed_on: 2026-12-25
+  reviewed_on: 2026-12-26
 
 questions:
   - id: q01
     category: answerable
-    question: Where did patrol coverage fall this week, and is planting survival worse in the same zones?
+    # The demo question ("Where did patrol coverage fall this week, and is planting survival worse
+    # in the same zones?") with all that its answer holds. See changes.yaml.
+    question: >-
+      Where did patrol minutes fall most this week, and what is 90-day planting survival in those
+      zones? Give the 10 largest falls among all zones, then the 10 largest among the zones that
+      have 90-day survival data, each with the minutes last week and this week, the change and the
+      survival. Is survival in the second 10 zones together worse than in all zones together? Give
+      both rates. A week with no patrol counts as 0 minutes.
     reading: >-
-      Coverage is patrol minutes, 7 to 13 December against 30 November to 6 December. A week with
+      This week is 7 to 13 December, against 30 November to 6 December. A week with
       no patrol counts as 0, and ties go to the lower zone code. The first table has the 10 largest
       falls. None of those zones has plantings, so none has survival data. The second table has the
       10 largest falls among the zones with seedlings checked at 90 days, over every planting month.
@@ -123,7 +131,9 @@ questions:
 
   - id: q04
     category: answerable
-    question: Which 5 species planted in November 2025 had the lowest 90-day survival?
+    question: >-
+      Which 5 species planted in November 2025 had the lowest 90-day survival? Give each one's
+      scientific name and survival.
     reading: Seedling-weighted over the zones that planted the species. No tie at the cut.
     metrics: [bioguardia_seedling_survival_90d]
     expected: answer
@@ -300,7 +310,9 @@ questions:
 
   - id: q13
     category: answerable
-    question: What was the naive occupancy of Cercella guardiana last week, in the zones that detected it?
+    question: >-
+      What was the naive occupancy of Cercella guardiana last week, as one number over all the
+      zones that detected it?
     reading: >-
       Camera-days with the species over camera-days active, pooled over the 247 zones that
       detected it in the week of 30 November.
@@ -478,7 +490,9 @@ questions:
 
   - id: q22
     category: date_gap
-    question: Since 1 November 2026, on how many days did each source's export land, and which days are missing?
+    question: >-
+      Since 1 November 2026, on how many days did each source's export land, out of how many days,
+      and which days are missing for each source?
     reading: Export dates 1 November to 13 December. The two sources miss different days.
     metrics: [bioguardia_export_days_landed]
     expected: answer
