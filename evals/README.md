@@ -4,8 +4,8 @@
 
 | File | Holds |
 | --- | --- |
-| `run.py` | The command: `dry`, `full`, `score` and `report` |
-| `harness/` | The two arms, the conversation, the key and spending limit, the scoring and the report |
+| `run.py` | The command: `dry`, `full`, `score`, `report` and `release-check` |
+| `harness/` | The two arms, the conversation, the key and spending limit, the scoring, the report and the release check |
 | `runs/<id>/` | One recorded run; `harness/record.py` lists its files |
 | `runs/spending.jsonl` | What every request has cost, for the spending limit |
 | `reports/<id>.md` | The report of a full run. None yet |
@@ -82,6 +82,7 @@ uv run python evals/run.py full --max-usd 12        # all 30 on Trino, with the 
 - **Key:** in the environment variable `GOVERNED_METRICS_EVAL_API_KEY`. The harness uses no other credential, takes the key out of its environment at once, and refuses to write a file that holds it.
 - **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so commit that file with the run.
 - **A failure** of the API or the platform stops the run. `--resume <id>` goes on with it, as long as the code, questions and data are the same, and never asks an answered question again.
+- **A pause:** `--pause-after 1` stops the run once q01 has both answers, to look for technical faults before the rest is paid for. `--resume <id>` goes on. The answers count and are not asked again, so a pause is no second try.
 - **The code** has to be committed. Committing a stopped run before its `--resume` is fine.
 - **The data** has to be the build that `questions.yaml` names. A full run also checks the table snapshots. It takes the manifests and the Trino credentials from where the server does.
 - **A dry run** ends with its cost and what a full run would cost at that rate. Its five questions (q01, q03, q19, q21, q30) have the same answers on the sample. It is never published.
@@ -97,15 +98,32 @@ uv run python evals/run.py report evals/runs/<id>   # writes evals/reports/<id>.
 
 `report` refuses a dry run, an incomplete one, one made with uncommitted code, and a question set that nobody reviewed. CI scores every committed run again and fails if `scores.json` differs.
 
+## Before a release
+
+```bash
+make release-check
+```
+
+It compares the governed tools in the newest full run with every earlier full run on the same questions, and fails when the newest has fewer correct answers, more wrong ones, or fewer right refusals. It needs no key, platform or network, and scores every run again with today's scorer.
+
+- **Which runs:** only those that `report` accepts. Full runs that stopped are named and not compared.
+- **The same questions** means that nothing scored changed. A comment or a `reading` may differ.
+- **A changed question starts again:** the first run on the new set has nothing to be compared with, even if it is lower than the last one on the old set. The check names that older run.
+- **Text-to-SQL** is shown and fails nothing, because it is not what is released.
+- **Chance:** each question runs once, so one answer that flips by chance is enough to fail. Do not run again for a better score; Filipe decides.
+- **Not in CI.** A lower run has to be recorded too, and a failing CI would keep it out. Nothing but this command enforces the check.
+- **Not seen:** whether the server changed since the newest run. The check prints that run's date and commit.
+
 ## Checking the answers
 
 With the ODP stack up on the build that `questions.yaml` names:
 
 ```bash
 uv run python evals/check_answers.py check
+uv run pytest -m integration tests/integration/test_eval_sql_trino.py   # the same SQL through the baseline's tool
 ```
 
-It fails when a table has another Iceberg snapshot than the recorded one, or when a result differs: counts and money exactly, other numbers to 1e-9 relative. `print` shows the SQL results and `review` writes the review sheet.
+The second needs `make fetch-manifest` first. The first fails when a table has another Iceberg snapshot than the recorded one, or when a result differs: counts and money exactly, other numbers to 1e-9 relative. `print` shows the SQL results and `review` writes the review sheet.
 
 ## Limits
 

@@ -18,7 +18,7 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 ## Waiting on Filipe
 
-- Keep `~/odp-data/bioguardia-history` until the first recorded evaluation run (GMM-17): the expected answers hold only for that Gold build.
+- Keep `~/odp-data/bioguardia-history` (23 GB) at least until v0.1.0 is released, as decided on 2026-12-26: the expected answers hold only for that Gold build, so any later run or recheck needs it.
 
 ## Known limits
 

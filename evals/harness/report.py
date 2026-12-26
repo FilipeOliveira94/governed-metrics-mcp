@@ -9,6 +9,7 @@ from typing import Any
 from harness.cost import PRICES_READ_ON, PRICES_SOURCE
 from harness.record import Arm, Run, RunError, Transcript
 from harness.results import (
+    ARM_NAMES,
     Change,
     changes,
     cost,
@@ -20,7 +21,7 @@ from harness.results import (
 from harness.score import LABEL_KEYS, TOLERANCE, RefusedBy, Score, Verdict
 
 _MAX_ROWS = 20
-_ARM = {Arm.GOVERNED: "Governed tools", Arm.BASELINE: "Text-to-SQL"}
+_ARM = ARM_NAMES
 
 
 def _table(header: Sequence[str], rows: Sequence[Sequence[object]]) -> str:

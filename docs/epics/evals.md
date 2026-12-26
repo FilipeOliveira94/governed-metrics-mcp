@@ -23,6 +23,8 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-25: The baseline knows the columns, types and descriptions of the 12 tables the server reads, but not the metric definitions, which are what the comparison is about. (GMM-16)
 - 2026-12-26: A question asks for every table and column its expected answer needs, unless it is ambiguous on purpose. q01, q04, q13 and q22 were reworded for this, with texts Filipe approved and no change to an expected answer. q01's was written after the dry run, in which both arms failed it. (GMM-43)
 - 2026-12-26: The report of the first full run lists what changed since the first dry run, because whoever changed it could have seen that run's answers. (GMM-43)
+- 2026-12-26: A release needs a full run that is not lower than any earlier one on the same questions. Lower means fewer correct answers, more wrong ones or fewer right refusals, in the governed arm. It is a command before a release (`make release-check`) and not a CI check, so that a lower run can still be recorded. (GMM-17)
+- 2026-12-26: The history build stays on disk at least until v0.1.0 is released, because a second run on these questions needs it. (GMM-17)
 
 ## Reports
 

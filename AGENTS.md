@@ -43,6 +43,7 @@ Python 3.13 with uv. Official MCP Python SDK 2.x (`MCPServer`), transport stdio.
 | `uv run ruff check . && uv run ruff format --check .` | Lint and format check |
 | `uv run pytest` | Unit, policy and tool-contract tests on DuckDB |
 | `make demo` | Answer the v0.1 demo question from `sample/`, without the platform |
+| `make release-check` | Run before a release: fails when the newest full evaluation run is lower than an earlier one on the same questions |
 
 Tests that need the ODP Compose stack are marked `integration` and run by hand, never in CI.
 

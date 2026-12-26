@@ -31,7 +31,7 @@ from harness.conversation import converse, tools_of
 from harness.data import _trino_mistake, sample_arms
 from harness.prompt import submit_tool, system_prompt
 from harness.record import Arm, Call, Ended, RunError, load_run
-from harness.results import score_sheet
+from harness.results import publishing_problems, score_sheet
 from harness.spending import Spending, SpendingLimit
 from harness.sql_guard import guarded
 
@@ -551,6 +551,44 @@ def test_a_run_goes_on_where_it_stopped(tmp_path, monkeypatch, capsys) -> None:
     assert len(model.requests) == 11
     assert all(file.read_bytes() == content for file, content in before.items())
     assert json.loads((path / "scores.json").read_text())["failed_attempts"] == 1
+
+
+def test_a_run_can_pause_after_its_first_question(tmp_path, monkeypatch, capsys) -> None:
+    """To look at it before the rest is paid for. The first answers stay."""
+    model = Model([_knows], again=True)
+    assert _run(tmp_path, monkeypatch, model, "--pause-after", "1") == 1
+    [path] = [file.parent for file in (tmp_path / "runs").glob("*/run.json")]
+    assert capsys.readouterr().err == (
+        f"run.py: paused after 1 question, as asked. Go on with --resume {path.name}\n"
+    )
+    assert set(load_run(path).transcripts) == {("q01", Arm.GOVERNED), ("q01", Arm.BASELINE)}
+    assert not (path / "failed").exists()
+    assert json.loads((path / "scores.json").read_text()) == score_sheet(load_run(path))
+    assert "it is not complete" in "; ".join(publishing_problems(load_run(path)))
+    before = {file: file.read_bytes() for file in (path / "transcripts").iterdir()}
+
+    # Pausing at the same place again asks nothing.
+    assert _run(tmp_path, monkeypatch, model, "--resume", path.name, "--pause-after", "1") == 1
+    assert len(model.requests) == 2
+
+    assert _run(tmp_path, monkeypatch, model, "--resume", path.name) == 0
+    assert len(model.requests) == 10
+    asked = [body["messages"][0]["content"] for body in model.bodies[2:]]
+    assert QUESTIONS["q01"]["question"] not in asked
+    assert all(file.read_bytes() == content for file, content in before.items())
+
+
+def test_a_pause_past_the_last_question_is_none(tmp_path, monkeypatch) -> None:
+    model = Model([_knows], again=True)
+    assert _run(tmp_path, monkeypatch, model, "--pause-after", "5") == 0
+
+
+@pytest.mark.parametrize("number", ["0", "-1", "one"])
+def test_a_pause_is_after_a_whole_question(tmp_path, monkeypatch, number) -> None:
+    model = Model([_knows], again=True)
+    with pytest.raises(SystemExit):
+        _run(tmp_path, monkeypatch, model, "--pause-after", number)
+    assert model.requests == []
 
 
 def test_a_run_does_not_go_on_with_other_code_or_questions(tmp_path, monkeypatch, capsys) -> None:
