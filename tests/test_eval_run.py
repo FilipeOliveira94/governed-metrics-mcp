@@ -285,12 +285,69 @@ def test_a_change_that_the_answer_does_not_show_is_spelled_out(tmp_path) -> None
 
 
 def test_only_a_run_that_could_be_published_is_the_one_before(tmp_path) -> None:
-    write_run(tmp_path / "dry", _set(q02={"question": "Dry?"}), kind="dry")
     write_run(tmp_path / "dirty", _set(q02={"question": "Dirty?"}), uncommitted_changes=True)
     stopped = write_run(tmp_path / "stopped", _set(q02={"question": "Stopped?"}))
     (stopped / "transcripts/q30.baseline.json").unlink()
     last = write_run(tmp_path / "last", started_at="2027-01-10T12:00:00Z")
     assert "this is the first full run that can be published" in report(load_run(last), {})
+
+
+def _dry_run(path: pathlib.Path, data: dict, started_at: str) -> pathlib.Path:
+    """A dry run that asked q02 and q03 only."""
+    write_run(path, data, kind="dry", started_at=started_at)
+    info = json.loads((path / "run.json").read_text())
+    write_json(path / "run.json", info | {"questions": ["q02", "q03"]})
+    for file in (path / "transcripts").iterdir():
+        if file.name[:3] not in ("q02", "q03"):
+            file.unlink()
+    return path
+
+
+def test_the_first_full_run_lists_what_changed_since_the_first_dry_run(tmp_path) -> None:
+    """Whoever changed it had seen the dry run's answers, so the reader has to know."""
+    old = _set(q02={"question": "Old q02?"}, q07={"question": "Old q07?"})
+    _dry_run(tmp_path / "dry-1", old, "2026-12-26T10:00:00Z")
+    _dry_run(tmp_path / "dry-2", DATA, "2026-12-26T11:00:00Z")
+    full = load_run(write_run(tmp_path / "full"))
+    # A later dry run says nothing about this one.
+    _dry_run(tmp_path / "dry-3", _set(q05={"question": "Later?"}), "2027-02-01T12:00:00Z")
+
+    versions = {c.question: c.version for c in changes(old, DATA)}
+    assert versions.keys() == {"q02", "q07"}
+    with pytest.raises(RunError, match=rf"since dry-1 .* q07 \(version {versions['q07']}\)"):
+        report(full, {("q02", versions["q02"]): "Unclear."})
+
+    reasons = {("q02", versions["q02"]): "Unclear.", ("q07", versions["q07"]): "Vague."}
+    text = report(full, reasons).split("## Changed questions and answers")[1]
+    assert "the first full run that can be published" in text
+    assert "came after the dry run dry-1" in text
+    q02, q07 = text.split("### q02")[1].split("### q07")
+    assert "Reason: Unclear." in q02 and "Old q02?" in q02
+    assert "The dry run had asked this question" in q02
+    assert "Reason: Vague." in q07 and "Old q07?" in q07
+    assert "The dry run had not asked this question" in q07
+
+
+def test_the_first_full_run_with_the_questions_of_the_dry_run(tmp_path) -> None:
+    _dry_run(tmp_path / "dry", DATA, "2026-12-26T10:00:00Z")
+    text = report(load_run(write_run(tmp_path / "full")), {})
+    assert "None since the dry run dry. This is the first full run" in text
+
+
+def test_a_run_after_a_published_one_is_not_compared_with_a_dry_run(tmp_path) -> None:
+    _dry_run(tmp_path / "dry", _set(q02={"question": "Dry?"}), "2026-12-26T10:00:00Z")
+    last = _two_runs(tmp_path, DATA)
+    assert "None since first." in report(load_run(last), {})
+
+
+def test_every_change_since_the_committed_dry_run_has_a_reason() -> None:
+    """Also what keeps any of the 30 questions from being reworded unnoticed."""
+    dry = load_run(ROOT / "evals/runs/2026-12-26-dry")
+    found = {(c.question, c.version) for c in changes(dry.data, DATA)}
+    assert found <= load_reasons(ROOT / "evals/changes.yaml").keys()
+    # A question reworded without a reason is caught.
+    [other] = changes(DATA, _set(q02={"question": "Other words?"}))
+    assert (other.question, other.version) not in load_reasons(ROOT / "evals/changes.yaml")
 
 
 def test_a_relative_path_finds_the_run_before_too(tmp_path, monkeypatch) -> None:

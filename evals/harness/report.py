@@ -219,12 +219,27 @@ def _changed(before: Run | None, found: Sequence[Change], reasons: Mapping) -> l
     out = ["## Changed questions and answers"]
     if before is None:
         return [*out, "None: this is the first full run that can be published."]
-    if not found:
+    dry = before.info.kind == "dry"
+    if not found and not dry:
         return [*out, f"None since {before.info.id}."]
+    if not found:
+        first = "This is the first full run that can be published."
+        return [*out, f"None since the dry run {before.info.id}. {first}"]
+    if dry:
+        out.append(
+            "This is the first full run that can be published. The changes below came after the dry"
+            f" run {before.info.id}, when its answers could be seen."
+        )
     for change in found:
         out += [
             f"### {change.question}",
             f"Reason: {reasons[change.question, change.version]}",
+        ]
+        # Not for a header field, which bears on every question.
+        if dry and "expected" in (change.after or change.before):
+            asked = "had" if change.question in before.info.questions else "had not"
+            out.append(f"The dry run {asked} asked this question.")
+        out += [
             "**Before**",
             *_side(change.before, change.fields),
             "**Now**",

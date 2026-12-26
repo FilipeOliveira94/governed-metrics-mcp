@@ -21,6 +21,8 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-25: Spending limits: $5 for all dry runs of GMM-16 together, $12 for GMM-17's full run. (GMM-16)
 - 2026-12-25: The baseline's SQL tool is the one exception to rules 1 and 4: it lives in the harness, never in the server, and its queries need no time range. They keep the server's row, time and scan limits, because asking for a date filter would help or block the baseline in ways plain text-to-SQL would not be. (GMM-16)
 - 2026-12-25: The baseline knows the columns, types and descriptions of the 12 tables the server reads, but not the metric definitions, which are what the comparison is about. (GMM-16)
+- 2026-12-26: A question asks for every table and column its expected answer needs, unless it is ambiguous on purpose. q01, q04, q13 and q22 were reworded for this, with texts Filipe approved and no change to an expected answer. q01's was written after the dry run, in which both arms failed it. (GMM-43)
+- 2026-12-26: The report of the first full run lists what changed since the first dry run, because whoever changed it could have seen that run's answers. (GMM-43)
 
 ## Reports
 
@@ -38,6 +40,7 @@ None yet.
 
 - The data is synthetic and the author wrote the questions and answers. Reports say so and show every wrong answer.
 - The first question set uses ODP-187's history: exports of 1 November to 20 December 2026, seed 7, scale 0.1. Another period or scale needs new answers.
+- The report says whether the first dry run had asked a changed question. It does not look at a later dry run, nor at a full run that stopped, so a question reworded after one of those needs that in its reason. (GMM-43)
 
 ## Risks
 

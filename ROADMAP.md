@@ -34,6 +34,7 @@ Value: an agent answers BioGuardia questions from at least five governed metrics
 | [GMM-31](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/31) | An answer can name a day its values do not have yet, while Gold builds | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-33](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/33) | One value over a whole time range | metric-tools | planned | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 | [GMM-37](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/37) | Trino tests have fixed dates of an older Gold | metric-tools | fix | v0.1.0 Governed batch metrics for agents | Med/- | Sm/- | Planned |
+| [GMM-43](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/43) | Evaluation questions ask for less than their expected answers | evals | fix | v0.1.0 Governed batch metrics for agents | Hi/- | Sm/- | Planned |
 
 ## Delivered
 
