@@ -31,6 +31,7 @@ from harness.conversation import converse, tools_of
 from harness.data import _trino_mistake, sample_arms
 from harness.prompt import submit_tool, system_prompt
 from harness.record import Arm, Call, Ended, RunError, load_run
+from harness.results import score_sheet
 from harness.spending import Spending, SpendingLimit
 from harness.sql_guard import guarded
 
@@ -228,11 +229,35 @@ def test_a_result_and_a_failure_from_trino() -> None:
     with trino_standin(Poll(error="GENERIC_INTERNAL_ERROR")) as standin:
         with pytest.raises(PlatformFailure, match="TrinoQueryError"):
             _sql(_on_trino(standin), "select 1")
-    # A mistake in the SQL is the model's, and so is a query that needs too much memory.
-    for kind, cause in (("USER_ERROR", "TrinoUserError"), ("INSUFFICIENT_RESOURCES", "")):
-        error = {"errorType": kind, "errorName": "COLUMN_NOT_FOUND", "message": "No column x"}
-        made = getattr(trino.exceptions, cause or "TrinoQueryError")(error)
-        assert _trino_mistake(made) == "COLUMN_NOT_FOUND: No column x"
+
+
+@pytest.mark.parametrize(
+    ("kind", "name", "of_the_model"),
+    [
+        ("USER_ERROR", "COLUMN_NOT_FOUND", True),
+        ("USER_ERROR", "SYNTAX_ERROR", True),
+        ("INSUFFICIENT_RESOURCES", "EXCEEDED_LOCAL_MEMORY_LIMIT", True),
+        # The next ones would go away at a quieter moment.
+        ("INSUFFICIENT_RESOURCES", "CLUSTER_OUT_OF_MEMORY", False),
+        ("INSUFFICIENT_RESOURCES", "QUERY_QUEUE_FULL", False),
+        ("INSUFFICIENT_RESOURCES", "ADMINISTRATIVELY_PREEMPTED", False),
+        ("USER_ERROR", "ADMINISTRATIVELY_KILLED", False),
+        ("INTERNAL_ERROR", "NO_NODES_AVAILABLE", False),
+        ("EXTERNAL", "ICEBERG_FILESYSTEM_ERROR", False),
+    ],
+)
+def test_whose_mistake_a_trino_error_is(kind, name, of_the_model) -> None:
+    error = trino.exceptions.TrinoQueryError(
+        {"errorType": kind, "errorName": name, "message": "Words"}
+    )
+    assert _trino_mistake(error) == (f"{name}: Words" if of_the_model else None)
+
+
+def test_one_huge_row_is_an_error_too() -> None:
+    """5,000 rows can be right, and 3 MB in one row would be sent with every later request."""
+    big = _sql(_baseline(), f"select string_agg(zone_id || repeat('x', 99), '') from {COVERAGE}")
+    assert big.is_error and "more than 700,000 characters" in big.text and len(big.text) < 200
+    assert not _sql(_baseline(), f"select * from {COVERAGE} limit 5000").is_error
 
 
 @pytest.mark.parametrize(
@@ -407,6 +432,15 @@ def test_a_request_with_an_unknown_end_counts_in_full(tmp_path) -> None:
     assert Decimal("0.16") < _spent(tmp_path) - Decimal("0.003") < Decimal("0.25")
 
 
+def test_a_request_that_was_never_sent_costs_nothing(tmp_path) -> None:
+    model = Model([httpx2.ConnectError("no network")], again=True)
+    assert _converse(tmp_path, model).error == "API: APIConnectionError"
+    assert len(model.requests) == 3 and _spent(tmp_path) == 0
+    # A connection that broke later may have been answered, and billed.
+    _converse(tmp_path, Model([httpx2.RemoteProtocolError("closed"), says(REFUSE)]))
+    assert _spent(tmp_path) > Decimal("0.16")
+
+
 def test_the_reservation_is_never_below_the_cost(tmp_path) -> None:
     """One token per byte, all written to the cache, and every output token used."""
 
@@ -443,6 +477,13 @@ def test_the_spending_record(tmp_path) -> None:
 
 
 # --- the run
+
+
+@pytest.fixture(autouse=True)
+def _committed(monkeypatch) -> None:
+    """These tests also run while the code is being changed, and in a checkout of one commit."""
+    monkeypatch.setattr(runner, "_code", lambda: ("0" * 40, False))
+    monkeypatch.setattr(runner, "_same_code", lambda commit: commit == "0" * 40)
 
 
 def _run(tmp_path, monkeypatch, model: Model, *more: str, kind: str = "dry") -> int:
@@ -493,6 +534,8 @@ def test_a_run_goes_on_where_it_stopped(tmp_path, monkeypatch, capsys) -> None:
         f" Go on with --resume {path.name}\n"
     )
     assert len(load_run(path).transcripts) == 3
+    # As CI checks it, should somebody commit the stopped run.
+    assert json.loads((path / "scores.json").read_text()) == score_sheet(load_run(path))
     assert [file.name for file in (path / "failed").iterdir()] == ["q03.governed.1.json"]
     before = {file: file.read_bytes() for file in (path / "transcripts").iterdir()}
 
@@ -556,13 +599,38 @@ def test_the_full_run_does_not_start_on_other_tables(tmp_path, monkeypatch) -> N
         asyncio.run(go())
 
 
-def test_a_full_run_needs_committed_code(tmp_path, monkeypatch, capsys) -> None:
+@pytest.mark.parametrize("kind", ["dry", "full"])
+def test_a_run_needs_committed_code(tmp_path, monkeypatch, capsys, kind) -> None:
     _fake_trino(monkeypatch, tmp_path, DATA["build"]["snapshots"])
     monkeypatch.setattr(runner, "_code", lambda: ("0" * 40, True))
     model = Model([_knows], again=True)
-    assert _run(tmp_path, monkeypatch, model, kind="full") == 1
+    assert _run(tmp_path, monkeypatch, model, kind=kind) == 1
     assert "commit first" in capsys.readouterr().err
     assert model.requests == [] and not (tmp_path / "runs").exists()
+
+
+def test_what_counts_as_the_same_code(tmp_path, monkeypatch) -> None:
+    """Committing a run between a stop and its resume is not a change; anything else is."""
+    monkeypatch.undo()
+    monkeypatch.setattr(runner, "ROOT", tmp_path)
+
+    def commit(name: str) -> str:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name)
+        assert runner._code()[1] is not name.startswith("evals/runs/")
+        runner._git("add", "-A")
+        runner._git(*who, "commit", "-q", "-m", name)
+        return runner._code()[0]
+
+    who = ("-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false")
+    runner._git("init", "-q")
+    runner._git(*who, "commit", "-q", "--allow-empty", "-m", "start")
+    first = commit("evals/harness/code.py")
+    commit("evals/runs/one/run.json")
+    assert runner._same_code(first)
+    commit("src/other.py")
+    assert not runner._same_code(first)
 
 
 @pytest.mark.parametrize("limit", ["0", "-1", "5.01"])

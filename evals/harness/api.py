@@ -26,6 +26,8 @@ SDK = f"anthropic {anthropic.__version__}"
 _HIDDEN_INPUT_TOKENS = 3_000
 _RETRY_WAITS = (5, 30)
 _LONGEST_WAIT = 60
+# There was no connection yet, so nothing can have been billed.
+_NEVER_SENT = (httpx2.ConnectError, httpx2.ConnectTimeout, httpx2.PoolTimeout)
 
 
 class ApiFailure(Exception):
@@ -86,6 +88,8 @@ class Api:
                 again = exc.status_code in (408, 409, 429) or exc.status_code >= 500
                 failure, asked = _described(exc), exc.response.headers.get("retry-after", "")
             except anthropic.APIConnectionError as exc:
+                if isinstance(exc.__cause__, _NEVER_SENT):
+                    self._spending.settle(number, Decimal(0))
                 again, failure, asked = True, _described(exc), ""
             except anthropic.APIError as exc:
                 again, failure, asked = False, _described(exc), ""

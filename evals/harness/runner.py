@@ -23,7 +23,7 @@ import yaml
 from governed_metrics_mcp.policy.limits import LIMITS
 from governed_metrics_mcp.semantic.catalog import Catalog
 from harness.api import EFFORT, MAX_OUTPUT_TOKENS, MODEL, SDK, Api
-from harness.arms import Arm
+from harness.arms import MAX_CHARACTERS, Arm
 from harness.conversation import MAX_REQUESTS, converse, tools_of
 from harness.data import ROOT, sample_arms, trino_arms
 from harness.prompt import system_prompt
@@ -76,8 +76,8 @@ async def make_run(
     with tempfile.TemporaryDirectory() as folder:
         async with _ARMS[kind](data, pathlib.Path(folder) / "audit.jsonl") as (catalog, arms):
             info = _info(kind, runs, questions, data, system, catalog, arms)
-            if kind == "full" and info.uncommitted_changes:
-                raise RunError("commit first: a full run records the code that made it")
+            if info.uncommitted_changes:
+                raise RunError("commit first: a run records the code that made it")
             with Spending(runs / SPENDING_FILE, kind, resume or info.id, limit) as spending:
                 path = _start(runs, info, questions, resume)
                 api = connect(spending)
@@ -86,8 +86,9 @@ async def make_run(
                 finally:
                     await api.close()
                     say(f"{kind} runs have cost {spending.spent:.4f} USD of {limit} so far")
-    run = load_run(path)
-    write_json(path / "scores.json", score_sheet(run))
+                    # Also when the run stopped: CI scores every run that is committed.
+                    run = load_run(path)
+                    write_json(path / "scores.json", score_sheet(run))
     return run
 
 
@@ -156,6 +157,7 @@ def _info(
             "max_requests": MAX_REQUESTS,
             "max_output_tokens": MAX_OUTPUT_TOKENS,
             "max_rows": LIMITS.max_rows,
+            "max_sql_result_characters": MAX_CHARACTERS,
             "timeout_seconds": LIMITS.timeout_seconds,
             "max_scan_bytes": LIMITS.max_scan_bytes,
         },
@@ -175,22 +177,31 @@ def _new_id(runs: pathlib.Path, base: str) -> str:
     return name
 
 
+def _git(*arguments: str) -> str:
+    done = subprocess.run(  # noqa: S603
+        ["git", *arguments],  # noqa: S607
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode:
+        raise RunError(f"git {arguments[0]} failed, so the code of the run is not known")
+    return done.stdout.strip()
+
+
+# Everything but the files that runs write.
+_CODE = ("--", ".", ":!evals/runs")
+
+
 def _code() -> tuple[str, bool]:
-    """The commit, and whether anything but a run's own files differs from it."""
+    """The commit, and whether the code differs from it."""
+    return _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain", *_CODE))
 
-    def git(*arguments: str) -> str:
-        done = subprocess.run(  # noqa: S603
-            ["git", *arguments],  # noqa: S607
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if done.returncode:
-            raise RunError("git cannot say which commit this is")
-        return done.stdout.strip()
 
-    return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--", ".", ":!evals/runs"))
+def _same_code(commit: str) -> bool:
+    """Whether the code is the one of `commit`. Runs may have been committed since."""
+    return not _git("diff", "--name-only", commit, "HEAD", *_CODE)
 
 
 def _start(runs: pathlib.Path, info: RunInfo, questions: bytes, resume: str | None) -> pathlib.Path:
@@ -204,9 +215,12 @@ def _start(runs: pathlib.Path, info: RunInfo, questions: bytes, resume: str | No
     earlier = load_run(path)
     if not incomplete(earlier):
         raise RunError(f"{resume} is complete")
-    now = info.model_dump(exclude={"id", "started_at"})
-    before = earlier.info.model_dump(exclude={"id", "started_at"})
-    if changed := [name for name in now if now[name] != before[name]]:
+    now = info.model_dump(exclude={"id", "started_at", "commit"})
+    before = earlier.info.model_dump(exclude={"id", "started_at", "commit"})
+    changed = [name for name in now if now[name] != before[name]]
+    if not _same_code(earlier.info.commit):
+        changed.append("code")
+    if changed:
         raise RunError(f"{resume} cannot go on, because this changed: {', '.join(changed)}")
     return path
 
@@ -214,7 +228,8 @@ def _start(runs: pathlib.Path, info: RunInfo, questions: bytes, resume: str | No
 def summary(run: Run) -> str:
     """What the run cost, and what a full run would at the same cost per conversation.
 
-    The demo question is asked once in either; the others stand for the rest of the set.
+    The demo question is asked once in either; the others stand for the rest of the set. A full run
+    costs more than that: its lists of metrics and tables are longer than the sample's.
     """
     lines = [f"{run.info.id}: {cost(run, [*run.transcripts.values(), *run.failed]):.4f} USD"]
     estimate = Decimal(0)
@@ -225,5 +240,8 @@ def summary(run: Run) -> str:
         demo = mine.pop(DRY_QUESTIONS[0])
         estimate += demo + rest * sum(mine.values()) / len(mine)
     if run.info.kind == "dry":
-        lines.append(f"  a full run at this cost per question: {estimate:.2f} USD")
+        lines.append(
+            f"  a full run at this cost per question: {estimate:.2f} USD, before the longer lists"
+            " of metrics and tables"
+        )
     return "\n".join(lines)

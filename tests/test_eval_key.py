@@ -128,6 +128,7 @@ def _run(tmp_path, monkeypatch, answers, again=True) -> int:
     async def no_wait(_: float) -> None: ...
 
     monkeypatch.setattr(api_module, "Api", lambda key, spending: Api(key, spending, model, no_wait))
+    monkeypatch.setattr(runner, "_code", lambda: ("0" * 40, False))
     return cli.main(["dry", "--max-usd", "5"], tmp_path)
 
 

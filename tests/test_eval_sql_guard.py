@@ -161,4 +161,28 @@ def test_ordinary_sql_passes(sql) -> None:
 
 
 def test_a_comment_cannot_carry_anything_to_the_database() -> None:
-    assert "remark" not in _guarded(f"select 1 /* remark */ from {COVERAGE} -- remark")
+    for end in ("", ";"):
+        assert "remark" not in _guarded(f"select 1 /* remark */ from {COVERAGE}{end} -- remark")
+
+
+@pytest.mark.parametrize("dialect", ["trino", "duckdb"])
+def test_a_very_long_condition_is_the_models_mistake(dialect) -> None:
+    """Not a crash, which would count as a failure of the platform."""
+    long = " or ".join(["zone_id = '1'"] * 5_000)
+    with pytest.raises(SqlRefused, match="too deeply"):
+        _guarded(f"select 1 from {COVERAGE} where {long}", dialect)
+
+
+@pytest.mark.parametrize(
+    ("literal", "written"),
+    [
+        ("decimal '0.95'", "DECIMAL(3, 2)"),
+        ("decimal '-12.5'", "DECIMAL(3, 1)"),
+        ("decimal '7'", "DECIMAL(1, 0)"),
+        ("cast(zone_id as decimal)", "CAST(zone_id AS DECIMAL)"),
+        ("cast('0.95' as decimal(10, 4))", "DECIMAL(10, 4)"),
+    ],
+)
+def test_a_decimal_literal_keeps_its_digits(literal, written) -> None:
+    """Trino reads `CAST('0.95' AS DECIMAL)`, which sqlglot makes of it, as 1."""
+    assert written in _guarded(f"select {literal} from {COVERAGE}")

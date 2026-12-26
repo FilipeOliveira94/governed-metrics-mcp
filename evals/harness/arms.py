@@ -28,6 +28,10 @@ from governed_metrics_mcp.server.tools import TOOLS
 from harness.sql_guard import SqlRefused, guarded
 
 SQL_TOOL = "run_sql"
+# About the longest answer of the governed tools: 5,000 rows with four dimensions. SQL can also put
+# megabytes in one row, and the next request would carry them all.
+MAX_CHARACTERS = 700_000
+_ADVICE = "Group the rows, filter them or ask for a shorter period."
 
 
 class PlatformFailure(Exception):
@@ -195,7 +199,14 @@ class BaselineArm:
             json.dumps([_cell(value) for value in row], ensure_ascii=False) for row in rows
         )
         head = json.dumps({"columns": self._names, "row_count": len(rows)}, ensure_ascii=False)
-        return ToolResult(f'{head[:-1]}, "rows": [\n{lines}]}}')
+        text = f'{head[:-1]}, "rows": [\n{lines}]}}'
+        if len(text) > MAX_CHARACTERS:
+            return ToolResult(
+                f"The result has more than {MAX_CHARACTERS:,} characters, so none is shown."
+                f" {_ADVICE}",
+                is_error=True,
+            )
+        return ToolResult(text)
 
 
 def _cell(value: Any) -> Any:
@@ -214,15 +225,14 @@ def _cell(value: Any) -> Any:
 
 
 def _over(limit: Limit, limits: Limits) -> str:
-    advice = "Group the rows, filter them or ask for a shorter period."
     match limit:
         case Limit.ROWS:
-            return f"The result has more than {limits.max_rows:,} rows, so none is shown. {advice}"
+            return f"The result has more than {limits.max_rows:,} rows, so none is shown. {_ADVICE}"
         case Limit.TIMEOUT:
-            return f"The query was stopped after {limits.timeout_seconds:g} seconds. {advice}"
+            return f"The query was stopped after {limits.timeout_seconds:g} seconds. {_ADVICE}"
         case Limit.SCAN:
             size = limits.max_scan_bytes / 1_000_000_000
-            return f"The query was stopped: it read more than {size:g} GB. {advice}"
+            return f"The query was stopped: it read more than {size:g} GB. {_ADVICE}"
     raise ValueError(limit)
 
 

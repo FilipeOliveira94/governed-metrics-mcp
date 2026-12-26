@@ -46,6 +46,15 @@ _DUCKDB_FAILURES = (
     duckdb.FatalException,
     duckdb.ConnectionException,
 )
+# Trino's limits for one query, which it does not call user errors.
+_TRINO_QUERY_LIMITS = {
+    "EXCEEDED_LOCAL_MEMORY_LIMIT",
+    "EXCEEDED_GLOBAL_MEMORY_LIMIT",
+    "EXCEEDED_CPU_LIMIT",
+    "EXCEEDED_SCAN_LIMIT",
+}
+# What it does call user errors, although somebody else stopped or turned down the query.
+_TRINO_STOPPED = {"ADMINISTRATIVELY_KILLED", "QUERY_REJECTED", "USER_CANCELED"}
 
 
 @contextlib.asynccontextmanager
@@ -158,9 +167,10 @@ def _duckdb_mistake(error: Exception) -> str | None:
 
 
 def _trino_mistake(error: Exception) -> str | None:
-    if isinstance(error, trino.exceptions.TrinoQueryError) and error.error_type in (
-        "USER_ERROR",
-        "INSUFFICIENT_RESOURCES",
-    ):
+    if not isinstance(error, trino.exceptions.TrinoQueryError):
+        return None
+    of_the_query = error.error_type == "USER_ERROR" and error.error_name not in _TRINO_STOPPED
+    if of_the_query or error.error_name in _TRINO_QUERY_LIMITS:
         return f"{error.error_name}: {error.message}"
+    # A full queue, a cluster out of memory: another moment would have given another answer.
     return None

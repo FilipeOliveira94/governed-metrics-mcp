@@ -67,7 +67,7 @@ An attempt that an API or platform failure ended is no verdict on the model. It 
 
 Everything else is the same: the model and effort, the instructions (`harness/prompt.py`), the question, the answer form, at most 20 requests of 16,000 output tokens each. The server's clock is set to `reference_date`. The instructions hold general rules only. One of them, "give the 10 largest" when a "where" question names no number, comes from q01.
 
-The SQL tool is the one exception to rule 1, and it is never part of the server. `harness/sql_guard.py` lets one SELECT through, on those tables only, and adds the row limit. A table description loses each sentence that names Bronze or Silver.
+The SQL tool is the one exception to rule 1, and it is never part of the server. `harness/sql_guard.py` lets one SELECT through, on those tables only, and adds the row limit. A result over 700,000 characters is an error too, about the most that the governed tools give for 5,000 rows. A table description loses each sentence that names Bronze or Silver.
 
 ## Making a run
 
@@ -81,7 +81,8 @@ uv run python evals/run.py full --max-usd 12        # all 30 on Trino, with the 
 - **Key:** in the environment variable `GOVERNED_METRICS_EVAL_API_KEY`. The harness uses no other credential, takes the key out of its environment at once, and refuses to write a file that holds it.
 - **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so commit that file with the run.
 - **A failure** of the API or the platform stops the run. `--resume <id>` goes on with it, as long as the code, questions and data are the same, and never asks an answered question again.
-- **The data** has to be the build that `questions.yaml` names. A full run also checks the table snapshots, and needs committed code. It takes the manifests and the Trino credentials from where the server does.
+- **The code** has to be committed. Committing a stopped run before its `--resume` is fine.
+- **The data** has to be the build that `questions.yaml` names. A full run also checks the table snapshots. It takes the manifests and the Trino credentials from where the server does.
 - **A dry run** ends with its cost and what a full run would cost at that rate. Its five questions (q01, q03, q19, q21, q30) have the same answers on the sample. It is never published.
 
 ## Scoring a recorded run

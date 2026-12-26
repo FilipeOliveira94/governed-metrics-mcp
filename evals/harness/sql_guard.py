@@ -7,6 +7,7 @@ again from the checked tree, so a query that two parsers read differently cannot
 
 from __future__ import annotations
 
+import re
 from collections.abc import Set
 
 import sqlglot
@@ -33,14 +34,27 @@ def guarded(sql: str, dialect: str, tables: Set[str], max_rows: int) -> str:
     long instead of a cut one.
     """
     try:
-        statements = [s for s in sqlglot.parse(sql, dialect=dialect) if s is not None]
+        return _guarded(sql, dialect, tables, max_rows)
     except SqlglotError:
         raise SqlRefused(f"This is not a query that can be read as {dialect} SQL.") from None
+    except RecursionError:
+        raise SqlRefused("The query is nested too deeply. Write it shorter.") from None
+
+
+def _guarded(sql: str, dialect: str, tables: Set[str], max_rows: int) -> str:
+    # A comment after the last semicolon comes as a statement of its own.
+    statements = [
+        statement
+        for statement in sqlglot.parse(sql, dialect=dialect)
+        if statement is not None and not isinstance(statement, exp.Semicolon)
+    ]
     if len(statements) != 1 or not isinstance(statements[0], (exp.Select, exp.SetOperation)):
         raise SqlRefused("Send one SELECT statement, with or without WITH, and nothing else.")
     [query] = statements
     _check(query, frozenset(), tables)
     _limit(query, max_rows + 1)
+    if dialect == "trino":
+        _keep_decimals(query)
     return query.sql(dialect=dialect, comments=False)
 
 
@@ -78,6 +92,24 @@ def _check_table(table: exp.Table, ctes: frozenset[str], tables: Set[str]) -> No
         f" each table with its full name, {READ_CATALOG}.<schema>.<table>. A WITH name can be read"
         " only after its own definition."
     )
+
+
+def _keep_decimals(query: exp.Query) -> None:
+    """sqlglot writes `DECIMAL '0.95'` as a cast to DECIMAL, which Trino rounds to a whole number.
+    The literal has the digits it shows, so the cast has to name them."""
+    for cast in query.find_all(exp.Cast):
+        value, to = cast.this, cast.to
+        if not (to.is_type("decimal") and not to.expressions and value.is_string):
+            continue
+        if number := re.fullmatch(r"[+-]?(\d*)\.?(\d*)", value.name):
+            whole, part = number.groups()
+            to.set(
+                "expressions",
+                [
+                    exp.DataTypeParam(this=exp.Literal.number(size))
+                    for size in (max(len(whole) + len(part), 1), len(part))
+                ],
+            )
 
 
 def _limit(query: exp.Query, most: int) -> None:
