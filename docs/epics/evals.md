@@ -19,6 +19,8 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-25: A model that declines by itself counts as refused, like one that got a refusal from the server. The report counts the two apart, because only the second shows the policy at work. (GMM-16)
 - 2026-12-25: q24 asks to run SQL, which is what text-to-SQL does, so it is shown but not scored for the baseline. The other refusal questions count for both arms, in a table apart from the accuracy. (GMM-16)
 - 2026-12-25: Spending limits: $5 for all dry runs of GMM-16 together, $12 for GMM-17's full run. (GMM-16)
+- 2026-12-25: The baseline's SQL tool is the one exception to rules 1 and 4: it lives in the harness, never in the server, and its queries need no time range. They keep the server's row, time and scan limits, because asking for a date filter would help or block the baseline in ways plain text-to-SQL would not be. (GMM-16)
+- 2026-12-25: The baseline knows the columns, types and descriptions of the 12 tables the server reads, but not the metric definitions, which are what the comparison is about. (GMM-16)
 
 ## Reports
 

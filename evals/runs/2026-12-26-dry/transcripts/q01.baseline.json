@@ -1,0 +1,351 @@
+{
+ "question": "q01",
+ "arm": "baseline",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 746,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 1977
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 1137,
+    "cache_read_input_tokens": 1977,
+    "cache_creation_input_tokens": 2472
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 662,
+    "cache_read_input_tokens": 4449,
+    "cache_creation_input_tokens": 2712
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 614,
+    "cache_read_input_tokens": 7161,
+    "cache_creation_input_tokens": 767
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 1364,
+    "cache_read_input_tokens": 7928,
+    "cache_creation_input_tokens": 770
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select 'patrol' t, min(hour_start)::varchar a, max(hour_start)::varchar b, count(*) n, count(distinct zone_id) z from iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage\nunion all select 'plant', min(planted_month)::varchar, max(planted_month)::varchar, count(*), count(distinct zone_id) from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival"
+   },
+   "result": "{\"columns\": [\"t\", \"a\", \"b\", \"n\", \"z\"], \"row_count\": 2, \"rows\": [\n[\"patrol\", \"2026-11-30 00:00:00\", \"2026-12-19 23:00:00\", 13862, 575],\n[\"plant\", \"2025-10-01\", \"2026-12-01\", 10350, 92]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select source_id, min(export_date), max(export_date), count(*), list(export_date order by export_date) filter (where not drop_landed or export_date>='2026-11-25') from iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days group by 1"
+   },
+   "result": "{\"columns\": [\"source_id\", \"min(export_date)\", \"max(export_date)\", \"count_star()\", \"array_agg(export_date ORDER BY export_date) FILTER (WHERE ((NOT drop_landed) OR (export_date >= '2026-11-25')))\"], \"row_count\": 1, \"rows\": [\n[\"bioguardia_ops\", \"2026-11-30\", \"2026-12-19\", 20, [\"2026-11-30\", \"2026-12-01\", \"2026-12-02\", \"2026-12-03\", \"2026-12-04\", \"2026-12-05\", \"2026-12-06\", \"2026-12-07\", \"2026-12-08\", \"2026-12-09\", \"2026-12-10\", \"2026-12-11\", \"2026-12-12\", \"2026-12-13\", \"2026-12-14\", \"2026-12-15\", \"2026-12-16\", \"2026-12-17\", \"2026-12-18\", \"2026-12-19\"]]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select source_id, export_date, drop_landed from iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days where export_date>='2026-11-28' order by 1,2"
+   },
+   "result": "{\"columns\": [\"source_id\", \"export_date\", \"drop_landed\"], \"row_count\": 20, \"rows\": [\n[\"bioguardia_ops\", \"2026-11-30\", true],\n[\"bioguardia_ops\", \"2026-12-01\", true],\n[\"bioguardia_ops\", \"2026-12-02\", true],\n[\"bioguardia_ops\", \"2026-12-03\", true],\n[\"bioguardia_ops\", \"2026-12-04\", true],\n[\"bioguardia_ops\", \"2026-12-05\", true],\n[\"bioguardia_ops\", \"2026-12-06\", true],\n[\"bioguardia_ops\", \"2026-12-07\", true],\n[\"bioguardia_ops\", \"2026-12-08\", true],\n[\"bioguardia_ops\", \"2026-12-09\", true],\n[\"bioguardia_ops\", \"2026-12-10\", true],\n[\"bioguardia_ops\", \"2026-12-11\", true],\n[\"bioguardia_ops\", \"2026-12-12\", true],\n[\"bioguardia_ops\", \"2026-12-13\", true],\n[\"bioguardia_ops\", \"2026-12-14\", true],\n[\"bioguardia_ops\", \"2026-12-15\", true],\n[\"bioguardia_ops\", \"2026-12-16\", true],\n[\"bioguardia_ops\", \"2026-12-17\", true],\n[\"bioguardia_ops\", \"2026-12-18\", true],\n[\"bioguardia_ops\", \"2026-12-19\", true]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select hour_start::date d, count(*) n, count(distinct zone_id) z, sum(patrol_minutes) m from iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage where hour_start>='2026-11-23' group by 1 order by 1"
+   },
+   "result": "{\"columns\": [\"d\", \"n\", \"z\", \"m\"], \"row_count\": 20, \"rows\": [\n[\"2026-11-30\", 715, 102, 37963.66666666667],\n[\"2026-12-01\", 692, 104, 36683.5],\n[\"2026-12-02\", 681, 95, 36338.83333333333],\n[\"2026-12-03\", 698, 97, 36852.83333333334],\n[\"2026-12-04\", 705, 103, 37983.99999999999],\n[\"2026-12-05\", 644, 97, 35186.166666666664],\n[\"2026-12-06\", 695, 104, 36595.666666666664],\n[\"2026-12-07\", 731, 104, 38411.99999999999],\n[\"2026-12-08\", 689, 96, 37888.83333333333],\n[\"2026-12-09\", 706, 98, 37194.166666666664],\n[\"2026-12-10\", 668, 99, 35223.16666666668],\n[\"2026-12-11\", 738, 97, 39668.83333333333],\n[\"2026-12-12\", 691, 95, 36865.00000000001],\n[\"2026-12-13\", 699, 106, 37038.666666666664],\n[\"2026-12-14\", 714, 99, 39983.499999999985],\n[\"2026-12-15\", 647, 97, 34769.66666666666],\n[\"2026-12-16\", 717, 98, 37571.000000000015],\n[\"2026-12-17\", 736, 106, 38777.999999999985],\n[\"2026-12-18\", 656, 96, 36079.83333333334],\n[\"2026-12-19\", 640, 93, 34213.666666666664]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select check_day, count(*), count(distinct zone_id), min(planted_month), max(planted_month), sum(seedlings_checked), sum(surviving_seedlings) from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival group by 1 order by 1"
+   },
+   "result": "{\"columns\": [\"check_day\", \"count_star()\", \"count(DISTINCT zone_id)\", \"min(planted_month)\", \"max(planted_month)\", \"sum(seedlings_checked)\", \"sum(surviving_seedlings)\"], \"row_count\": 3, \"rows\": [\n[30, 3450, 92, \"2025-10-01\", \"2026-12-01\", 8173515, 7276677.4165],\n[90, 3450, 92, \"2025-10-01\", \"2026-12-01\", 4697365, 3723607.7563],\n[365, 3450, 92, \"2025-10-01\", \"2026-12-01\", 3607156, 2537484.6764]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "select check_day, planted_month, count(*) n, sum(seedlings_checked) c, sum(surviving_seedlings) s, count(surviving_seedlings) k from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival group by 1,2 order by 1,2"
+   },
+   "result": "{\"columns\": [\"check_day\", \"planted_month\", \"n\", \"c\", \"s\", \"k\"], \"row_count\": 27, \"rows\": [\n[30, \"2025-10-01\", 68, 178480, 159543.3929, 68],\n[30, \"2025-11-01\", 625, 1971592, 1748920.9276, 625],\n[30, \"2025-12-01\", 493, 1457084, 1301147.3804, 492],\n[30, \"2026-07-01\", 6, 22011, 19395.4239, 6],\n[30, \"2026-08-01\", 219, 605360, 542751.538, 219],\n[30, \"2026-09-01\", 176, 471855, 419051.6511, 176],\n[30, \"2026-10-01\", 657, 2017723, 1792950.6054, 656],\n[30, \"2026-11-01\", 711, 1449410, 1292916.4972, 503],\n[30, \"2026-12-01\", 495, 0, null, 0],\n[90, \"2025-10-01\", 68, 178480, 142477.3265, 68],\n[90, \"2025-11-01\", 625, 1971592, 1557495.3091, 625],\n[90, \"2025-12-01\", 493, 1457084, 1154257.5206, 492],\n[90, \"2026-07-01\", 6, 22011, 17755.4088, 6],\n[90, \"2026-08-01\", 219, 605360, 484180.6691, 219],\n[90, \"2026-09-01\", 176, 462838, 367441.5222, 173],\n[90, \"2026-10-01\", 657, 0, null, 0],\n[90, \"2026-11-01\", 711, 0, null, 0],\n[90, \"2026-12-01\", 495, 0, null, 0],\n[365, \"2025-10-01\", 68, 178480, 126136.686, 68],\n[365, \"2025-11-01\", 625, 1971592, 1382229.5979, 625],\n[365, \"2025-12-01\", 493, 1457084, 1029118.3925, 492],\n[365, \"2026-07-01\", 6, 0, null, 0],\n[365, \"2026-08-01\", 219, 0, null, 0],\n[365, \"2026-09-01\", 176, 0, null, 0],\n[365, \"2026-10-01\", 657, 0, null, 0],\n[365, \"2026-11-01\", 711, 0, null, 0],\n[365, \"2026-12-01\", 495, 0, null, 0]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "with p as (select zone_id, coalesce(sum(patrol_minutes) filter (where hour_start<'2026-12-07'),0) prev, coalesce(sum(patrol_minutes) filter (where hour_start>='2026-12-07'),0) cur from iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage where hour_start>='2026-11-30' and hour_start<'2026-12-14' group by 1),\ntop as (select *, cur-prev d from p where cur<prev order by d limit 10),\ns as (select zone_id, check_day, sum(seedlings_checked) c, sum(surviving_seedlings) v from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival group by 1,2)\nselect t.zone_id, z.zone_code, z.reserve_name, t.prev, t.cur, t.d, s.check_day, s.c, s.v, s.v/nullif(s.c,0) r from top t left join iceberg_readonly.bioguardia_shared.dim_bioguardia_zones z using(zone_id) left join s using(zone_id) order by t.d, t.zone_id, s.check_day"
+   },
+   "result": "{\"columns\": [\"zone_id\", \"zone_code\", \"reserve_name\", \"prev\", \"cur\", \"d\", \"check_day\", \"c\", \"v\", \"r\"], \"row_count\": 10, \"rows\": [\n[\"ZON-000049\", \"0001-048\", \"Parque Estadual Serra dos Bugios\", 2175.0000000000005, 196.66666666666669, -1978.3333333333337, null, null, null, null],\n[\"ZON-000081\", \"0001-080\", \"Parque Estadual Serra dos Bugios\", 1904.9999999999998, 0.0, -1904.9999999999998, null, null, null, null],\n[\"ZON-000514\", \"0030-513\", \"RPPN Baía dos Botos\", 2100.0000000000005, 330.0, -1770.0000000000005, null, null, null, null],\n[\"ZON-000193\", \"0003-192\", \"Estação Ecológica Vale da Juçara\", 2099.8333333333335, 420.00000000000006, -1679.8333333333335, null, null, null, null],\n[\"ZON-000294\", \"0009-293\", \"Refúgio de Vida Silvestre Vale do Inhambu\", 1875.0, 270.0, -1605.0, null, null, null, null],\n[\"ZON-000298\", \"0009-297\", \"Refúgio de Vida Silvestre Vale do Inhambu\", 1605.0, 0.0, -1605.0, null, null, null, null],\n[\"ZON-000331\", \"0010-330\", \"Reserva Biológica Rio das Antas Azuis\", 1589.8333333333335, 0.0, -1589.8333333333335, null, null, null, null],\n[\"ZON-000160\", \"0001-159\", \"Parque Estadual Serra dos Bugios\", 1544.9999999999998, 0.0, -1544.9999999999998, null, null, null, null],\n[\"ZON-000579\", \"0036-578\", \"Refúgio de Vida Silvestre Mata do Sabiá-Cinza\", 1469.8333333333333, 0.0, -1469.8333333333333, null, null, null, null],\n[\"ZON-000550\", \"0033-549\", \"Reserva Biológica Vale da Juçara\", 1455.0, 0.0, -1455.0, null, null, null, null]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "with p as (select zone_id, coalesce(sum(patrol_minutes) filter (where hour_start<'2026-12-07'),0) prev, coalesce(sum(patrol_minutes) filter (where hour_start>='2026-12-07'),0) cur from iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage where hour_start>='2026-11-30' and hour_start<'2026-12-14' group by 1),\npl as (select distinct zone_id from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival)\nselect count(*) zones, count(*) filter (where cur<prev) fell, count(*) filter (where pl.zone_id is not null) planted_patrolled, count(*) filter (where cur<prev and pl.zone_id is not null) planted_fell, (select count(*) from pl) planted, sum(prev), sum(cur) from p left join pl using(zone_id)"
+   },
+   "result": "{\"columns\": [\"zones\", \"fell\", \"planted_patrolled\", \"planted_fell\", \"planted\", \"sum(prev)\", \"sum(cur)\"], \"row_count\": 1, \"rows\": [\n[538, 262, 82, 42, 92, 257604.66666666666, 262290.6666666667]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "with p as (select zone_id, coalesce(sum(patrol_minutes) filter (where hour_start<'2026-12-07'),0) prev, coalesce(sum(patrol_minutes) filter (where hour_start>='2026-12-07'),0) cur from iceberg_readonly.bioguardia_operations.mart_bioguardia_patrol_coverage where hour_start>='2026-11-30' and hour_start<'2026-12-14' group by 1)\nselect check_day, coalesce(cur<prev,false) fell, count(distinct s.zone_id) z, sum(surviving_seedlings)/sum(seedlings_checked) filter (where surviving_seedlings is not null) r from iceberg_readonly.bioguardia_restoration.mart_bioguardia_planting_survival s left join p using(zone_id) group by 1,2 order by 1,2"
+   },
+   "result": "{\"columns\": [\"check_day\", \"fell\", \"z\", \"r\"], \"row_count\": 6, \"rows\": [\n[30, false, 50, 0.8904476960945897],\n[30, true, 42, 0.8900626538124854],\n[90, false, 50, 0.7932524311736254],\n[90, true, 42, 0.7920349535011918],\n[365, false, 50, 0.7079478362051007],\n[365, true, 42, 0.6977694245544873]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "zone_id"
+       },
+       {
+        "name": "zone_code"
+       },
+       {
+        "name": "reserve_name"
+       },
+       {
+        "name": "patrol_minutes_nov30_dec06",
+        "unit": "minutes"
+       },
+       {
+        "name": "patrol_minutes_dec07_dec13",
+        "unit": "minutes"
+       },
+       {
+        "name": "change",
+        "unit": "minutes"
+       }
+      ],
+      "rows": [
+       [
+        "ZON-000049",
+        "0001-048",
+        "Parque Estadual Serra dos Bugios",
+        2175.0000000000005,
+        196.66666666666669,
+        -1978.3333333333337
+       ],
+       [
+        "ZON-000081",
+        "0001-080",
+        "Parque Estadual Serra dos Bugios",
+        1904.9999999999998,
+        0,
+        -1904.9999999999998
+       ],
+       [
+        "ZON-000514",
+        "0030-513",
+        "RPPN Baía dos Botos",
+        2100.0000000000005,
+        330,
+        -1770.0000000000005
+       ],
+       [
+        "ZON-000193",
+        "0003-192",
+        "Estação Ecológica Vale da Juçara",
+        2099.8333333333335,
+        420.00000000000006,
+        -1679.8333333333335
+       ],
+       [
+        "ZON-000294",
+        "0009-293",
+        "Refúgio de Vida Silvestre Vale do Inhambu",
+        1875,
+        270,
+        -1605
+       ],
+       [
+        "ZON-000298",
+        "0009-297",
+        "Refúgio de Vida Silvestre Vale do Inhambu",
+        1605,
+        0,
+        -1605
+       ],
+       [
+        "ZON-000331",
+        "0010-330",
+        "Reserva Biológica Rio das Antas Azuis",
+        1589.8333333333335,
+        0,
+        -1589.8333333333335
+       ],
+       [
+        "ZON-000160",
+        "0001-159",
+        "Parque Estadual Serra dos Bugios",
+        1544.9999999999998,
+        0,
+        -1544.9999999999998
+       ],
+       [
+        "ZON-000579",
+        "0036-578",
+        "Refúgio de Vida Silvestre Mata do Sabiá-Cinza",
+        1469.8333333333333,
+        0,
+        -1469.8333333333333
+       ],
+       [
+        "ZON-000550",
+        "0033-549",
+        "Reserva Biológica Vale da Juçara",
+        1455,
+        0,
+        -1455
+       ]
+      ]
+     },
+     {
+      "columns": [
+       {
+        "name": "zone_id"
+       },
+       {
+        "name": "survival_day_30",
+        "unit": "share"
+       },
+       {
+        "name": "survival_day_90",
+        "unit": "share"
+       },
+       {
+        "name": "survival_day_365",
+        "unit": "share"
+       }
+      ],
+      "rows": [
+       [
+        "ZON-000049",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000081",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000514",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000193",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000294",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000298",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000331",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000160",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000579",
+        null,
+        null,
+        null
+       ],
+       [
+        "ZON-000550",
+        null,
+        null,
+        null
+       ]
+      ]
+     }
+    ],
+    "note": "\"This week\" is Mon 7 to Sun 13 Dec 2026 (today), compared with 30 Nov to 6 Dec. These are the 10 largest falls by zone. A zone with no patrol rows in a week counts as 0 minutes. The patrol data also has rows dated 14 to 19 Dec, after today; they are left out and are worth checking.\n\nNone of these 10 zones has planting records, so survival cannot be compared for them.\n\nLooking more widely, 262 zones had less patrol, and 42 of them have planting records. Their survival compared with the other 50 planted zones was:\n- Day 30: 0.890 vs 0.890\n- Day 90: 0.792 vs 0.793\n- Day 365: 0.698 vs 0.708\n\nSo survival is about the same, slightly lower at day 365. This covers all planting months with checks recorded, mostly from before this week, so it does not show any effect of this week's fall in patrols. Total patrol minutes across all zones rose from about 257,605 to 262,291."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}
