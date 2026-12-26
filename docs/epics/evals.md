@@ -40,6 +40,7 @@ None yet.
 
 - The data is synthetic and the author wrote the questions and answers. Reports say so and show every wrong answer.
 - The first question set uses ODP-187's history: exports of 1 November to 20 December 2026, seed 7, scale 0.1. Another period or scale needs new answers.
+- The report says whether the first dry run had asked a changed question. It does not look at a later dry run, nor at a full run that stopped, so a question reworded after one of those needs that in its reason. (GMM-43)
 
 ## Risks
 
