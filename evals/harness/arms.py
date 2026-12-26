@@ -31,6 +31,7 @@ SQL_TOOL = "run_sql"
 # About the longest answer of the governed tools: 5,000 rows with four dimensions. SQL can also put
 # megabytes in one row, and the next request would carry them all.
 MAX_CHARACTERS = 700_000
+_MOST_OF_AN_ERROR = 4_000
 _ADVICE = "Group the rows, filter them or ask for a shorter period."
 
 
@@ -192,7 +193,8 @@ class BaselineArm:
             text = self._describe(exc)
             if text is None:
                 raise PlatformFailure(f"the query failed with {type(exc).__name__}") from None
-            return ToolResult(text, is_error=True)
+            # It can quote a value of any length.
+            return ToolResult(text[:_MOST_OF_AN_ERROR], is_error=True)
         if len(rows) > self._limits.max_rows:
             return ToolResult(_over(Limit.ROWS, self._limits), is_error=True)
         lines = ",\n".join(
@@ -242,8 +244,8 @@ def _description(dialect: str, tables: Sequence[GoldTable], limits: Limits) -> s
     parts = [
         f"Run one read-only SELECT statement in {names[dialect]} SQL and get its rows. It can read"
         f" the tables below, each by its full name, {READ_CATALOG}.<schema>.<table>. A result of"
-        f" more than {limits.max_rows:,} rows, a query over {limits.timeout_seconds:g} seconds and"
-        f" one that reads more than {size:g} GB are errors."
+        f" more than {limits.max_rows:,} rows or {MAX_CHARACTERS:,} characters, a query over"
+        f" {limits.timeout_seconds:g} seconds and one that reads more than {size:g} GB are errors."
     ]
     for table in tables:
         lines = [f"{READ_CATALOG}.{table.name}"]

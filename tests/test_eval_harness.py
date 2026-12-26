@@ -260,6 +260,14 @@ def test_one_huge_row_is_an_error_too() -> None:
     assert not _sql(_baseline(), f"select * from {COVERAGE} limit 5000").is_error
 
 
+def test_an_error_that_quotes_a_huge_value_is_cut() -> None:
+    def broken(_sql):
+        raise ValueError("x" * 2_000_000)
+
+    arm = BaselineArm(lambda _named: broken, "duckdb", [], str)
+    assert _sql(arm, "select 1") == ToolResult("x" * 4_000, is_error=True)
+
+
 @pytest.mark.parametrize(
     ("arguments", "problem"),
     [
