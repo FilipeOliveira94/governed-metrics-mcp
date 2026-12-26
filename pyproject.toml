@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "anthropic==2.25.0",
     "pytest==9.2.0",
     "pyyaml==6.0.5",
     "ruff==0.17.8",
@@ -39,8 +40,11 @@ select = ["E", "F", "W", "I", "B", "UP", "S"]
 # Fixture DDL and reference SQL are built from module constants; no outside value reaches them.
 "tests/fixtures/*.py" = ["S101", "S608"]
 "tests/test_eval_questions.py" = ["S101", "S608"]
-# Statements the relation check reads; nothing runs them.
+# Statements the relation check and the harness's SQL guard read; nothing runs them.
 "tests/test_gold_only.py" = ["S101", "S608"]
+"tests/test_eval_sql_guard.py" = ["S101", "S608"]
+# A model's SQL, on the committed sample.
+"tests/test_eval_harness.py" = ["S101", "S608"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

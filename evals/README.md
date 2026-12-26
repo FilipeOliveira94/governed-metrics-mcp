@@ -1,14 +1,13 @@
 # Evaluation
 
-30 questions on BioGuardia Gold, each with the answer an agent should give, and the harness that scores what a model answered. Each question goes to the same model twice: with the governed tools, and with a SQL tool (the text-to-SQL baseline).
-
-The harness can score and report a recorded run. It cannot make one yet: the part that calls the model is the second half of GMM-16.
+30 questions on BioGuardia Gold, each with the answer an agent should give, and the harness that asks them and scores what a model answered. Each question goes to the same model twice: with the governed tools, and with a SQL tool (the text-to-SQL baseline).
 
 | File | Holds |
 | --- | --- |
-| `run.py` | The command: `score` and `report` |
-| `harness/` | The form of an answer, the scoring, the files of a run, prices and the report |
-| `runs/<id>/` | One recorded run; `harness/record.py` lists its files. None yet |
+| `run.py` | The command: `dry`, `full`, `score` and `report` |
+| `harness/` | The two arms, the conversation, the key and spending limit, the scoring and the report |
+| `runs/<id>/` | One recorded run; `harness/record.py` lists its files |
+| `runs/spending.jsonl` | What every request has cost, for the spending limit |
 | `reports/<id>.md` | The report of a full run. None yet |
 | `changes.yaml` | The reason for each question or answer changed since the last run that could be published |
 | `questions.yaml` | The questions, expected answers, data range, build and review record |
@@ -57,6 +56,34 @@ The model answers through a form (`harness/answer.py`): an outcome (`answer`, `n
 The accuracy covers q01 to q23. Refusing one of these is counted as refused, not as correct, even in q22, where the governed tools should refuse. q24 to q30 have a table of their own, which says whether the server refused or the model declined by itself. q24 asks to run SQL, so it is not scored for the baseline.
 
 An attempt that an API or platform failure ended is no verdict on the model. It is kept in the run's `failed/` folder and its cost counts, and the question has to be asked again before the run can be reported.
+
+## The two arms
+
+| | Governed tools | Text-to-SQL |
+| --- | --- | --- |
+| Data tools | The real server's three tools, through an MCP client in the same process | `run_sql`, which describes the tables: columns, types and dbt descriptions |
+| Reads | The metrics it serves | The 12 tables behind them, and no metric definition |
+| Limits | 5,000 rows, 30 seconds, 1 GB scanned, a time range | The same, without the time range |
+
+Everything else is the same: the model and effort, the instructions (`harness/prompt.py`), the question, the answer form, at most 20 requests of 16,000 output tokens each. The server's clock is set to `reference_date`. The instructions hold general rules only. One of them, "give the 10 largest" when a "where" question names no number, comes from q01.
+
+The SQL tool is the one exception to rule 1, and it is never part of the server. `harness/sql_guard.py` lets one SELECT through, on those tables only, and adds the row limit. A result over 700,000 characters is an error too, about the most that the governed tools give for 5,000 rows. A table description loses each sentence that names Bronze or Silver.
+
+## Making a run
+
+A run needs an API key and costs money:
+
+```bash
+make eval-dry-run                                   # 5 questions on sample/, without the platform
+uv run python evals/run.py full --max-usd 12        # all 30 on Trino, with the ODP stack up
+```
+
+- **Key:** in the environment variable `GOVERNED_METRICS_EVAL_API_KEY`. The harness uses no other credential, takes the key out of its environment at once, and refuses to write a file that holds it.
+- **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so commit that file with the run.
+- **A failure** of the API or the platform stops the run. `--resume <id>` goes on with it, as long as the code, questions and data are the same, and never asks an answered question again.
+- **The code** has to be committed. Committing a stopped run before its `--resume` is fine.
+- **The data** has to be the build that `questions.yaml` names. A full run also checks the table snapshots. It takes the manifests and the Trino credentials from where the server does.
+- **A dry run** ends with its cost and what a full run would cost at that rate. Its five questions (q01, q03, q19, q21, q30) have the same answers on the sample. It is never published.
 
 ## Scoring a recorded run
 

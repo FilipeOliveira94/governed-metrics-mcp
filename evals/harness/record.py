@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pathlib
 import re
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal
+from typing import IO, Any, Literal
 
 import yaml
 from pydantic import AwareDatetime, BaseModel, ConfigDict, ValidationError, model_validator
@@ -28,6 +29,8 @@ from harness.cost import Usage
 SUBMIT_TOOL = "submit_answer"
 _SECRET = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
 _FORM = ConfigDict(extra="forbid")
+# The secrets this process has read. See `keep_out`.
+_kept_out: set[str] = set()
 
 
 class RunError(Exception):
@@ -81,6 +84,8 @@ class Transcript(BaseModel):
     question: str
     arm: Arm
     ended: Ended
+    # Why it ended as `error`: for an API error its type, status and request id, never its text.
+    error: str | None = None
     requests: list[Request]
     steps: list[Text | Call]
 
@@ -145,11 +150,38 @@ def write_json(path: pathlib.Path, document: BaseModel | dict[str, Any]) -> None
 
 
 def write_text(path: pathlib.Path, text: str) -> None:
-    """The only way the harness writes a file. Raises `RunError` on anything like an API key."""
-    if _SECRET.search(text):
-        raise RunError(f"{path.name} was not written: it holds something like an API key")
+    """How the harness writes a file; `append_line` is the other way. Raises `RunError` when the
+    text holds a secret of this run, or anything like an API key."""
+    _check_no_secret(path.name, text)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+
+
+def append_line(file: IO[str], line: str) -> None:
+    """Add a line and wait until it is on the disk."""
+    _check_no_secret(pathlib.Path(file.name).name, line)
+    file.write(line + "\n")
+    file.flush()
+    os.fsync(file.fileno())
+
+
+def keep_out(secret: str) -> None:
+    """From here on, no file may hold this value, and `redacted` removes it."""
+    # As it is, and as JSON and Python write it.
+    quoted = (json.dumps(secret), json.dumps(secret, ensure_ascii=False), repr(secret))
+    _kept_out.update((secret, *(form[1:-1] for form in quoted)))
+
+
+def redacted(text: str) -> str:
+    """For the terminal, where an error of a library can quote anything."""
+    for secret in sorted(_kept_out, key=len, reverse=True):
+        text = text.replace(secret, "[removed]")
+    return _SECRET.sub("[removed]", text)
+
+
+def _check_no_secret(name: str, text: str) -> None:
+    if redacted(text) != text:
+        raise RunError(f"{name} was not written: it holds something like an API key or a password")
 
 
 def transcript_file(run: pathlib.Path, question: str, arm: Arm) -> pathlib.Path:

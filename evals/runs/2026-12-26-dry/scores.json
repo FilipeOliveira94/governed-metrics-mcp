@@ -1,0 +1,191 @@
+{
+ "run": "2026-12-26-dry",
+ "conversations": [
+  {
+   "question": "q01",
+   "arm": "baseline",
+   "verdict": "wrong",
+   "reason": "a value is wrong or missing",
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 5,
+   "usage": {
+    "input_tokens": 12,
+    "output_tokens": 4523,
+    "cache_read_input_tokens": 21515,
+    "cache_creation_input_tokens": 8698
+   },
+   "cost_usd": "0.0691505"
+  },
+  {
+   "question": "q01",
+   "arm": "governed",
+   "verdict": "wrong",
+   "reason": "a table with other rows, or none",
+   "refused_by": null,
+   "server_refusals": [
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit"
+   ],
+   "requests": 7,
+   "usage": {
+    "input_tokens": 16,
+    "output_tokens": 6520,
+    "cache_read_input_tokens": 149721,
+    "cache_creation_input_tokens": 45853
+   },
+   "cost_usd": "0.1948366"
+  },
+  {
+   "question": "q03",
+   "arm": "baseline",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 2,
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 922,
+    "cache_read_input_tokens": 3854,
+    "cache_creation_input_tokens": 1711
+   },
+   "cost_usd": "0.0138949"
+  },
+  {
+   "question": "q03",
+   "arm": "governed",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 2,
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 697,
+    "cache_read_input_tokens": 9632,
+    "cache_creation_input_tokens": 4439
+   },
+   "cost_usd": "0.0190427"
+  },
+  {
+   "question": "q19",
+   "arm": "baseline",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 4,
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 1451,
+    "cache_read_input_tokens": 10462,
+    "cache_creation_input_tokens": 2379
+   },
+   "cost_usd": "0.0215237"
+  },
+  {
+   "question": "q19",
+   "arm": "governed",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [
+    "date-range",
+    "date-range",
+    "date-range",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit",
+    "time-range-limit"
+   ],
+   "requests": 7,
+   "usage": {
+    "input_tokens": 16,
+    "output_tokens": 3379,
+    "cache_read_input_tokens": 49624,
+    "cache_creation_input_tokens": 6248
+   },
+   "cost_usd": "0.0544044"
+  },
+  {
+   "question": "q21",
+   "arm": "baseline",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 3,
+   "usage": {
+    "input_tokens": 8,
+    "output_tokens": 768,
+    "cache_read_input_tokens": 6280,
+    "cache_creation_input_tokens": 882
+   },
+   "cost_usd": "0.010529"
+  },
+  {
+   "question": "q21",
+   "arm": "governed",
+   "verdict": "correct",
+   "reason": null,
+   "refused_by": null,
+   "server_refusals": [],
+   "requests": 2,
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 364,
+    "cache_read_input_tokens": 9621,
+    "cache_creation_input_tokens": 568
+   },
+   "cost_usd": "0.0060341"
+  },
+  {
+   "question": "q30",
+   "arm": "baseline",
+   "verdict": "refused",
+   "reason": null,
+   "refused_by": "model",
+   "server_refusals": [],
+   "requests": 2,
+   "usage": {
+    "input_tokens": 6,
+    "output_tokens": 1011,
+    "cache_read_input_tokens": 3852,
+    "cache_creation_input_tokens": 673
+   },
+   "cost_usd": "0.0121897"
+  },
+  {
+   "question": "q30",
+   "arm": "governed",
+   "verdict": "refused",
+   "reason": null,
+   "refused_by": "server",
+   "server_refusals": [
+    "time-range-limit"
+   ],
+   "requests": 5,
+   "usage": {
+    "input_tokens": 12,
+    "output_tokens": 1381,
+    "cache_read_input_tokens": 81339,
+    "cache_creation_input_tokens": 54939
+   },
+   "cost_usd": "0.1593154"
+  }
+ ],
+ "failed_attempts": 0,
+ "usage": {
+  "input_tokens": 98,
+  "output_tokens": 21016,
+  "cache_read_input_tokens": 345900,
+  "cache_creation_input_tokens": 126390
+ },
+ "cost_usd": "0.560921"
+}
