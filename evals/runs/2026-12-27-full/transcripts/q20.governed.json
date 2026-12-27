@@ -1,0 +1,107 @@
+{
+ "question": "q20",
+ "arm": "governed",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 139,
+    "cache_read_input_tokens": 4767,
+    "cache_creation_input_tokens": 97
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 549,
+    "cache_read_input_tokens": 4864,
+    "cache_creation_input_tokens": 732
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_patrol_minutes",
+    "grain": "day",
+    "start_date": "2026-11-23",
+    "end_date": "2026-11-29"
+   },
+   "result": "{\n  \"metric\": \"bioguardia_patrol_minutes\",\n  \"grain\": \"day\",\n  \"covers\": {\n    \"first\": \"2026-11-23\",\n    \"last\": \"2026-11-29\"\n  },\n  \"as_of\": \"2026-11-30\",\n  \"missing_days\": [\n    {\n      \"first\": \"2026-11-23\",\n      \"last\": \"2026-11-23\"\n    },\n    {\n      \"first\": \"2026-11-25\",\n      \"last\": \"2026-11-25\"\n    }\n  ],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [\n    \"Days with no loaded export: 2 (`missing_days`). A day's export also brings the hours before midnight of patrols that ended on it, so values that include such a day or the day before are incomplete, and one that is null, absent or 0 there is unknown, not zero.\"\n  ],\n  \"columns\": [\n    \"metric_time__day\",\n    \"bioguardia_patrol_minutes\"\n  ],\n  \"rows\": [\n    [\n      \"2026-11-23\",\n      3561.833333333333\n    ],\n    [\n      \"2026-11-24\",\n      35980.000000000015\n    ],\n    [\n      \"2026-11-25\",\n      2428.166666666667\n    ],\n    [\n      \"2026-11-26\",\n      38057.999999999985\n    ],\n    [\n      \"2026-11-27\",\n      36746.33333333332\n    ],\n    [\n      \"2026-11-28\",\n      35716.99999999999\n    ],\n    [\n      \"2026-11-29\",\n      34538.833333333336\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "date"
+       },
+       {
+        "name": "patrol_minutes",
+        "unit": "minutes"
+       }
+      ],
+      "rows": [
+       [
+        "2026-11-23",
+        3561.833333333333
+       ],
+       [
+        "2026-11-24",
+        35980.000000000015
+       ],
+       [
+        "2026-11-25",
+        2428.166666666667
+       ],
+       [
+        "2026-11-26",
+        38057.999999999985
+       ],
+       [
+        "2026-11-27",
+        36746.33333333332
+       ],
+       [
+        "2026-11-28",
+        35716.99999999999
+       ],
+       [
+        "2026-11-29",
+        34538.833333333336
+       ]
+      ]
+     }
+    ],
+    "missing_days": [
+     {
+      "first": "2026-11-23",
+      "last": "2026-11-23"
+     },
+     {
+      "first": "2026-11-25",
+      "last": "2026-11-25"
+     }
+    ],
+    "note": "Data as of 2026-11-30. There is no loaded export for 23 and 25 November, so the values for those days are only partial and far below the other days. 24 November is also incomplete: patrols that started before midnight and ended on the 25th would have come with the missing export."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

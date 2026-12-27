@@ -28,7 +28,20 @@ The question set, recorded runs and reports that measure answer accuracy.
 
 ## Reports
 
-None yet. Reports go to `evals/reports/`.
+Reports go to `evals/reports/`. Each row is one recorded full run, on q01 to q23.
+
+| Run | Model | Question set (sha256) | Governed tools: correct / wrong / refused | Text-to-SQL: correct / wrong / refused | Cost |
+| --- | --- | --- | --- | --- | --- |
+| [2026-12-27-full](../../evals/reports/2026-12-27-full.md) | `claude-sonnet-5-6`, medium effort | `980ccf7b530a…` | 20 / 0 / 3 | 18 / 3 / 2 | $1.64 |
+
+**How to read 2026-12-27-full:** the difference between the arms is small, and part of it comes from how answers are scored.
+
+- **q01, text-to-SQL, wrong:** it found the right 20 zones and all the right numbers, and named the zones by `zone_id` (`ZON-000049`) instead of `zone_code` (`0001-048`). The question does not say which. The governed tools return only the code.
+- **q12, text-to-SQL, wrong:** the numbers are right. It took the notices for data of the finance export and reported that source's missing day instead of the three of the operations export.
+- **q19, text-to-SQL, wrong:** all three survival rates are right. It added a column with the number of seedlings checked, and an answer without row keys may hold no other number. In q11, which has keys, two extra columns like that one passed.
+- **q17 and q18, refused in both arms:** each named the measure that the expected answer accepts and declined to give it in place of the one asked for.
+- **q22, governed tools, refused:** the server does not serve that metric, so refusing was expected.
+- **"After a server refusal":** in q24 the server had refused two requests for their dates, and the model declined the SQL itself. Only in q30 did a limit bear on the question.
 
 ## User feedback
 

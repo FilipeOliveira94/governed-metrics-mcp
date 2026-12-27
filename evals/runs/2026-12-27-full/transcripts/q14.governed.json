@@ -1,0 +1,181 @@
+{
+ "question": "q14",
+ "arm": "governed",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 28,
+    "cache_read_input_tokens": 4767,
+    "cache_creation_input_tokens": 105
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 483,
+    "cache_read_input_tokens": 4872,
+    "cache_creation_input_tokens": 5223
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 430,
+    "cache_read_input_tokens": 10095,
+    "cache_creation_input_tokens": 1026
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 467,
+    "cache_read_input_tokens": 11121,
+    "cache_creation_input_tokens": 905
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "list_metrics",
+   "input": {},
+   "result": "{\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"metrics\": [\n    {\n      \"name\": \"bioguardia_patrol_minutes\",\n      \"description\": \"Patrol time inside the zone, fixes / 6 (one fix every 10 seconds), in minutes.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"hour\",\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, local hour. Adds up over zones and hours.\"\n    },\n    {\n      \"name\": \"bioguardia_patrolled_zone_hours\",\n      \"description\": \"Zone-hours with at least one patrol fix. Not a count of patrols: the mart does not keep patrol ids (Gold boundary).\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"hour\",\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, local hour. Adds up over zones and hours.\"\n    },\n    {\n      \"name\": \"bioguardia_deforestation_alerts\",\n      \"description\": \"Deforestation alerts detected, whatever their validation status.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"alert__sensor\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one alert. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_confirmed_deforestation_alerts\",\n      \"description\": \"Deforestation alerts that field validation confirmed.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"alert__sensor\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one alert. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_mean_days_to_validation\",\n      \"description\": \"Average of days from detection to field validation (local day), over the validated alerts in the group; pending alerts have none and are left out.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"alert__sensor\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one alert. An average over alerts: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_incidents\",\n      \"description\": \"Incidents reported, at their current status. Incidents whose report time did not parse have no reported_day and fall in a NULL period.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one incident. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_resolved_incidents\",\n      \"description\": \"Incidents closed or dismissed; referred_to_police stays open for the agency.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one incident. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_mean_hours_to_resolution\",\n      \"description\": \"Average of hours from report to resolution, over the resolved incidents.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"incident__severity\",\n        \"incident__incident_type\"\n      ],\n      \"grains\": [\n        \"day\",\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: one incident. An average over incidents: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_infraction_notices\",\n      \"description\": \"Infraction notices issued, at their current status.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"enforcement_outcome__infraction_type\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: reserve, month issued, infraction type, offender type, status. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_fines_brl\",\n      \"description\": \"Fine amounts of the infraction notices after any reduction, BRL, exact decimal sum. Fines issued, not fines paid. A flagged negative fine stays in it (the quality findings list it).\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"enforcement_outcome__infraction_type\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: reserve, month issued, infraction type, offender type, status. Adds up over every dimension.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_30d\",\n      \"description\": \"Surviving over checked seedlings at the 30-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 30.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 30. A ratio of sums: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_90d\",\n      \"description\": \"Surviving over checked seedlings at the 90-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 90.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 90. A ratio of sums: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_seedling_survival_365d\",\n      \"description\": \"Surviving over checked seedlings at the 365-day check (0 to 1), seedling-weighted. Grouped by zone, species and planting month it is the mart's survival_pct / 100 for check_day 365.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, species, planting month, check_day 365. A ratio of sums: valid at any grouping.\"\n    },\n    {\n      \"name\": \"bioguardia_agb_carbon_stock_mg\",\n      \"description\": \"Above-ground carbon stock, Mg C, at the latest measured month per zone in the period, summed across zones. A measurement has no age limit within the period. A zone with no measured month in the period adds nothing and has no row when grouped by zone.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, month. Semi-additive: latest measured month per zone, no age limit, then summed across zones. The above-ground, soil and total metrics can take different months, so the two parts need not add up to the total.\"\n    },\n    {\n      \"name\": \"bioguardia_total_carbon_stock_mg\",\n      \"description\": \"Above-ground plus soil carbon stock, Mg C, at the latest measured month per zone in the period, summed across zones. A month counts as measured when it has both parts. A measurement has no age limit within the period. The above-ground and soil metrics can take other months, so they need not add up to this total. A zone with no measured month in the period adds nothing and has no row when grouped by zone.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, month. Semi-additive: latest measured month per zone, no age limit, then summed across zones. The above-ground, soil and total metrics can take different months, so the two parts need not add up to the total.\"\n    },\n    {\n      \"name\": \"bioguardia_naive_occupancy\",\n      \"description\": \"Camera-days with the species over camera-days active, in the zone-weeks where the species was detected (0 to 1). Group by species. Grouped by zone, week and species it is the mart's naive_occupancy.\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday), species. Group by species; pooled over zones and weeks it is a ratio of sums.\"\n    },\n    {\n      \"name\": \"bioguardia_species_richness\",\n      \"description\": \"Number of distinct species detected in the group. Grouped by zone, week and method it equals the mart_bioguardia_zone_diversity species_richness.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\",\n        \"species_activity__method\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday), method, species. A distinct count: valid at any grouping, not a sum of richness values.\"\n    },\n    {\n      \"name\": \"bioguardia_acoustic_detections\",\n      \"description\": \"Acoustic detections of identified species (recording segments), summed. Human voice detections are never in Gold.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\",\n        \"species_activity__method\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday), method acoustic, species. Adds up over zones, weeks and species.\"\n    },\n    {\n      \"name\": \"bioguardia_camera_trap_detections\",\n      \"description\": \"Camera-trap images in which an identified species was found, counted once per species. Images with people are never in Gold.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\",\n        \"species__scientific_name\",\n        \"species__taxon_group\",\n        \"species_activity__method\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday), method camera_trap, species. Adds up over zones, weeks and species.\"\n    },\n    {\n      \"name\": \"bioguardia_camera_images\",\n      \"description\": \"Camera-trap images landed, blank ones included.\",\n      \"type\": \"simple\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday). Adds up over zones and weeks.\"\n    },\n    {\n      \"name\": \"bioguardia_blank_image_rate\",\n      \"description\": \"Blank camera-trap images over all camera-trap images in the group (0 to 1).\",\n      \"type\": \"ratio\",\n      \"dimensions\": [\n        \"zone__zone_code\",\n        \"zone__zone_type\",\n        \"zone__reserve_name\",\n        \"zone__uf\"\n      ],\n      \"grains\": [\n        \"week\",\n        \"month\",\n        \"quarter\",\n        \"year\",\n        \"whole_range\"\n      ],\n      \"grain_note\": \"Mart grain: zone, ISO week (Monday). A ratio of sums: valid at any grouping.\"\n    }\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_species_richness",
+    "grain": "whole_range",
+    "start_date": "2026-11-30",
+    "end_date": "2026-12-06",
+    "dimensions": [
+     "zone__reserve_name"
+    ],
+    "filters": [
+     {
+      "field": "zone__uf",
+      "operator": "in",
+      "values": [
+       "RJ"
+      ]
+     },
+     {
+      "field": "species__taxon_group",
+      "operator": "in",
+      "values": [
+       "mammal"
+      ]
+     },
+     {
+      "field": "species_activity__method",
+      "operator": "in",
+      "values": [
+       "camera_trap"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_species_richness\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2026-11-30\",\n    \"last\": \"2026-12-06\"\n  },\n  \"as_of\": \"2026-12-06\",\n  \"missing_days\": [],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [],\n  \"columns\": [\n    \"zone__reserve_name\",\n    \"bioguardia_species_richness\"\n  ],\n  \"rows\": [\n    [\n      \"Estação Ecológica Morro das Bromélias\",\n      145.0\n    ],\n    [\n      \"Estação Ecológica Vale do Palmito\",\n      123.0\n    ],\n    [\n      \"Parque Nacional Mata do Uirapuru\",\n      142.0\n    ],\n    [\n      \"Parque Nacional Serra do Mico Dourado\",\n      192.0\n    ],\n    [\n      \"Refúgio de Vida Silvestre Rio da Paca\",\n      76.0\n    ],\n    [\n      \"Área de Proteção Ambiental Lagoa do Socó\",\n      98.0\n    ],\n    [\n      \"Área de Proteção Ambiental Morro do Gavião Real\",\n      149.0\n    ],\n    [\n      \"Área de Proteção Ambiental Pico do Tangará\",\n      162.0\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_species_richness",
+    "grain": "whole_range",
+    "start_date": "2026-11-30",
+    "end_date": "2026-12-06",
+    "dimensions": [
+     "species__taxon_group",
+     "species_activity__method"
+    ],
+    "filters": [
+     {
+      "field": "zone__uf",
+      "operator": "in",
+      "values": [
+       "RJ"
+      ]
+     }
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_species_richness\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2026-11-30\",\n    \"last\": \"2026-12-06\"\n  },\n  \"as_of\": \"2026-12-06\",\n  \"missing_days\": [],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [],\n  \"columns\": [\n    \"species_activity__method\",\n    \"species__taxon_group\",\n    \"bioguardia_species_richness\"\n  ],\n  \"rows\": [\n    [\n      \"acoustic\",\n      \"amphibian\",\n      321.0\n    ],\n    [\n      \"acoustic\",\n      \"bird\",\n      999.0\n    ],\n    [\n      \"camera_trap\",\n      \"bird\",\n      245.0\n    ],\n    [\n      \"acoustic\",\n      \"insect\",\n      348.0\n    ],\n    [\n      \"acoustic\",\n      \"mammal\",\n      94.0\n    ],\n    [\n      \"camera_trap\",\n      \"mammal\",\n      213.0\n    ],\n    [\n      \"camera_trap\",\n      \"reptile\",\n      122.0\n    ],\n    [\n      \"acoustic\",\n      null,\n      1.0\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "reserve"
+       },
+       {
+        "name": "mammal_species_detected_by_camera_traps",
+        "unit": "species"
+       }
+      ],
+      "rows": [
+       [
+        "Parque Nacional Serra do Mico Dourado",
+        192
+       ],
+       [
+        "Área de Proteção Ambiental Pico do Tangará",
+        162
+       ],
+       [
+        "Área de Proteção Ambiental Morro do Gavião Real",
+        149
+       ],
+       [
+        "Estação Ecológica Morro das Bromélias",
+        145
+       ],
+       [
+        "Parque Nacional Mata do Uirapuru",
+        142
+       ],
+       [
+        "Estação Ecológica Vale do Palmito",
+        123
+       ],
+       [
+        "Área de Proteção Ambiental Lagoa do Socó",
+        98
+       ],
+       [
+        "Refúgio de Vida Silvestre Rio da Paca",
+        76
+       ]
+      ]
+     }
+    ],
+    "note": "Last week is taken as Monday 2026-11-30 to Sunday 2026-12-06. Data as of 2026-12-06, with no missing days. Each count is of distinct species within a reserve, so the reserves should not be added together."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

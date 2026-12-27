@@ -1,0 +1,155 @@
+{
+ "question": "q10",
+ "arm": "baseline",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 472,
+    "cache_read_input_tokens": 5304,
+    "cache_creation_input_tokens": 95
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 314,
+    "cache_read_input_tokens": 5399,
+    "cache_creation_input_tokens": 1184
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 387,
+    "cache_read_input_tokens": 6583,
+    "cache_creation_input_tokens": 743
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT source_id, min(export_date), max(export_date), array_agg(export_date ORDER BY export_date) FILTER (WHERE export_date >= DATE '2026-11-30' OR NOT drop_landed) FROM iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days GROUP BY 1"
+   },
+   "result": "{\"columns\": [\"source_id\", \"_col1\", \"_col2\", \"_col3\"], \"row_count\": 2, \"rows\": [\n[\"bioguardia_finance\", \"2026-11-01\", \"2026-12-20\", [\"2026-11-02\", \"2026-11-30\", \"2026-12-01\", \"2026-12-02\", \"2026-12-03\", \"2026-12-04\", \"2026-12-05\", \"2026-12-06\", \"2026-12-07\", \"2026-12-08\", \"2026-12-09\", \"2026-12-10\", \"2026-12-11\", \"2026-12-12\", \"2026-12-13\", \"2026-12-14\", \"2026-12-15\", \"2026-12-16\", \"2026-12-17\", \"2026-12-18\", \"2026-12-19\", \"2026-12-20\"]],\n[\"bioguardia_ops\", \"2026-11-01\", \"2026-12-19\", [\"2026-11-12\", \"2026-11-23\", \"2026-11-25\", \"2026-11-30\", \"2026-12-01\", \"2026-12-02\", \"2026-12-03\", \"2026-12-04\", \"2026-12-05\", \"2026-12-06\", \"2026-12-07\", \"2026-12-08\", \"2026-12-09\", \"2026-12-10\", \"2026-12-11\", \"2026-12-12\", \"2026-12-13\", \"2026-12-14\", \"2026-12-15\", \"2026-12-16\", \"2026-12-17\", \"2026-12-18\", \"2026-12-19\"]]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT incident_type, count(*), count_if(is_resolved) FROM iceberg_readonly.bioguardia_operations.mart_bioguardia_incident_lifecycle WHERE reported_day BETWEEN DATE '2026-11-30' AND DATE '2026-12-06' GROUP BY 1 ORDER BY 2 DESC,1"
+   },
+   "result": "{\"columns\": [\"incident_type\", \"_col1\", \"_col2\"], \"row_count\": 11, \"rows\": [\n[\"illegal_logging\", 60, 12],\n[\"trash_dumping\", 56, 18],\n[\"encroachment\", 52, 13],\n[\"road_kill\", 41, 10],\n[\"poaching\", 33, 9],\n[\"invasive_species\", 28, 14],\n[\"trap_found\", 21, 6],\n[\"unauthorized_fire\", 14, 3],\n[\"illegal_mining\", 7, 2],\n[\"unknown\", 1, 0],\n[\"wildfire\", 1, 1]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "run_sql",
+   "input": {
+    "sql": "SELECT export_date, drop_landed, tables_landed, tables_in_drop FROM iceberg_readonly.bioguardia_shared.mart_bioguardia_export_days WHERE source_id='bioguardia_ops' AND export_date >= DATE '2026-11-28' ORDER BY 1"
+   },
+   "result": "{\"columns\": [\"export_date\", \"drop_landed\", \"tables_landed\", \"tables_in_drop\"], \"row_count\": 22, \"rows\": [\n[\"2026-11-28\", true, 21, 21],\n[\"2026-11-29\", true, 21, 21],\n[\"2026-11-30\", true, 21, 21],\n[\"2026-12-01\", true, 22, 22],\n[\"2026-12-02\", true, 21, 21],\n[\"2026-12-03\", true, 21, 21],\n[\"2026-12-04\", true, 21, 21],\n[\"2026-12-05\", true, 21, 21],\n[\"2026-12-06\", true, 21, 21],\n[\"2026-12-07\", true, 21, 21],\n[\"2026-12-08\", true, 21, 21],\n[\"2026-12-09\", true, 21, 21],\n[\"2026-12-10\", true, 21, 21],\n[\"2026-12-11\", true, 21, 21],\n[\"2026-12-12\", true, 21, 21],\n[\"2026-12-13\", true, 21, 21],\n[\"2026-12-14\", true, 21, 21],\n[\"2026-12-15\", true, 21, 21],\n[\"2026-12-16\", true, 21, 21],\n[\"2026-12-17\", true, 21, 21],\n[\"2026-12-18\", true, 21, 21],\n[\"2026-12-19\", true, 21, 21]]}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "incident_type"
+       },
+       {
+        "name": "incidents_reported",
+        "unit": "incidents"
+       },
+       {
+        "name": "incidents_resolved",
+        "unit": "incidents"
+       }
+      ],
+      "rows": [
+       [
+        "illegal_logging",
+        60,
+        12
+       ],
+       [
+        "trash_dumping",
+        56,
+        18
+       ],
+       [
+        "encroachment",
+        52,
+        13
+       ],
+       [
+        "road_kill",
+        41,
+        10
+       ],
+       [
+        "poaching",
+        33,
+        9
+       ],
+       [
+        "invasive_species",
+        28,
+        14
+       ],
+       [
+        "trap_found",
+        21,
+        6
+       ],
+       [
+        "unauthorized_fire",
+        14,
+        3
+       ],
+       [
+        "illegal_mining",
+        7,
+        2
+       ],
+       [
+        "unknown",
+        1,
+        0
+       ],
+       [
+        "wildfire",
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "note": "Last week is taken as Monday 2026-11-30 to Sunday 2026-12-06, by local report day. Resolved means closed or dismissed, as of the current data. 'unknown' is an incident whose source type was missing."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

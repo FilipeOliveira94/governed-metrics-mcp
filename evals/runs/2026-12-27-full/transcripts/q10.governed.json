@@ -1,0 +1,147 @@
+{
+ "question": "q10",
+ "arm": "governed",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 492,
+    "cache_read_input_tokens": 4767,
+    "cache_creation_input_tokens": 95
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 475,
+    "cache_read_input_tokens": 4862,
+    "cache_creation_input_tokens": 1506
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_incidents",
+    "grain": "whole_range",
+    "start_date": "2026-11-30",
+    "end_date": "2026-12-06",
+    "dimensions": [
+     "incident__incident_type"
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_incidents\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2026-11-30\",\n    \"last\": \"2026-12-06\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [],\n  \"columns\": [\n    \"incident__incident_type\",\n    \"bioguardia_incidents\"\n  ],\n  \"rows\": [\n    [\n      \"encroachment\",\n      52.0\n    ],\n    [\n      \"illegal_logging\",\n      60.0\n    ],\n    [\n      \"illegal_mining\",\n      7.0\n    ],\n    [\n      \"invasive_species\",\n      28.0\n    ],\n    [\n      \"poaching\",\n      33.0\n    ],\n    [\n      \"road_kill\",\n      41.0\n    ],\n    [\n      \"trap_found\",\n      21.0\n    ],\n    [\n      \"trash_dumping\",\n      56.0\n    ],\n    [\n      \"unauthorized_fire\",\n      14.0\n    ],\n    [\n      \"unknown\",\n      1.0\n    ],\n    [\n      \"wildfire\",\n      1.0\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_resolved_incidents",
+    "grain": "whole_range",
+    "start_date": "2026-11-30",
+    "end_date": "2026-12-06",
+    "dimensions": [
+     "incident__incident_type"
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_resolved_incidents\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2026-11-30\",\n    \"last\": \"2026-12-06\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [],\n  \"columns\": [\n    \"incident__incident_type\",\n    \"bioguardia_resolved_incidents\"\n  ],\n  \"rows\": [\n    [\n      \"encroachment\",\n      13.0\n    ],\n    [\n      \"illegal_logging\",\n      12.0\n    ],\n    [\n      \"illegal_mining\",\n      2.0\n    ],\n    [\n      \"invasive_species\",\n      14.0\n    ],\n    [\n      \"poaching\",\n      9.0\n    ],\n    [\n      \"road_kill\",\n      10.0\n    ],\n    [\n      \"trap_found\",\n      6.0\n    ],\n    [\n      \"trash_dumping\",\n      18.0\n    ],\n    [\n      \"unauthorized_fire\",\n      3.0\n    ],\n    [\n      \"unknown\",\n      0.0\n    ],\n    [\n      \"wildfire\",\n      1.0\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "incident_type"
+       },
+       {
+        "name": "incidents_reported",
+        "unit": "incidents"
+       },
+       {
+        "name": "resolved",
+        "unit": "incidents"
+       }
+      ],
+      "rows": [
+       [
+        "illegal_logging",
+        60,
+        12
+       ],
+       [
+        "trash_dumping",
+        56,
+        18
+       ],
+       [
+        "encroachment",
+        52,
+        13
+       ],
+       [
+        "road_kill",
+        41,
+        10
+       ],
+       [
+        "poaching",
+        33,
+        9
+       ],
+       [
+        "invasive_species",
+        28,
+        14
+       ],
+       [
+        "trap_found",
+        21,
+        6
+       ],
+       [
+        "unauthorized_fire",
+        14,
+        3
+       ],
+       [
+        "illegal_mining",
+        7,
+        2
+       ],
+       [
+        "unknown",
+        1,
+        0
+       ],
+       [
+        "wildfire",
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "note": "Last week is taken as Monday 2026-11-30 to Sunday 2026-12-06. \"Resolved\" counts the incidents from that week that are resolved in the data as of 2026-12-19. That data date is later than today's date (2026-12-13). No days are missing."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

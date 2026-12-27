@@ -8,7 +8,7 @@
 | `harness/` | The two arms, the conversation, the key and spending limit, the scoring, the report and the release check |
 | `runs/<id>/` | One recorded run; `harness/record.py` lists its files |
 | `runs/spending.jsonl` | What every request has cost, for the spending limit |
-| `reports/<id>.md` | The report of a full run. None yet |
+| `reports/<id>.md` | The report of a full run. `docs/epics/evals.md` lists them and says how to read each |
 | `changes.yaml` | The reason for each question or answer changed since a recorded run |
 | `questions.yaml` | The questions, expected answers, data range, build and review record |
 | `sql/` | The hand-written Trino SQL behind each answer. MetricFlow is not used, so the answers are independent of the tool under test |

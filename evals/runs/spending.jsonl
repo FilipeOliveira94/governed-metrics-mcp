@@ -76,3 +76,301 @@
 {"request": 38, "event": "settled", "usd": "0.0038258"}
 {"request": 39, "event": "reserved", "usd": "0.18188", "kind": "dry", "run": "2026-12-26-dry"}
 {"request": 39, "event": "settled", "usd": "0.0083639"}
+{"request": 40, "event": "reserved", "usd": "0.1976625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 40, "event": "settled", "usd": "0.0134505"}
+{"request": 41, "event": "reserved", "usd": "0.23954", "kind": "full", "run": "2026-12-27-full"}
+{"request": 41, "event": "settled", "usd": "0.0199234"}
+{"request": 42, "event": "reserved", "usd": "0.4004725", "kind": "full", "run": "2026-12-27-full"}
+{"request": 42, "event": "settled", "usd": "0.0725856"}
+{"request": 43, "event": "reserved", "usd": "0.408085", "kind": "full", "run": "2026-12-27-full"}
+{"request": 43, "event": "settled", "usd": "0.0118648"}
+{"request": 44, "event": "reserved", "usd": "0.43826", "kind": "full", "run": "2026-12-27-full"}
+{"request": 44, "event": "settled", "usd": "0.0456088"}
+{"request": 45, "event": "reserved", "usd": "0.4629575", "kind": "full", "run": "2026-12-27-full"}
+{"request": 45, "event": "settled", "usd": "0.0296802"}
+{"request": 46, "event": "reserved", "usd": "0.20224", "kind": "full", "run": "2026-12-27-full"}
+{"request": 46, "event": "settled", "usd": "0.016523"}
+{"request": 47, "event": "reserved", "usd": "0.22474", "kind": "full", "run": "2026-12-27-full"}
+{"request": 47, "event": "settled", "usd": "0.0257446"}
+{"request": 48, "event": "reserved", "usd": "0.2421475", "kind": "full", "run": "2026-12-27-full"}
+{"request": 48, "event": "settled", "usd": "0.0205842"}
+{"request": 49, "event": "reserved", "usd": "0.201385", "kind": "full", "run": "2026-12-27-full"}
+{"request": 49, "event": "settled", "usd": "0.0055684"}
+{"request": 50, "event": "reserved", "usd": "0.2152925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 50, "event": "settled", "usd": "0.0098473"}
+{"request": 51, "event": "reserved", "usd": "0.1968075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 51, "event": "settled", "usd": "0.0038447"}
+{"request": 52, "event": "reserved", "usd": "0.2106375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 52, "event": "settled", "usd": "0.0082586"}
+{"request": 53, "event": "reserved", "usd": "0.1967725", "kind": "full", "run": "2026-12-27-full"}
+{"request": 53, "event": "settled", "usd": "0.0043097"}
+{"request": 54, "event": "reserved", "usd": "0.224755", "kind": "full", "run": "2026-12-27-full"}
+{"request": 54, "event": "settled", "usd": "0.0153255"}
+{"request": 55, "event": "reserved", "usd": "0.20135", "kind": "full", "run": "2026-12-27-full"}
+{"request": 55, "event": "settled", "usd": "0.0064834"}
+{"request": 56, "event": "reserved", "usd": "0.21591", "kind": "full", "run": "2026-12-27-full"}
+{"request": 56, "event": "settled", "usd": "0.0098392"}
+{"request": 57, "event": "reserved", "usd": "0.2014775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 57, "event": "settled", "usd": "0.0057934"}
+{"request": 58, "event": "reserved", "usd": "0.248765", "kind": "full", "run": "2026-12-27-full"}
+{"request": 58, "event": "settled", "usd": "0.0345779"}
+{"request": 59, "event": "reserved", "usd": "0.1969", "kind": "full", "run": "2026-12-27-full"}
+{"request": 59, "event": "settled", "usd": "0.0010397"}
+{"request": 60, "event": "reserved", "usd": "0.23605", "kind": "full", "run": "2026-12-27-full"}
+{"request": 60, "event": "settled", "usd": "0.0158492"}
+{"request": 61, "event": "reserved", "usd": "0.2763725", "kind": "full", "run": "2026-12-27-full"}
+{"request": 61, "event": "settled", "usd": "0.0242465"}
+{"request": 62, "event": "reserved", "usd": "0.196815", "kind": "full", "run": "2026-12-27-full"}
+{"request": 62, "event": "settled", "usd": "0.0016072"}
+{"request": 63, "event": "reserved", "usd": "0.2386625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 63, "event": "settled", "usd": "0.0157179"}
+{"request": 64, "event": "reserved", "usd": "0.2460325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 64, "event": "settled", "usd": "0.0095062"}
+{"request": 65, "event": "reserved", "usd": "0.2013925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 65, "event": "settled", "usd": "0.0053309"}
+{"request": 66, "event": "reserved", "usd": "0.2219625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 66, "event": "settled", "usd": "0.0134216"}
+{"request": 67, "event": "reserved", "usd": "0.2279075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 67, "event": "settled", "usd": "0.0049097"}
+{"request": 68, "event": "reserved", "usd": "0.20133", "kind": "full", "run": "2026-12-27-full"}
+{"request": 68, "event": "settled", "usd": "0.0062809"}
+{"request": 69, "event": "reserved", "usd": "0.2858225", "kind": "full", "run": "2026-12-27-full"}
+{"request": 69, "event": "settled", "usd": "0.0494958"}
+{"request": 70, "event": "reserved", "usd": "0.2933", "kind": "full", "run": "2026-12-27-full"}
+{"request": 70, "event": "settled", "usd": "0.008732"}
+{"request": 71, "event": "reserved", "usd": "0.1967525", "kind": "full", "run": "2026-12-27-full"}
+{"request": 71, "event": "settled", "usd": "0.0009872"}
+{"request": 72, "event": "reserved", "usd": "0.2359025", "kind": "full", "run": "2026-12-27-full"}
+{"request": 72, "event": "settled", "usd": "0.0152871"}
+{"request": 73, "event": "reserved", "usd": "0.2406975", "kind": "full", "run": "2026-12-27-full"}
+{"request": 73, "event": "settled", "usd": "0.0081569"}
+{"request": 74, "event": "reserved", "usd": "0.1968575", "kind": "full", "run": "2026-12-27-full"}
+{"request": 74, "event": "settled", "usd": "0.0010372"}
+{"request": 75, "event": "reserved", "usd": "0.2360075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 75, "event": "settled", "usd": "0.0167491"}
+{"request": 76, "event": "reserved", "usd": "0.2432675", "kind": "full", "run": "2026-12-27-full"}
+{"request": 76, "event": "settled", "usd": "0.0067189"}
+{"request": 77, "event": "reserved", "usd": "0.2551075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 77, "event": "settled", "usd": "0.012139"}
+{"request": 78, "event": "reserved", "usd": "0.201435", "kind": "full", "run": "2026-12-27-full"}
+{"request": 78, "event": "settled", "usd": "0.0050709"}
+{"request": 79, "event": "reserved", "usd": "0.22657", "kind": "full", "run": "2026-12-27-full"}
+{"request": 79, "event": "settled", "usd": "0.0192028"}
+{"request": 80, "event": "reserved", "usd": "0.235045", "kind": "full", "run": "2026-12-27-full"}
+{"request": 80, "event": "settled", "usd": "0.0069405"}
+{"request": 81, "event": "reserved", "usd": "0.20148", "kind": "full", "run": "2026-12-27-full"}
+{"request": 81, "event": "settled", "usd": "0.0039434"}
+{"request": 82, "event": "reserved", "usd": "0.2116475", "kind": "full", "run": "2026-12-27-full"}
+{"request": 82, "event": "settled", "usd": "0.0095929"}
+{"request": 83, "event": "reserved", "usd": "0.1969025", "kind": "full", "run": "2026-12-27-full"}
+{"request": 83, "event": "settled", "usd": "0.0042797"}
+{"request": 84, "event": "reserved", "usd": "0.2024475", "kind": "full", "run": "2026-12-27-full"}
+{"request": 84, "event": "settled", "usd": "0.0064317"}
+{"request": 85, "event": "reserved", "usd": "0.19689", "kind": "full", "run": "2026-12-27-full"}
+{"request": 85, "event": "settled", "usd": "0.0025097"}
+{"request": 86, "event": "reserved", "usd": "0.199795", "kind": "full", "run": "2026-12-27-full"}
+{"request": 86, "event": "settled", "usd": "0.0046963"}
+{"request": 87, "event": "reserved", "usd": "0.2014675", "kind": "full", "run": "2026-12-27-full"}
+{"request": 87, "event": "settled", "usd": "0.0043434"}
+{"request": 88, "event": "reserved", "usd": "0.2112725", "kind": "full", "run": "2026-12-27-full"}
+{"request": 88, "event": "settled", "usd": "0.0088675"}
+{"request": 89, "event": "reserved", "usd": "0.20141", "kind": "full", "run": "2026-12-27-full"}
+{"request": 89, "event": "settled", "usd": "0.0054959"}
+{"request": 90, "event": "reserved", "usd": "0.210435", "kind": "full", "run": "2026-12-27-full"}
+{"request": 90, "event": "settled", "usd": "0.0066439"}
+{"request": 91, "event": "reserved", "usd": "0.217665", "kind": "full", "run": "2026-12-27-full"}
+{"request": 91, "event": "settled", "usd": "0.0063898"}
+{"request": 92, "event": "reserved", "usd": "0.1968325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 92, "event": "settled", "usd": "0.0056422"}
+{"request": 93, "event": "reserved", "usd": "0.2078325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 93, "event": "settled", "usd": "0.0090052"}
+{"request": 94, "event": "reserved", "usd": "0.1968925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 94, "event": "settled", "usd": "0.0025222"}
+{"request": 95, "event": "reserved", "usd": "0.20016", "kind": "full", "run": "2026-12-27-full"}
+{"request": 95, "event": "settled", "usd": "0.0055989"}
+{"request": 96, "event": "reserved", "usd": "0.20147", "kind": "full", "run": "2026-12-27-full"}
+{"request": 96, "event": "settled", "usd": "0.0041659"}
+{"request": 97, "event": "reserved", "usd": "0.2136625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 97, "event": "settled", "usd": "0.0113876"}
+{"request": 98, "event": "reserved", "usd": "0.2014425", "kind": "full", "run": "2026-12-27-full"}
+{"request": 98, "event": "settled", "usd": "0.0040209"}
+{"request": 99, "event": "reserved", "usd": "0.20542", "kind": "full", "run": "2026-12-27-full"}
+{"request": 99, "event": "settled", "usd": "0.0067745"}
+{"request": 100, "event": "reserved", "usd": "0.2223925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 100, "event": "settled", "usd": "0.0110826"}
+{"request": 101, "event": "reserved", "usd": "0.22893", "kind": "full", "run": "2026-12-27-full"}
+{"request": 101, "event": "settled", "usd": "0.0084719"}
+{"request": 102, "event": "reserved", "usd": "0.196865", "kind": "full", "run": "2026-12-27-full"}
+{"request": 102, "event": "settled", "usd": "0.0043172"}
+{"request": 103, "event": "reserved", "usd": "0.2060575", "kind": "full", "run": "2026-12-27-full"}
+{"request": 103, "event": "settled", "usd": "0.0093483"}
+{"request": 104, "event": "reserved", "usd": "0.196885", "kind": "full", "run": "2026-12-27-full"}
+{"request": 104, "event": "settled", "usd": "0.0010272"}
+{"request": 105, "event": "reserved", "usd": "0.236035", "kind": "full", "run": "2026-12-27-full"}
+{"request": 105, "event": "settled", "usd": "0.0175887"}
+{"request": 106, "event": "reserved", "usd": "0.2425375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 106, "event": "settled", "usd": "0.006136"}
+{"request": 107, "event": "reserved", "usd": "0.2014625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 107, "event": "settled", "usd": "0.0040609"}
+{"request": 108, "event": "reserved", "usd": "0.2133325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 108, "event": "settled", "usd": "0.0101749"}
+{"request": 109, "event": "reserved", "usd": "0.3665225", "kind": "full", "run": "2026-12-27-full"}
+{"request": 109, "event": "settled", "usd": "0.0843801"}
+{"request": 110, "event": "reserved", "usd": "0.3717025", "kind": "full", "run": "2026-12-27-full"}
+{"request": 110, "event": "settled", "usd": "0.0071222"}
+{"request": 111, "event": "reserved", "usd": "0.2014625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 111, "event": "settled", "usd": "0.0042809"}
+{"request": 112, "event": "reserved", "usd": "0.2180525", "kind": "full", "run": "2026-12-27-full"}
+{"request": 112, "event": "settled", "usd": "0.0173974"}
+{"request": 113, "event": "reserved", "usd": "0.2264775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 113, "event": "settled", "usd": "0.0099344"}
+{"request": 114, "event": "reserved", "usd": "0.23493", "kind": "full", "run": "2026-12-27-full"}
+{"request": 114, "event": "settled", "usd": "0.0056569"}
+{"request": 115, "event": "reserved", "usd": "0.2399825", "kind": "full", "run": "2026-12-27-full"}
+{"request": 115, "event": "settled", "usd": "0.0068881"}
+{"request": 116, "event": "reserved", "usd": "0.196885", "kind": "full", "run": "2026-12-27-full"}
+{"request": 116, "event": "settled", "usd": "0.0010272"}
+{"request": 117, "event": "reserved", "usd": "0.236035", "kind": "full", "run": "2026-12-27-full"}
+{"request": 117, "event": "settled", "usd": "0.0183787"}
+{"request": 118, "event": "reserved", "usd": "0.24454", "kind": "full", "run": "2026-12-27-full"}
+{"request": 118, "event": "settled", "usd": "0.0078785"}
+{"request": 119, "event": "reserved", "usd": "0.2531275", "kind": "full", "run": "2026-12-27-full"}
+{"request": 119, "event": "settled", "usd": "0.0080486"}
+{"request": 120, "event": "reserved", "usd": "0.19677", "kind": "full", "run": "2026-12-27-full"}
+{"request": 120, "event": "settled", "usd": "0.0041097"}
+{"request": 121, "event": "reserved", "usd": "0.203455", "kind": "full", "run": "2026-12-27-full"}
+{"request": 121, "event": "settled", "usd": "0.0070097"}
+{"request": 122, "event": "reserved", "usd": "0.2013475", "kind": "full", "run": "2026-12-27-full"}
+{"request": 122, "event": "settled", "usd": "0.0056934"}
+{"request": 123, "event": "reserved", "usd": "0.2160125", "kind": "full", "run": "2026-12-27-full"}
+{"request": 123, "event": "settled", "usd": "0.0139884"}
+{"request": 124, "event": "reserved", "usd": "0.2255525", "kind": "full", "run": "2026-12-27-full"}
+{"request": 124, "event": "settled", "usd": "0.0064857"}
+{"request": 125, "event": "reserved", "usd": "0.201305", "kind": "full", "run": "2026-12-27-full"}
+{"request": 125, "event": "settled", "usd": "0.0046409"}
+{"request": 126, "event": "reserved", "usd": "0.214645", "kind": "full", "run": "2026-12-27-full"}
+{"request": 126, "event": "settled", "usd": "0.0124625"}
+{"request": 127, "event": "reserved", "usd": "0.1967275", "kind": "full", "run": "2026-12-27-full"}
+{"request": 127, "event": "settled", "usd": "0.0009672"}
+{"request": 128, "event": "reserved", "usd": "0.2358775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 128, "event": "settled", "usd": "0.0198263"}
+{"request": 129, "event": "reserved", "usd": "0.246755", "kind": "full", "run": "2026-12-27-full"}
+{"request": 129, "event": "settled", "usd": "0.0069936"}
+{"request": 130, "event": "reserved", "usd": "0.1968", "kind": "full", "run": "2026-12-27-full"}
+{"request": 130, "event": "settled", "usd": "0.0010247"}
+{"request": 131, "event": "reserved", "usd": "0.23595", "kind": "full", "run": "2026-12-27-full"}
+{"request": 131, "event": "settled", "usd": "0.0156586"}
+{"request": 132, "event": "reserved", "usd": "0.2013775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 132, "event": "settled", "usd": "0.0032284"}
+{"request": 133, "event": "reserved", "usd": "0.22363", "kind": "full", "run": "2026-12-27-full"}
+{"request": 133, "event": "settled", "usd": "0.0172623"}
+{"request": 134, "event": "reserved", "usd": "0.2605125", "kind": "full", "run": "2026-12-27-full"}
+{"request": 134, "event": "settled", "usd": "0.0246368"}
+{"request": 135, "event": "reserved", "usd": "0.2013275", "kind": "full", "run": "2026-12-27-full"}
+{"request": 135, "event": "settled", "usd": "0.0030884"}
+{"request": 136, "event": "reserved", "usd": "0.2081925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 136, "event": "settled", "usd": "0.0054157"}
+{"request": 137, "event": "reserved", "usd": "0.19675", "kind": "full", "run": "2026-12-27-full"}
+{"request": 137, "event": "settled", "usd": "0.0009847"}
+{"request": 138, "event": "reserved", "usd": "0.2359", "kind": "full", "run": "2026-12-27-full"}
+{"request": 138, "event": "settled", "usd": "0.017087"}
+{"request": 139, "event": "reserved", "usd": "0.1967125", "kind": "full", "run": "2026-12-27-full"}
+{"request": 139, "event": "settled", "usd": "0.0013697"}
+{"request": 140, "event": "reserved", "usd": "0.23842", "kind": "full", "run": "2026-12-27-full"}
+{"request": 140, "event": "settled", "usd": "0.0201243"}
+{"request": 141, "event": "reserved", "usd": "0.245475", "kind": "full", "run": "2026-12-27-full"}
+{"request": 141, "event": "settled", "usd": "0.0090255"}
+{"request": 142, "event": "reserved", "usd": "0.2500625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 142, "event": "settled", "usd": "0.012047"}
+{"request": 143, "event": "reserved", "usd": "0.2702075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 143, "event": "settled", "usd": "0.0154938"}
+{"request": 144, "event": "reserved", "usd": "0.20129", "kind": "full", "run": "2026-12-27-full"}
+{"request": 144, "event": "settled", "usd": "0.0042834"}
+{"request": 145, "event": "reserved", "usd": "0.2468025", "kind": "full", "run": "2026-12-27-full"}
+{"request": 145, "event": "settled", "usd": "0.031573"}
+{"request": 146, "event": "reserved", "usd": "0.2550575", "kind": "full", "run": "2026-12-27-full"}
+{"request": 146, "event": "settled", "usd": "0.0065758"}
+{"request": 147, "event": "reserved", "usd": "0.20137", "kind": "full", "run": "2026-12-27-full"}
+{"request": 147, "event": "settled", "usd": "0.0037609"}
+{"request": 148, "event": "reserved", "usd": "0.21265", "kind": "full", "run": "2026-12-27-full"}
+{"request": 148, "event": "settled", "usd": "0.0147566"}
+{"request": 149, "event": "reserved", "usd": "0.1967925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 149, "event": "settled", "usd": "0.0021172"}
+{"request": 150, "event": "reserved", "usd": "0.201425", "kind": "full", "run": "2026-12-27-full"}
+{"request": 150, "event": "settled", "usd": "0.0078104"}
+{"request": 151, "event": "reserved", "usd": "0.1967375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 151, "event": "settled", "usd": "0.0021222"}
+{"request": 152, "event": "reserved", "usd": "0.19974", "kind": "full", "run": "2026-12-27-full"}
+{"request": 152, "event": "settled", "usd": "0.0041819"}
+{"request": 153, "event": "reserved", "usd": "0.201315", "kind": "full", "run": "2026-12-27-full"}
+{"request": 153, "event": "settled", "usd": "0.0040059"}
+{"request": 154, "event": "reserved", "usd": "0.2044775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 154, "event": "settled", "usd": "0.0038381"}
+{"request": 155, "event": "reserved", "usd": "0.2091775", "kind": "full", "run": "2026-12-27-full"}
+{"request": 155, "event": "settled", "usd": "0.0047429"}
+{"request": 156, "event": "reserved", "usd": "0.2015225", "kind": "full", "run": "2026-12-27-full"}
+{"request": 156, "event": "settled", "usd": "0.0039084"}
+{"request": 157, "event": "reserved", "usd": "0.2055375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 157, "event": "settled", "usd": "0.0046327"}
+{"request": 158, "event": "reserved", "usd": "0.214485", "kind": "full", "run": "2026-12-27-full"}
+{"request": 158, "event": "settled", "usd": "0.0161299"}
+{"request": 159, "event": "reserved", "usd": "0.196945", "kind": "full", "run": "2026-12-27-full"}
+{"request": 159, "event": "settled", "usd": "0.0010347"}
+{"request": 160, "event": "reserved", "usd": "0.236095", "kind": "full", "run": "2026-12-27-full"}
+{"request": 160, "event": "settled", "usd": "0.026469"}
+{"request": 161, "event": "reserved", "usd": "0.269415", "kind": "full", "run": "2026-12-27-full"}
+{"request": 161, "event": "settled", "usd": "0.0192738"}
+{"request": 162, "event": "reserved", "usd": "0.28569", "kind": "full", "run": "2026-12-27-full"}
+{"request": 162, "event": "settled", "usd": "0.0132913"}
+{"request": 163, "event": "reserved", "usd": "0.19689", "kind": "full", "run": "2026-12-27-full"}
+{"request": 163, "event": "settled", "usd": "0.0021122"}
+{"request": 164, "event": "reserved", "usd": "0.2004625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 164, "event": "settled", "usd": "0.0062114"}
+{"request": 165, "event": "reserved", "usd": "0.2014675", "kind": "full", "run": "2026-12-27-full"}
+{"request": 165, "event": "settled", "usd": "0.0041559"}
+{"request": 166, "event": "reserved", "usd": "0.2103925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 166, "event": "settled", "usd": "0.0132451"}
+{"request": 167, "event": "reserved", "usd": "0.2015525", "kind": "full", "run": "2026-12-27-full"}
+{"request": 167, "event": "settled", "usd": "0.0024509"}
+{"request": 168, "event": "reserved", "usd": "0.2510625", "kind": "full", "run": "2026-12-27-full"}
+{"request": 168, "event": "settled", "usd": "0.1147585"}
+{"request": 169, "event": "reserved", "usd": "0.196975", "kind": "full", "run": "2026-12-27-full"}
+{"request": 169, "event": "settled", "usd": "0.0048472"}
+{"request": 170, "event": "reserved", "usd": "0.2418125", "kind": "full", "run": "2026-12-27-full"}
+{"request": 170, "event": "settled", "usd": "0.0165848"}
+{"request": 171, "event": "reserved", "usd": "0.2459375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 171, "event": "settled", "usd": "0.0034394"}
+{"request": 172, "event": "reserved", "usd": "0.247435", "kind": "full", "run": "2026-12-27-full"}
+{"request": 172, "event": "settled", "usd": "0.0054748"}
+{"request": 173, "event": "reserved", "usd": "0.3370875", "kind": "full", "run": "2026-12-27-full"}
+{"request": 173, "event": "settled", "usd": "0.0438465"}
+{"request": 174, "event": "reserved", "usd": "0.1968325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 174, "event": "settled", "usd": "0.0027247"}
+{"request": 175, "event": "reserved", "usd": "0.20141", "kind": "full", "run": "2026-12-27-full"}
+{"request": 175, "event": "settled", "usd": "0.0035284"}
+{"request": 176, "event": "reserved", "usd": "0.2014275", "kind": "full", "run": "2026-12-27-full"}
+{"request": 176, "event": "settled", "usd": "0.0029134"}
+{"request": 177, "event": "reserved", "usd": "0.19685", "kind": "full", "run": "2026-12-27-full"}
+{"request": 177, "event": "settled", "usd": "0.0030597"}
+{"request": 178, "event": "reserved", "usd": "0.196755", "kind": "full", "run": "2026-12-27-full"}
+{"request": 178, "event": "settled", "usd": "0.0025972"}
+{"request": 179, "event": "reserved", "usd": "0.2013325", "kind": "full", "run": "2026-12-27-full"}
+{"request": 179, "event": "settled", "usd": "0.0026809"}
+{"request": 180, "event": "reserved", "usd": "0.20138", "kind": "full", "run": "2026-12-27-full"}
+{"request": 180, "event": "settled", "usd": "0.0028784"}
+{"request": 181, "event": "reserved", "usd": "0.1968025", "kind": "full", "run": "2026-12-27-full"}
+{"request": 181, "event": "settled", "usd": "0.0025047"}
+{"request": 182, "event": "reserved", "usd": "0.19675", "kind": "full", "run": "2026-12-27-full"}
+{"request": 182, "event": "settled", "usd": "0.0022672"}
+{"request": 183, "event": "reserved", "usd": "0.2013275", "kind": "full", "run": "2026-12-27-full"}
+{"request": 183, "event": "settled", "usd": "0.0020609"}
+{"request": 184, "event": "reserved", "usd": "0.20137", "kind": "full", "run": "2026-12-27-full"}
+{"request": 184, "event": "settled", "usd": "0.0041384"}
+{"request": 185, "event": "reserved", "usd": "0.205075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 185, "event": "settled", "usd": "0.006679"}
+{"request": 186, "event": "reserved", "usd": "0.1967925", "kind": "full", "run": "2026-12-27-full"}
+{"request": 186, "event": "settled", "usd": "0.0024547"}
+{"request": 187, "event": "reserved", "usd": "0.1984075", "kind": "full", "run": "2026-12-27-full"}
+{"request": 187, "event": "settled", "usd": "0.0050703"}
+{"request": 188, "event": "reserved", "usd": "0.2045375", "kind": "full", "run": "2026-12-27-full"}
+{"request": 188, "event": "settled", "usd": "0.0055238"}
