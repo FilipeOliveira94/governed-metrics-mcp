@@ -25,6 +25,7 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-26: The report of the first full run lists what changed since the first dry run, because whoever changed it could have seen that run's answers. (GMM-43)
 - 2026-12-26: A release needs a full run that is not lower than any earlier one on the same questions. Lower means fewer correct answers, more wrong ones or fewer right refusals, in the governed arm. It is a command before a release (`make release-check`) and not a CI check, so that a lower run can still be recorded. (GMM-17)
 - 2026-12-26: The history build stays on disk at least until v0.1.0 is released, because a second run on these questions needs it. (GMM-17)
+- 2026-12-27: In the README, a published number is an evaluation result. Each comes from the newest full run, and `tests/test_readme.py` compares the scores, refusals, cost, date, model and question set with that run. Limits, metric counts and the figures in the demo recording are not evaluation results; the demo's come from the committed sample. Decided by Filipe. (GMM-18)
 
 ## Reports
 

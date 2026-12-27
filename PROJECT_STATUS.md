@@ -4,9 +4,9 @@ Current state only; no history (that is in PRs, release notes and `docs/history/
 
 ## Now
 
-- **Open milestones:** [v0.1.0 Governed batch metrics for agents](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/2) (current).
-- **Live:** the server runs from a checkout and serves `list_metrics`, `query_metric` and `explain_metric`, on 21 metrics ([README](README.md#run-the-server)). `make demo` answers one question without the platform, from a sample with 5 of them.
-- **Evaluation:** the harness asks the 30 reviewed questions with the governed tools and with text-to-SQL, and scores the answers ([evals/README.md](evals/README.md)). The first full run is recorded, with its [report](evals/reports/2026-12-27-full.md) and [how to read it](docs/epics/evals.md#reports). `make release-check` compares later runs with it. Next is the README with these results (GMM-18).
+- **Open milestones:** none after [v0.1.0 Governed batch metrics for agents](https://github.com/FilipeOliveira94/governed-metrics-mcp/milestone/2), whose issues are all delivered ([CHANGELOG.md](CHANGELOG.md)). Live state (v0.2) has no milestone yet.
+- **Live:** v0.1.0. The server runs from a checkout and serves `list_metrics`, `query_metric` and `explain_metric`, on 21 metrics ([README](README.md#run-the-server)). `make demo` answers one question without the platform, from a sample with 5 of them.
+- **Evaluation:** the harness asks the 30 reviewed questions with the governed tools and with text-to-SQL, and scores the answers ([evals/README.md](evals/README.md)). The first full run is recorded, with its [report](evals/reports/2026-12-27-full.md) and [how to read it](docs/epics/evals.md#reports). `make release-check` compares later runs with it. The [README](README.md#results) shows its results, and a test compares them with the run.
 - **Upstream:** ODP BioGuardia batch Gold is done (ODP v0.3.0): semantic layer (ODP-140), published manifests (ODP-139) and the read-only Trino user (ODP-141).
 
 ## Health
