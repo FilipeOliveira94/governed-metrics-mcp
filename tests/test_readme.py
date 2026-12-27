@@ -1,8 +1,8 @@
 """GMM-18: the README's evaluation numbers are those of the newest full run.
 
 The run is scored again here from its transcripts, so neither the report nor `scores.json` can hide
-a wrong number. The results section may hold no number that is not checked. A PR that changes only
-the README skips CI's tests; the run on `main` has them.
+a wrong number. The results section may hold no digits that are not checked; numbers in words are
+read by hand. A PR that changes only the README skips CI's tests; the run on `main` has them.
 """
 
 from __future__ import annotations
@@ -38,7 +38,6 @@ def _phrases() -> list[str]:
     """What the results section has to say, each phrase with the words around its numbers."""
     info, governed, baseline = RUN.info, tally(RUN, Arm.GOVERNED), tally(RUN, Arm.BASELINE)
     date_gaps = [q for q in ANSWERS if q["category"] == "date_gap"]
-    assert len(_with(Arm.BASELINE, Verdict.CORRECT, date_gaps)) == len(date_gaps)
     assert OTHER_SHAPE <= _with(Arm.BASELINE, Verdict.WRONG)
     assert baseline.correct + len(OTHER_SHAPE) == governed.correct
     return [
@@ -55,7 +54,9 @@ def _phrases() -> list[str]:
         f"The other {len(info.questions) - len(ANSWERS)} questions should be refused. The governed"
         f" tools refused {governed.right_refusals} of {governed.to_refuse} and text-to-SQL"
         f" {baseline.right_refusals} of {baseline.to_refuse}; the seventh",
-        f"Text-to-SQL got all {len(date_gaps)} questions about date gaps right",
+        f"Of the {len(date_gaps)} questions about date gaps, text-to-SQL got"
+        f" {len(_with(Arm.BASELINE, Verdict.CORRECT, date_gaps))} right and the governed tools"
+        f" {len(_with(Arm.GOVERNED, Verdict.CORRECT, date_gaps))}, because",
     ]
 
 
@@ -101,7 +102,7 @@ def test_the_results_are_those_of_the_newest_full_run() -> None:
         ("7 of 7 and text-to-SQL 6 of 6", "6 of 6 and text-to-SQL 7 of 7"),
         ("refused 7 of 7", "refused 17 of 7"),
         ("have 20 correct too", "have 23 correct too"),
-        ("all 4 questions", "all 3 questions"),
+        ("got 4 right and the governed tools 3,", "got 3 right and the governed tools 4,"),
         ("**q01 and q19, text", "**q02 and q19, text"),
         ("**q17, q18 and q22, gov", "**q16, q18 and q22, gov"),
         ("What the server offers", "It was right in 87% of cases. What the server offers"),

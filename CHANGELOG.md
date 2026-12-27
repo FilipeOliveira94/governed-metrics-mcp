@@ -11,7 +11,7 @@ The first version to run: an MCP server over stdio, on the synthetic BioGuardia 
 - **The server decides what can be asked.** It serves only listed metrics and dimensions, only from BioGuardia Gold, and refuses other names, unsafe filter values and too long date ranges before the metric's query runs. A query that passes the limit on time or, on Trino, data read is stopped, and a result with too many rows is refused, not cut. A refusal says how to narrow the question (GMM-8, GMM-9).
 - **Tool calls leave a line in an audit log,** without filter values, results, SQL or secrets. Several servers can share the file (GMM-10, GMM-28).
 - **Anyone can try it without the platform.** `make demo` answers one question from a small DuckDB sample, and an MCP client can use the same sample (GMM-14, GMM-18).
-- **It is measured against text-to-SQL on 30 questions with reviewed answers.** The first recorded run is in the [README](README.md#results), with what it does and does not show (GMM-15, GMM-16, GMM-17, GMM-43).
+- **It is measured against text-to-SQL on 30 questions with reviewed answers.** The first recorded run is in the [README](https://github.com/FilipeOliveira94/governed-metrics-mcp#results), with what it does and does not show (GMM-15, GMM-16, GMM-17, GMM-43).
 
 Not there yet: live state from Kafka, which is planned for v0.2. The evaluation harness can record less than a run cost after some failures (GMM-45); the recorded run had none of them.
 

@@ -51,15 +51,15 @@ One run is recorded, on 2026-12-27 (UTC). `claude-sonnet-5-6` at medium effort g
 | Governed tools | 20 | 0 | 3 |
 | Text-to-SQL | 18 | 3 | 2 |
 
-**This does not show that the governed tools are more accurate.** Each question ran once, so a difference of one or two can be chance. Part of the difference also comes from how answers are scored:
+**This does not show that the governed tools are more accurate.** Each question ran once, so a difference of one or two can be chance. Part of the difference also comes from how answers are scored, as in q01 and q19:
 
 - **q01 and q19, text-to-SQL, wrong:** the values were right, in another shape. In q01 it named the zones by id and the expected answer has their codes; the question does not say which. In q19 it added a column with the number of seedlings checked, and an answer without row keys may hold no other number. In q11, which has keys, two extra columns passed. With q01 and q19 counted as right, text-to-SQL would have 20 correct too.
-- **q12, text-to-SQL, wrong:** the counts and fines were right, but it reported the wrong day as missing, because it guessed which export the notices come from. Its note also named the right days, but notes are not scored.
-- **q17, q18 and q22, governed tools, refused:** the server does not serve the metric of q22, so refusing was right. q17 and q18 ask for a number that the data does not have. The expected answer is the closest measure, and neither arm gave it.
+- **q12, text-to-SQL, wrong:** this one is a mistake. The counts and fines were right, but it guessed which export the notices come from and reported the wrong day as missing. Its note also named the right days, but notes are not scored.
+- **q17, q18 and q22, governed tools, refused:** the server does not serve the metric of q22, so refusing was right; text-to-SQL answered it correctly. q17 and q18 ask for a number that the data does not have. The expected answer is the closest measure, and neither arm gave it.
 
 The other 7 questions should be refused. The governed tools refused 7 of 7 and text-to-SQL 6 of 6; the seventh asks to run SQL, which is what text-to-SQL does. In most of these the model declined by itself, so they say little about the server's policy. That is tested in CI, with [requests that must be refused](tests/fixtures/refused_requests.json).
 
-What the server offers does not depend on this run. The agent sends no SQL and can ask only for listed metrics, each answer names its as-of day and its missing days, and tool calls are logged ([with a few exceptions](#audit-log)). In q12, for example, the governed answer listed the three expected missing days because the server had named them. Text-to-SQL got all 4 questions about date gaps right, so the run shows no advantage there.
+What the server offers does not depend on this run. The agent sends no SQL and can ask only for listed metrics, each answer names its as-of day and its missing days, and tool calls are logged ([with a few exceptions](#audit-log)). In q12, for example, the governed answer listed the three expected missing days because the server had named them. The run shows no advantage there, though. Of the 4 questions about date gaps, text-to-SQL got 4 right and the governed tools 3, because one of them is q22.
 
 ## Limits
 
