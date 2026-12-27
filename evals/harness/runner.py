@@ -66,8 +66,12 @@ async def make_run(
     connect: Callable[[Spending], Api],
     resume: str | None = None,
     say: Callable[[str], None] = print,
+    pause_after: int | None = None,
 ) -> Run:
-    """The complete run, scored. `connect` gives the API client that spends from the limit."""
+    """The complete run, scored. `connect` gives the API client that spends from the limit.
+
+    `pause_after` stops it once the first questions of the set, that many, have both answers.
+    """
     if not 0 < limit <= MOST_USD[kind]:
         raise RunError(f"the limit for {kind} runs is above 0 and at most {MOST_USD[kind]} USD")
     questions = qs.QUESTIONS_PATH.read_bytes()
@@ -82,7 +86,7 @@ async def make_run(
                 path = _start(runs, info, questions, resume)
                 api = connect(spending)
                 try:
-                    await _ask_all(api, arms, system, data, path, say)
+                    await _ask_all(api, arms, system, data, path, say, pause_after)
                 finally:
                     await api.close()
                     say(f"{kind} runs have cost {spending.spent:.4f} USD of {limit} so far")
@@ -99,10 +103,11 @@ async def _ask_all(
     data: Mapping[str, Any],
     path: pathlib.Path,
     say: Callable[[str], None],
+    pause_after: int | None,
 ) -> None:
     recorded = load_run(path)
     texts = {q["id"]: q["question"] for q in data["questions"]}
-    for question, name in _order(recorded.info.questions):
+    for question, name in _order(recorded.info.questions[:pause_after]):
         if (question, name) in recorded.transcripts:
             continue
         found = await converse(api, arms[name], name, system, question, texts[question])
@@ -113,6 +118,11 @@ async def _ask_all(
             )
         write_json(transcript_file(path, question, name), found)
         say(f"{question} {name}: {found.ended}, {len(found.requests)} requests")
+    if pause_after is not None and incomplete(load_run(path)):
+        questions = "question" if pause_after == 1 else "questions"
+        raise Stopped(
+            f"paused after {pause_after} {questions}, as asked. Go on with --resume {path.name}"
+        )
 
 
 def _order(questions: Sequence[str]) -> Iterator[tuple[str, ArmName]]:

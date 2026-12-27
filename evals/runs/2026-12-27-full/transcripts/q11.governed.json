@@ -1,0 +1,92 @@
+{
+ "question": "q11",
+ "arm": "governed",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 177,
+    "cache_read_input_tokens": 4767,
+    "cache_creation_input_tokens": 107
+   }
+  },
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 2,
+    "output_tokens": 376,
+    "cache_read_input_tokens": 4874,
+    "cache_creation_input_tokens": 539
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "query_metric",
+   "input": {
+    "metric": "bioguardia_mean_hours_to_resolution",
+    "grain": "whole_range",
+    "start_date": "2026-11-30",
+    "end_date": "2026-12-13",
+    "dimensions": [
+     "incident__severity"
+    ]
+   },
+   "result": "{\n  \"metric\": \"bioguardia_mean_hours_to_resolution\",\n  \"grain\": \"whole_range\",\n  \"covers\": {\n    \"first\": \"2026-11-30\",\n    \"last\": \"2026-12-13\"\n  },\n  \"as_of\": \"2026-12-19\",\n  \"missing_days\": [],\n  \"newest_day\": \"2026-12-19\",\n  \"stale\": false,\n  \"build\": {\n    \"id\": \"20261224T223007Z__bioguardia-history-20261220\",\n    \"published_at\": \"2026-12-24T22:30:07.624020Z\"\n  },\n  \"unknown_values\": [],\n  \"notes\": [],\n  \"columns\": [\n    \"incident__severity\",\n    \"bioguardia_mean_hours_to_resolution\"\n  ],\n  \"rows\": [\n    [\n      \"1\",\n      135.88\n    ],\n    [\n      \"2\",\n      159.56756756756758\n    ],\n    [\n      \"3\",\n      144.72093023255815\n    ],\n    [\n      \"4\",\n      186.8\n    ],\n    [\n      \"5\",\n      130.30769230769232\n    ]\n  ]\n}",
+   "is_error": false,
+   "rule": null
+  },
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "answer",
+    "tables": [
+     {
+      "columns": [
+       {
+        "name": "severity"
+       },
+       {
+        "name": "mean_hours_to_resolution",
+        "unit": "hours"
+       }
+      ],
+      "rows": [
+       [
+        "1",
+        135.88
+       ],
+       [
+        "2",
+        159.56756756756758
+       ],
+       [
+        "3",
+        144.72093023255815
+       ],
+       [
+        "4",
+        186.8
+       ],
+       [
+        "5",
+        130.30769230769232
+       ]
+      ]
+     }
+    ],
+    "note": "Data as of 2026-12-19, with no missing days reported. That date is later than the stated today (2026-12-13). The averages can only reflect resolution times of resolved incidents, so they may change as later exports add resolutions for incidents reported in this period."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}

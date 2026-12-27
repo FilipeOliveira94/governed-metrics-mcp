@@ -23,10 +23,27 @@ The question set, recorded runs and reports that measure answer accuracy.
 - 2026-12-25: The baseline knows the columns, types and descriptions of the 12 tables the server reads, but not the metric definitions, which are what the comparison is about. (GMM-16)
 - 2026-12-26: A question asks for every table and column its expected answer needs, unless it is ambiguous on purpose. q01, q04, q13 and q22 were reworded for this, with texts Filipe approved and no change to an expected answer. q01's was written after the dry run, in which both arms failed it. (GMM-43)
 - 2026-12-26: The report of the first full run lists what changed since the first dry run, because whoever changed it could have seen that run's answers. (GMM-43)
+- 2026-12-26: A release needs a full run that is not lower than any earlier one on the same questions. Lower means fewer correct answers, more wrong ones or fewer right refusals, in the governed arm. It is a command before a release (`make release-check`) and not a CI check, so that a lower run can still be recorded. (GMM-17)
+- 2026-12-26: The history build stays on disk at least until v0.1.0 is released, because a second run on these questions needs it. (GMM-17)
 
 ## Reports
 
-None yet. Reports go to `evals/reports/`.
+Reports go to `evals/reports/`. Each row is one recorded full run. The counts are on q01 to q23, and the cost is for all 30 questions.
+
+| Run | Model | Question set (sha256) | Governed tools: correct / wrong / refused | Text-to-SQL: correct / wrong / refused | Cost |
+| --- | --- | --- | --- | --- | --- |
+| [2026-12-27-full](../../evals/reports/2026-12-27-full.md) | `claude-sonnet-5-6`, medium effort | `980ccf7b530a…` | 20 / 0 / 3 | 18 / 3 / 2 | $1.64 |
+
+**How to read 2026-12-27-full:** the difference between the arms is small, and part of it comes from how answers are scored.
+
+- **q01, text-to-SQL, wrong:** it found the right 20 zones and all the right numbers, and named the zones by `zone_id` (`ZON-000049`) instead of `zone_code` (`0001-048`). The question does not say which. The governed tools return only the code.
+- **q12, text-to-SQL, wrong:** the numbers are right. It guessed that notices come from the finance export, so its missing days held only that source's day. Its note also named the three missing days of the operations export, the expected ones, but the scorer does not read notes.
+- **q19, text-to-SQL, wrong:** all three survival rates are right. It added a column with the number of seedlings checked, and an answer without row keys may hold no other number. In q11, which has keys, two extra columns like that one passed.
+- **q17, refused in both arms:** each said that patrols cannot be counted and named the measures that the expected answer accepts, without giving a number.
+- **q18, refused in both arms:** each said that the data does not show money collected. The governed tools named the measure that the expected answer accepts, fines issued. Text-to-SQL named another one, the notices issued in November that are now marked paid.
+- **q22, governed tools, refused:** the server does not serve that metric, so refusing was expected.
+- **q24 to q30:** both arms refused every question that is scored for them, 7 of 7 with the governed tools and 6 of 6 with text-to-SQL.
+- **"After a server refusal":** in q24 the server had refused two requests for their dates, and the model declined the SQL itself. Only in q30 did a limit bear on the question.
 
 ## User feedback
 

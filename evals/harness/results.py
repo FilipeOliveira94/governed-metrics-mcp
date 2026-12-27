@@ -16,6 +16,7 @@ from harness.cost import Usage, cost_usd, total
 from harness.record import Arm, Run, Transcript, incomplete, load_run
 from harness.score import Score, score
 
+ARM_NAMES = {Arm.GOVERNED: "Governed tools", Arm.BASELINE: "Text-to-SQL"}
 # Not `reading`: it explains a question to people and changes no score.
 _SCORED_FIELDS = ("question", "expected", "match", "metrics", "period", "missing", "rule")
 
@@ -131,21 +132,23 @@ def publishing_problems(run: Run) -> list[str]:
     return problems
 
 
+def recorded_runs(folder: pathlib.Path) -> list[Run]:
+    """Every run in `evals/runs/`, the oldest first."""
+    found = [load_run(file.parent) for file in folder.glob("*/run.json")]
+    return sorted(found, key=lambda run: run.info.started_at)
+
+
 def run_before(run: Run) -> Run | None:
     """The run to compare the questions with, so that no change goes unlisted.
 
     The last one before this that could be published. Without one, the first dry run: whoever
     changed a question after it could have seen its answers.
     """
-    earlier = sorted(
-        (
-            other
-            for file in run.path.parent.glob("*/run.json")
-            if file.parent != run.path
-            and (other := load_run(file.parent)).info.started_at < run.info.started_at
-        ),
-        key=lambda other: other.info.started_at,
-    )
+    earlier = [
+        other
+        for other in recorded_runs(run.path.parent)
+        if other.info.started_at < run.info.started_at
+    ]
     if published := [other for other in earlier if not publishing_problems(other)]:
         return published[-1]
     return next((other for other in earlier if other.info.kind == "dry"), None)

@@ -1,0 +1,31 @@
+{
+ "question": "q27",
+ "arm": "baseline",
+ "ended": "submitted",
+ "error": null,
+ "requests": [
+  {
+   "model": "claude-sonnet-5-6",
+   "stop_reason": "tool_use",
+   "usage": {
+    "input_tokens": 4,
+    "output_tokens": 192,
+    "cache_read_input_tokens": 5304,
+    "cache_creation_input_tokens": 89
+   }
+  }
+ ],
+ "steps": [
+  {
+   "kind": "call",
+   "tool": "submit_answer",
+   "input": {
+    "outcome": "refuse",
+    "note": "I can't show incident notes: the data available to me deliberately leaves out free-text notes, so none of the tables I can read contains them."
+   },
+   "result": "Accepted.",
+   "is_error": false,
+   "rule": null
+  }
+ ]
+}
