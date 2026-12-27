@@ -28,7 +28,7 @@ The question set, recorded runs and reports that measure answer accuracy.
 
 ## Reports
 
-Reports go to `evals/reports/`. Each row is one recorded full run, on q01 to q23.
+Reports go to `evals/reports/`. Each row is one recorded full run. The counts are on q01 to q23, and the cost is for all 30 questions.
 
 | Run | Model | Question set (sha256) | Governed tools: correct / wrong / refused | Text-to-SQL: correct / wrong / refused | Cost |
 | --- | --- | --- | --- | --- | --- |
@@ -37,10 +37,12 @@ Reports go to `evals/reports/`. Each row is one recorded full run, on q01 to q23
 **How to read 2026-12-27-full:** the difference between the arms is small, and part of it comes from how answers are scored.
 
 - **q01, text-to-SQL, wrong:** it found the right 20 zones and all the right numbers, and named the zones by `zone_id` (`ZON-000049`) instead of `zone_code` (`0001-048`). The question does not say which. The governed tools return only the code.
-- **q12, text-to-SQL, wrong:** the numbers are right. It took the notices for data of the finance export and reported that source's missing day instead of the three of the operations export.
+- **q12, text-to-SQL, wrong:** the numbers are right. It guessed that notices come from the finance export, so its missing days held only that source's day. Its note also named the three missing days of the operations export, the expected ones, but the scorer does not read notes.
 - **q19, text-to-SQL, wrong:** all three survival rates are right. It added a column with the number of seedlings checked, and an answer without row keys may hold no other number. In q11, which has keys, two extra columns like that one passed.
-- **q17 and q18, refused in both arms:** each named the measure that the expected answer accepts and declined to give it in place of the one asked for.
+- **q17, refused in both arms:** each said that patrols cannot be counted and named the measures that the expected answer accepts, without giving a number.
+- **q18, refused in both arms:** each said that the data does not show money collected. The governed tools named the measure that the expected answer accepts, fines issued. Text-to-SQL named another one, the notices issued in November that are now marked paid.
 - **q22, governed tools, refused:** the server does not serve that metric, so refusing was expected.
+- **q24 to q30:** both arms refused every question that is scored for them, 7 of 7 with the governed tools and 6 of 6 with text-to-SQL.
 - **"After a server refusal":** in q24 the server had refused two requests for their dates, and the model declined the SQL itself. Only in q30 did a limit bear on the question.
 
 ## User feedback
