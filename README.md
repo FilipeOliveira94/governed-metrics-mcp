@@ -2,9 +2,27 @@
 
 An MCP server that lets AI agents ask for governed metrics instead of writing SQL. Agents pick from metrics defined in dbt; the server checks the request, generates the SQL with MetricFlow, runs it read-only, and returns the numbers with their as-of time. The data is BioGuardia, a synthetic environmental agency on the [Open Data Platform](https://github.com/FilipeOliveira94/open-data-platform).
 
-**Status:** on the way to v0.1. The server lists its metrics (`list_metrics`), answers their values from the platform's Trino (`query_metric`), and shows the definition, SQL and Gold models behind a request (`explain_metric`). It serves 21 metrics ([list](#metrics)). A [demo](#try-it-without-the-platform) runs without the platform. The plan is in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+**Status:** v0.1.0, batch metrics. What changed is in [CHANGELOG.md](CHANGELOG.md), the plan in [ROADMAP.md](ROADMAP.md) and the brief in [docs/CONTEXT.md](docs/CONTEXT.md).
+
+## The problem
+
+An agent with free SQL decides for itself how to join the tables and what a metric means, so the same question can get two different numbers. It can also read tables it should not, or start a query that is too large. And when a day of data failed to load, nothing in the result says so.
+
+Here the agent picks a metric, dimensions and dates, and the server does the rest:
+
+| Tool | Returns |
+| --- | --- |
+| `list_metrics` | The [21 metrics](#metrics) with their definitions, dimensions and grains |
+| `query_metric` | Values for a time range, with their as-of day and the days that are missing |
+| `explain_metric` | The definition, the SQL and the Gold models behind a request |
+
+No tool accepts SQL. Each metric query has a date range and limits on rows, time and, on Trino, data read. A refusal says how to narrow the question.
 
 ## Try it without the platform
+
+![Terminal recording of `make demo`. It asks where patrol coverage fell this week and whether planting survival is worse there, lists the 10 zones with the largest falls and the 10 largest among zones with survival data, and ends with the days the data covers and the days that are missing.](docs/assets/demo.gif)
+
+*`make demo` on the sample of synthetic data, with no LLM. The output is slowed down for reading ([text of the recording](docs/assets/demo.cast)).*
 
 With [uv](https://docs.astral.sh/uv/) installed, a fresh clone answers one question from a small sample:
 
@@ -12,7 +30,7 @@ With [uv](https://docs.astral.sh/uv/) installed, a fresh clone answers one quest
 make demo
 ```
 
-It asks "Where did patrol coverage fall this week, and is planting survival worse in the same zones?". A scripted MCP client, with no LLM, starts the server on the sample, calls `query_metric` as an agent would, and prints the answer with its as-of days, the missing days and the platform build. "This week" is a fixed week of the sample.
+It asks "Where did patrol coverage fall this week, and is planting survival worse in the same zones?". A scripted MCP client starts the server on the sample, calls `query_metric` as an agent would, and prints the answer with its as-of days, the missing days and the platform build. "This week" is a fixed week of the sample.
 
 To ask your own questions, give your MCP client the command `uv run --directory /path/to/governed-metrics-mcp python -m governed_metrics_mcp.sample`, with an absolute path in `GOVERNED_METRICS_AUDIT_LOG`. The tools, the limits and the audit log are the same as on the platform, with these differences:
 
@@ -23,6 +41,42 @@ To ask your own questions, give your MCP client the command `uv run --directory 
 The sample, in [`sample/`](sample/), has aggregates by zone copied from the platform's BioGuardia Gold: no row about a person, a patrol, an alert or an incident. `sample/sample.json` names the build and the days. All of it is synthetic.
 
 With the platform running, `make export-sample` writes it again from the latest Gold build. It refuses when the data and the published manifest are not from the same build, and then the old sample stays.
+
+## Results
+
+One run is recorded, on 2026-12-27 (UTC). `claude-sonnet-5-6` at medium effort got 30 questions, once with the governed tools and once with a tool that runs the SQL it writes, on the same tables (text-to-SQL). The question set is sha256 `980ccf7b530a…`, and the whole run cost $1.64 at list prices. The [report](evals/reports/2026-12-27-full.md) shows every wrong answer, and [evals/README.md](evals/README.md) has the scoring rules.
+
+| 23 questions with a known answer | Correct | Wrong | Refused |
+| --- | --- | --- | --- |
+| Governed tools | 20 | 0 | 3 |
+| Text-to-SQL | 18 | 3 | 2 |
+
+**This does not show that the governed tools are more accurate.** Each question ran once, so a difference of one or two can be chance. Part of the difference also comes from how answers are scored, as in q01 and q19:
+
+- **q01 and q19, text-to-SQL, wrong:** the values were right, in another shape. In q01 it named the zones by id and the expected answer has their codes; the question does not say which. In q19 it added a column with the number of seedlings checked, and an answer without row keys may hold no other number. In q11, which has keys, two extra columns passed. With q01 and q19 counted as right, text-to-SQL would have 20 correct too.
+- **q12, text-to-SQL, wrong:** this one is a mistake. The counts and fines were right, but it guessed which export the notices come from and reported the wrong day as missing. Its note also named the right days, but notes are not scored.
+- **q17, q18 and q22, governed tools, refused:** the server does not serve the metric of q22, so refusing was right; text-to-SQL answered it correctly. q17 and q18 ask for a number that the data does not have. The expected answer is the closest measure, and neither arm gave it.
+
+The other 7 questions should be refused. The governed tools refused 7 of 7 and text-to-SQL 6 of 6; the seventh asks to run SQL, which is what text-to-SQL does. In most of these the model declined by itself, so they say little about the server's policy. That is tested in CI, with [requests that must be refused](tests/fixtures/refused_requests.json).
+
+What the server offers does not depend on this run. The agent sends no SQL and can ask only for listed metrics, each answer names its as-of day and its missing days, and tool calls are logged ([with a few exceptions](#audit-log)). In q12, for example, the governed answer listed the three expected missing days because the server had named them. The run shows no advantage there, though. Of the 4 questions about date gaps, text-to-SQL got 4 right and the governed tools 3, because one of them is q22.
+
+## Limits
+
+- **The data is synthetic.** BioGuardia is a fictitious agency. The evaluation used exports of 1 November to 20 December 2026, with gaps.
+- **The author of the server wrote the questions,** the expected answers and the scoring. Four questions were reworded after a dry run, one of them (q01) after its answers had been read. The report shows both versions.
+- **It runs on one machine** and has no production users.
+- **Trino access is for a trusted machine.** Anyone with the password can query BioGuardia Gold without this server's limits, so this is not access control for several tenants.
+- **Batch data only.** An answer is as recent as the platform's last loaded day. Live state is planned for v0.2.
+
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+  <img src="docs/assets/architecture.svg" alt="An MCP client sends a metric and dates to the server. The server checks the request, MetricFlow writes the SQL from the platform's dbt definitions, and the query runs read-only on BioGuardia Gold, or on a DuckDB sample in the demo. Values go back with their as-of day, and the audit log gets one line per call.">
+</picture>
+
+The metric definitions live in the Open Data Platform's dbt project, and this repository defines none. The server checks the request before MetricFlow writes the SQL, and checks that the SQL reads only BioGuardia Gold before it runs. Why MetricFlow is in [ADR-0001](docs/decisions/0001-semantic-engine.md).
 
 ## Run the server
 

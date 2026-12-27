@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 448" width="960" height="448" role="img" aria-labelledby="architecture-title architecture-desc" font-family="Urbanist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="architecture-title">governed-metrics-mcp architecture</title>
+<desc id="architecture-desc">An MCP client sends a metric, dimensions and dates to the server. The server checks the request, MetricFlow writes the SQL from the platform's metric definitions, and the query runs read-only on BioGuardia Gold, or on a DuckDB sample in the demo. The values go back with their as-of day, and each call leaves a line in the audit log.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5E5470"/></marker>
+<marker id="arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#CC1F63"/></marker>
+</defs>
+<rect width="960" height="448" rx="8" fill="#F3F0F9"/>
+<rect x="248" y="128" width="432" height="256" rx="8" fill="#E2D8F6" stroke="#C9B6F0" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="264" y="152" font-size="12" font-weight="600" fill="#5B2BB8">governed-metrics-mcp server</text>
+<g fill="none" stroke="#5E5470" stroke-width="1.4">
+<line x1="152" y1="200" x2="264" y2="200" stroke="#CC1F63" marker-end="url(#arrow-accent)"/>
+<line x1="248" y1="236" x2="152" y2="236" marker-end="url(#arrow)"/>
+<line x1="448" y1="216" x2="496" y2="216" marker-end="url(#arrow)"/>
+<line x1="664" y1="200" x2="760" y2="200" marker-end="url(#arrow)"/>
+<line x1="356" y1="256" x2="356" y2="304" marker-end="url(#arrow)"/>
+<line x1="580" y1="88" x2="580" y2="176" marker-end="url(#arrow)"/>
+<path d="M664,236 H704 Q712,236 712,244 V324 Q712,332 720,332 H760" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+</g>
+<g font-family="'Geist Mono', ui-monospace, Menlo, Consolas, monospace" font-size="10" fill="#5E5470" text-anchor="middle">
+<text x="200" y="188" fill="#CC1F63">METRIC, DATES</text>
+<text x="200" y="256">VALUES, AS OF</text>
+<text x="720" y="188">READ-ONLY</text>
+<text x="592" y="112" text-anchor="start">MANIFEST</text>
+</g>
+<rect x="16" y="176" width="136" height="80" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="84" y="212" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">MCP client</text>
+<text x="84" y="230" text-anchor="middle" font-size="12" fill="#5E5470">an AI agent</text>
+<rect x="264" y="176" width="184" height="80" rx="6" fill="#FFFFFF" stroke="#CC1F63" stroke-width="1.6"/>
+<text x="356" y="204" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">Policy check</text>
+<text x="356" y="222" text-anchor="middle" font-size="12" fill="#5E5470">only listed metrics</text>
+<text x="356" y="238" text-anchor="middle" font-size="12" fill="#5E5470">date limits, no SQL</text>
+<rect x="496" y="176" width="168" height="80" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="580" y="204" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">MetricFlow SQL</text>
+<text x="580" y="222" text-anchor="middle" font-size="12" fill="#5E5470">Gold tables only</text>
+<text x="580" y="238" text-anchor="middle" font-size="12" fill="#5E5470">row, time, scan limits</text>
+<rect x="760" y="176" width="184" height="80" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="852" y="212" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">BioGuardia Gold</text>
+<text x="852" y="230" text-anchor="middle" font-size="12" fill="#5E5470">on Trino, synthetic</text>
+<rect x="264" y="304" width="184" height="56" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="356" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">Audit log</text>
+<text x="356" y="346" text-anchor="middle" font-size="12" fill="#5E5470">one line per call</text>
+<rect x="496" y="24" width="168" height="64" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="580" y="52" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">Metric definitions</text>
+<text x="580" y="70" text-anchor="middle" font-size="12" fill="#5E5470">the platform's dbt</text>
+<rect x="760" y="304" width="184" height="56" rx="6" fill="#FFFFFF" stroke="#C9B6F0" stroke-width="1"/>
+<text x="852" y="328" text-anchor="middle" font-size="15" font-weight="600" fill="#241A3D">Sample</text>
+<text x="852" y="346" text-anchor="middle" font-size="12" fill="#5E5470">DuckDB, make demo</text>
+<g font-size="12" fill="#5E5470">
+<line x1="24" y1="420" x2="56" y2="420" stroke="#5E5470" stroke-width="1.4"/><text x="64" y="424">on the platform</text>
+<line x1="176" y1="420" x2="208" y2="420" stroke="#5E5470" stroke-width="1.4" stroke-dasharray="5,4"/><text x="216" y="424">in the demo, without the platform</text>
+</g>
+</svg>
