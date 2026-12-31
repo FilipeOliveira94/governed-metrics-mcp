@@ -47,6 +47,15 @@ Python 3.13 with uv. Official MCP Python SDK 2.x (`MCPServer`), transport stdio.
 
 Tests that need the ODP Compose stack are marked `integration` and run by hand, never in CI.
 
+## Planning
+
+When writing an issue or a plan:
+
+- When the issue settles pieces that parallel issues share, list each file those issues will edit.
+- When the acceptance says "every call", name the layer where a call starts, so that the docs promise no more than the MCP SDK lets the server see.
+- When the work takes a date or a flag from another project's table, say when that table is written relative to the data it describes.
+- Before sorting metrics by when their data arrives, read in ODP's docs when each mart's rows arrive.
+
 ## Agent workflow
 
 Language, size and risk, review gates and model policy: `~/.agents/claude/workflow.md` (repo `FilipeOliveira94/agent-config`).
@@ -56,7 +65,7 @@ Language, size and risk, review gates and model policy: `~/.agents/claude/workfl
 - **Framework:** epics
 - **ID prefix:** GMM
 - **Hi areas:** query-policy, published-numbers, personal-data, secrets, agent-ci
-- **Hi risk here:** `query-policy`: a path around the allowlist or limits. `published-numbers`: metric results, expected answers or published accuracy. `personal-data`: a person's data in a result or log. `secrets`: the Trino password and certificate, and LLM API keys. `agent-ci`: agent rules, review gates, CI workflows.
+- **Hi risk here:** `query-policy`: a path around the allowlist or limits. `published-numbers`: metric results, expected answers or published accuracy (editing expected answers is Hi even when only tests change). `personal-data`: a person's data in a result or log. `secrets`: the Trino password and certificate, and LLM API keys. `agent-ci`: agent rules, review gates, CI workflows.
 - **Epics:** `metric-tools`, `query-policy`, `live-state`, `evals`
 - **Extra reviewers:** none
 - **Skip review:** none
