@@ -37,8 +37,8 @@ A throwaway script outside the repo is the cheap way to try many requests.
 
 Take each class the change touches and try the cases its tests do not have. Write the result you expect before you look.
 
-- **Around the policy:** SQL in any argument, a name off the allowlist, a non-Gold relation, a dimension about a person, a request without a time range or past the limits, on every query path. A name allowed because the same SQL defines it also gets a case that uses it outside that scope, which must be refused.
-- **Refusals:** apply the change a refusal suggests, exactly as worded, and check that the policy accepts it.
+- **Around the policy:** SQL in any argument, a name off the allowlist, a non-Gold relation, a dimension about a person, a request without a time range or past the limits, on every query path. A check that allows a name because the same SQL defines it has a test that uses the name outside that scope and expects a refusal.
+- **Refusals:** a refusal that suggests a change has a test that applies it, exactly as worded, and checks that the policy accepts it.
 - **Audit log and errors:** plant a name off the allowlist, a filter value and a secret-like string, then look for them in the log and on stderr.
 - **Numbers and dates:** before you accept a comparison on real data, check that a wrong implementation would give another result on that data (an average of rates against a pooled rate, one day more or less). Try missing and stale days, a period with no data, and a build in progress.
 - **Tool descriptions:** read each new sentence against every kind of metric: sum, ratio, average, distinct count, stock.
