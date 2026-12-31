@@ -21,6 +21,12 @@ Unscheduled work, no milestone, by type.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [GMM-45](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/45) | The harness can record less than a run cost | evals | fix | - | Med/- | Sm/- | Planned |
 
+### Infrastructure
+
+| ID | Title | Epic | Type | Milestone | Expected/Seen Risk | Expected/Seen Size | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [GMM-48](https://github.com/FilipeOliveira94/governed-metrics-mcp/issues/48) | Add a verify skill and apply the 2026-12-31 lessons | evals | infrastructure | - | Hi/- | Sm/- | Planned |
+
 ## Delivered
 
 One table per closed milestone, newest first.
