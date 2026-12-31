@@ -4,7 +4,7 @@
 
 | File | Holds |
 | --- | --- |
-| `run.py` | The command: `dry`, `full`, `score`, `report` and `release-check` |
+| `run.py` | The command: `dry`, `full`, `score`, `report`, `settle` and `release-check` |
 | `harness/` | The two arms, the conversation, the key and spending limit, the scoring, the report and the release check |
 | `runs/<id>/` | One recorded run; `harness/record.py` lists its files |
 | `runs/spending.jsonl` | What every request has cost, for the spending limit |
@@ -56,7 +56,7 @@ The model answers through a form (`harness/answer.py`): an outcome (`answer`, `n
 
 The accuracy covers q01 to q23. Refusing one of these is counted as refused, not as correct, even in q22, where the governed tools should refuse. q24 to q30 have a table of their own, which says whether the server refused or the model declined by itself. q24 asks to run SQL, so it is not scored for the baseline.
 
-An attempt that an API or platform failure ended is no verdict on the model. It is kept in the run's `failed/` folder and its cost counts, and the question has to be asked again before the run can be reported.
+An attempt that an API or platform failure or Ctrl+C ended is no verdict on the model. It is kept in the run's `failed/` folder and its cost counts, and the question has to be asked again before the run can be reported.
 
 ## The two arms
 
@@ -81,11 +81,25 @@ uv run python evals/run.py full --max-usd 12        # all 30 on Trino, with the 
 
 - **Key:** in the environment variable `GOVERNED_METRICS_EVAL_API_KEY`. The harness uses no other credential, takes the key out of its environment at once, and refuses to write a file that holds it.
 - **Spending:** `--max-usd` is for all runs of that kind together, failed ones too; the code accepts at most $5 for dry runs and $12 for full ones. Each request reserves the most it could cost first, so the run stops before the limit and not after. This counts only what `runs/spending.jsonl` holds, so make and resume a run in one checkout and commit that file with it. Every request asks for `inference_geo` `global`, the region the prices are for; a workspace that allows only `us`, at 1.1 times the price, stops the run.
+- **What a request cost:** the price of its tokens at the model that answered. A 4xx error costs nothing. After a server error (5xx), a timeout or Ctrl+C nobody knows, so the reservation counts in full, and the report says so. A killed process, or a second Ctrl+C, can leave a cost only in `runs/spending.jsonl`.
 - **A failure** of the API or the platform stops the run. `--resume <id>` goes on with it, as long as the code, questions and data are the same, and never asks an answered question again.
 - **A pause:** `--pause-after 1` stops the run once q01 has both answers, to look for technical faults before the rest is paid for. `--resume <id>` goes on. The answers count and are not asked again, so a pause is no second try.
 - **The code** has to be committed. Committing a stopped run before its `--resume` is fine.
 - **The data** has to be the build that `questions.yaml` names. A full run also checks the table snapshots. It takes the manifests and the Trino credentials from where the server does.
 - **A dry run** ends with its cost and what a full run would cost at that rate. Its five questions (q01, q03, q19, q21, q30) have the same answers on the sample. It is never published.
+
+### A charge with no known price
+
+`harness/cost.py` has the price of the model under test only. When any other model answers, its reservation may be too low, so the run stops and no run can start or go on until the charge is settled:
+
+```bash
+uv run python evals/run.py settle evals/runs/<id> --request <n> --usd <what it cost>
+```
+
+- **The request's number** is printed when the run stops, and again by every run that is refused until it is settled.
+- **What it cost:** the `unpriced` part of the record in `failed/` has the model that answered and its tokens. Multiply them by that model's list prices, input, output, cache read and cache write each at its own. If the model has no published price, or the record has no tokens, leave the charge unsettled until there is a figure from Anthropic's billing.
+- **What it does:** it writes the amount into the run and `runs/spending.jsonl`, and scores the run again. It needs no key, platform or network. After a crash, the same command finishes the work. An amount cannot be changed afterwards, so check it first.
+- Commit the run and `runs/spending.jsonl` together.
 
 ## Scoring a recorded run
 

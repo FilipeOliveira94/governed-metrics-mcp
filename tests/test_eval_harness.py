@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import shutil
+import signal
 from decimal import Decimal
 
 import httpx2
@@ -16,6 +18,7 @@ import trino
 from fixtures.eval_runs import right
 from fixtures.model_standin import MODEL, Model, fails, says, text, thinks, uses
 from fixtures.trino_standin import PASSWORD, Poll, trino_standin, write_credentials
+from harness import cost as pricing
 from harness import data, record, runner
 from harness.api import Api
 from harness.arms import (
@@ -28,6 +31,7 @@ from harness.arms import (
     gold_only,
 )
 from harness.conversation import converse, tools_of
+from harness.cost import Price
 from harness.data import _trino_mistake, sample_arms
 from harness.prompt import submit_tool, system_prompt
 from harness.record import Arm, Call, Ended, RunError, load_run
@@ -379,11 +383,55 @@ def test_a_conversation_has_a_last_request(tmp_path) -> None:
     assert (found.ended, len(model.requests)) == (Ended.LIMIT, 20)
 
 
-def test_another_model_stops_the_run(tmp_path) -> None:
+def test_another_model_is_charged_at_its_own_rate(tmp_path, monkeypatch) -> None:
+    model = "mock-priced-model"
+    price = Price(Decimal(0), Decimal(100), Decimal(0), Decimal(0))
+    monkeypatch.setattr(pricing, "PRICES", {**pricing.PRICES, model: price})
     with pytest.raises(RunError, match="another model"):
-        _converse(tmp_path, Model([says(REFUSE, model="claude-haiku-5-5")]))
-    # It is paid for all the same.
-    assert _spent(tmp_path) == Decimal("0.003")
+        asyncio.run(_ask_once(tmp_path, Model([says(REFUSE, model=model)])))
+    assert _spent(tmp_path) == Decimal("0.01")
+
+
+async def _ask_once(tmp_path, model: Model, kind: str = "dry"):
+    with Spending(tmp_path / "spending.jsonl", kind, "r", Decimal(5)) as spending:
+        api = Api(KEY, spending, model, _no_wait)
+        try:
+            return await api.ask("system", [], [{"role": "user", "content": "question"}])
+        finally:
+            await api.close()
+
+
+def _journal(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def test_an_unpriced_model_blocks_other_paid_calls(tmp_path) -> None:
+    model = Model([says(REFUSE, model="mock-unpriced-model")])
+    with pytest.raises(RunError, match="unpriced"):
+        asyncio.run(_ask_once(tmp_path, model))
+    reserved, unknown = _journal(tmp_path / "spending.jsonl")
+    assert unknown == {"event": "unknown_charge", "request": reserved["request"]}
+    assert _spent(tmp_path) == Decimal(reserved["usd"])
+    for kind in ("dry", "full"):
+        with pytest.raises(RunError, match="settle"):
+            asyncio.run(_ask_once(tmp_path, model, kind))
+    assert len(model.requests) == 1
+
+
+@pytest.mark.parametrize("status", [500, 504, 529, 429])
+def test_http_retry_accounting(tmp_path, status) -> None:
+    model = Model([fails(status), says(REFUSE)])
+    asyncio.run(_ask_once(tmp_path, model))
+    entries = _journal(tmp_path / "spending.jsonl")
+    assert len(model.requests) == 2
+    assert [entry["event"] for entry in entries] == (
+        ["reserved", "settled", "reserved", "settled"]
+        if status == 429
+        else ["reserved", "reserved", "settled"]
+    )
+    assert _spent(tmp_path) == (
+        Decimal("0.003") if status == 429 else Decimal(entries[0]["usd"]) + Decimal("0.003")
+    )
 
 
 def test_an_api_error_is_recorded_without_its_text(tmp_path) -> None:
@@ -451,8 +499,11 @@ def test_the_cost_of_a_request_is_what_it_used(tmp_path) -> None:
 
 def test_a_request_with_an_unknown_end_counts_in_full(tmp_path) -> None:
     _converse(tmp_path, Model([fails(529), httpx2.ReadTimeout("slow"), says(REFUSE)]))
-    # The error answer is free, the timeout is not known, and the last one cost 0.003.
-    assert Decimal("0.16") < _spent(tmp_path) - Decimal("0.003") < Decimal("0.25")
+    entries = _journal(tmp_path / "spending.jsonl")
+    assert [entry["event"] for entry in entries] == ["reserved"] * 3 + ["settled"]
+    # Both the server error and the timeout have unknown billing.
+    held = sum(Decimal(entry["usd"]) for entry in entries[:2])
+    assert _spent(tmp_path) == held + Decimal("0.003")
 
 
 def test_a_request_that_was_never_sent_costs_nothing(tmp_path) -> None:
@@ -565,6 +616,150 @@ def test_a_run_goes_on_where_it_stopped(tmp_path, monkeypatch, capsys) -> None:
     assert len(model.requests) == 11
     assert all(file.read_bytes() == content for file, content in before.items())
     assert json.loads((path / "scores.json").read_text())["failed_attempts"] == 1
+
+
+def test_an_unpriced_run_goes_on_once_it_is_settled(tmp_path, monkeypatch, capsys) -> None:
+    model = Model([fails(504), says(REFUSE, model="mock-unpriced-model"), _knows], again=True)
+    assert _run(tmp_path, monkeypatch, model) == 1
+    runs = tmp_path / "runs"
+    [path] = [file.parent for file in runs.glob("*/run.json")]
+    assert f"request 2 of {path.name} has an unknown charge" in capsys.readouterr().out
+    kept, reserved, _ = _journal(runs / "spending.jsonl")
+    [failed] = load_run(path).failed
+    assert failed.unpriced.model == "mock-unpriced-model"
+    assert (failed.unpriced.request, failed.unpriced.usage.input_tokens) == (2, 1_000)
+    assert failed.unpriced.reserved_usd == Decimal(reserved["usd"])
+    # The two are told apart: only the server error's reservation stays for good.
+    assert failed.retained_usd == Decimal(kept["usd"])
+    sheet = score_sheet(load_run(path))
+    assert sheet["unpriced_charge"] is True
+    assert Decimal(sheet["cost_usd"]) == Decimal(kept["usd"]) + Decimal(reserved["usd"])
+    assert _run(tmp_path, monkeypatch, model, "--resume", path.name) == 1
+    assert "run.py settle" in capsys.readouterr().err
+    assert len(model.requests) == 2
+
+    assert cli.main(["settle", str(path), "--request", "2", "--usd", "0.6"], tmp_path) == 0
+    assert _run(tmp_path, monkeypatch, model, "--resume", path.name) == 0
+    sheet = json.loads((path / "scores.json").read_text())
+    assert "unpriced_charge" not in sheet
+    assert Decimal(sheet["cost_usd"]) == Decimal(kept["usd"]) + Decimal("0.630")
+    alone = shutil.copytree(path, tmp_path / "export" / path.name)
+    assert score_sheet(load_run(alone)) == sheet
+
+
+def test_an_unknown_charge_blocks_even_when_its_tokens_cannot_be_read(tmp_path) -> None:
+    broken = says(REFUSE, model="mock-unpriced-model", input_tokens=-1)
+    with pytest.raises(ValueError):
+        asyncio.run(_ask_once(tmp_path, Model([broken])))
+    assert [e["event"] for e in _journal(tmp_path / "spending.jsonl")] == [
+        "reserved",
+        "unknown_charge",
+    ]
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_a_record_that_holds_a_key_leaves_its_cost(
+    tmp_path, monkeypatch, capsys, interrupted
+) -> None:
+    key = "sk-ant-" + "api03-not-a-real-key"
+    last = ValueError("broken") if interrupted else says(text(key), stop="end_turn")
+    model = Model([fails(504), says(text(key), uses("run_sql", {})), last])
+    if interrupted:
+        ask = Api.ask
+
+        async def breaks(api, *args):
+            if len(model.requests) == 2:
+                raise ValueError("the first error")
+            return await ask(api, *args)
+
+        monkeypatch.setattr(Api, "ask", breaks)
+    assert _run(tmp_path, monkeypatch, model) == 1
+    # The error that stopped the run is the one that is shown.
+    assert ("the first error" if interrupted else "was not written") in capsys.readouterr().err
+    runs = tmp_path / "runs"
+    [path] = [file.parent for file in runs.glob("*/run.json")]
+    [failed] = load_run(path).failed
+    assert (failed.requests, failed.steps) == ([], [])
+    assert not load_run(path).transcripts
+    booked = {e["request"]: Decimal(e["usd"]) for e in _journal(runs / "spending.jsonl")}
+    assert _total(path) == sum(booked.values()) == failed.booked_usd
+    assert failed.retained_usd == booked[1]
+    assert not any(key in file.read_text() for file in runs.rglob("*") if file.is_file())
+
+
+def _total(path) -> Decimal:
+    return Decimal(json.loads((path / "scores.json").read_text())["cost_usd"])
+
+
+@pytest.mark.parametrize("error", [asyncio.CancelledError, RunError, ValueError])
+def test_an_interrupted_conversation_keeps_its_cost(tmp_path, monkeypatch, error) -> None:
+    ask = Api.ask
+    calls = 0
+
+    async def interrupt(api, *args):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise error("private diagnostic")
+        return await ask(api, *args)
+
+    monkeypatch.setattr(Api, "ask", interrupt)
+    model = Model([fails(504), says(uses("submit_answer", {}))])
+    if error is asyncio.CancelledError:
+        with pytest.raises(asyncio.CancelledError):
+            _run(tmp_path, monkeypatch, model)
+    else:
+        assert _run(tmp_path, monkeypatch, model) == 1
+    runs = tmp_path / "runs"
+    [path] = [file.parent for file in runs.glob("*/run.json")]
+    [failed] = load_run(path).failed
+    assert failed.ended == Ended.ERROR
+    assert len(failed.requests) == len(failed.steps) == 1
+    assert "private diagnostic" not in failed.model_dump_json()
+
+    def check_total():
+        entries = _journal(runs / "spending.jsonl")
+        booked = {entry["request"]: Decimal(entry["usd"]) for entry in entries if "usd" in entry}
+        score = json.loads((path / "scores.json").read_text())
+        assert Decimal(score["cost_usd"]) == sum(booked.values())
+        return booked
+
+    assert len(check_total()) == 2
+    assert _run(tmp_path, monkeypatch, Model([_knows], again=True), "--resume", path.name) == 0
+    assert len(check_total()) == 12
+    assert len(load_run(path).failed) == 1
+
+
+class _Interrupts(Model):
+    """Ctrl+C once the request is sent and no answer has come."""
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        await request.aread()
+        self.requests.append(request)
+        signal.raise_signal(signal.SIGINT)
+        await asyncio.sleep(5)
+        raise AssertionError("the request was not cancelled")
+
+
+def test_ctrl_c_during_a_request_keeps_its_reservation(tmp_path, monkeypatch, capsys) -> None:
+    model = _Interrupts([])
+    # A shell starts its background jobs with Ctrl+C ignored, and Python then leaves it so.
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        assert _run(tmp_path, monkeypatch, model) == 1
+    finally:
+        signal.signal(signal.SIGINT, before)
+    assert "stopped by hand" in capsys.readouterr().err
+    runs = tmp_path / "runs"
+    [path] = [file.parent for file in runs.glob("*/run.json")]
+    [reserved] = _journal(runs / "spending.jsonl")
+    assert (len(model.requests), reserved["event"]) == (1, "reserved")
+    [failed] = load_run(path).failed
+    assert (failed.ended, failed.requests) == (Ended.ERROR, [])
+    assert failed.retained_usd == Decimal(reserved["usd"])
+    sheet = json.loads((path / "scores.json").read_text())
+    assert Decimal(sheet["cost_usd"]) == Decimal(reserved["usd"])
+    assert _run(tmp_path, monkeypatch, Model([_knows], again=True), "--resume", path.name) == 0
 
 
 def test_a_run_can_pause_after_its_first_question(tmp_path, monkeypatch, capsys) -> None:

@@ -13,7 +13,8 @@ import anthropic
 import httpx2
 from anthropic.types import Message
 
-from harness.cost import PRICES, Usage, cost_usd
+from harness import cost
+from harness.cost import Usage
 from harness.record import RunError
 from harness.spending import Spending
 
@@ -87,9 +88,9 @@ class Api:
             try:
                 message = await self._client.messages.create(**request)
             except anthropic.APIStatusError as exc:
-                # An error response is not billed. After a timeout nobody knows, so the
-                # reservation stays.
-                self._spending.settle(number, Decimal(0))
+                # Billing for a server error is unknown, as it is after a timeout.
+                if 400 <= exc.status_code < 500:
+                    self._spending.settle(number, Decimal(0))
                 again = exc.status_code in (408, 409, 429) or exc.status_code >= 500
                 failure, asked = _described(exc), exc.response.headers.get("retry-after", "")
             except anthropic.APIConnectionError as exc:
@@ -99,8 +100,13 @@ class Api:
             except anthropic.APIError as exc:
                 again, failure, asked = False, _described(exc), ""
             else:
+                if message.model not in cost.PRICES:
+                    # First, so that tokens that cannot be read do not lift the block.
+                    unpriced = self._spending.mark_unpriced(number, message.model)
+                    unpriced.usage = _usage(message)
+                    raise RunError(f"asked for {MODEL}, and an unpriced model answered")
                 usage = _usage(message)
-                self._spending.settle(number, cost_usd(MODEL, usage))
+                self._spending.settle(number, cost.cost_usd(message.model, usage))
                 if message.model != MODEL:
                     raise RunError(f"asked for {MODEL}, and another model answered")
                 return message, usage
@@ -126,7 +132,7 @@ def _described(error: anthropic.APIError) -> str:
 
 def _most_it_can_cost(request: dict[str, Any]) -> Decimal:
     """No token is shorter than a byte, and a cache write is the most an input token can cost."""
-    price = PRICES[MODEL]
+    price = cost.PRICES[MODEL]
     size = len(json.dumps(request, ensure_ascii=False).encode()) + _HIDDEN_INPUT_TOKENS
     dearest = max(price.input, price.cache_write, price.cache_read)
     return (size * dearest + MAX_OUTPUT_TOKENS * price.output) / 1_000_000

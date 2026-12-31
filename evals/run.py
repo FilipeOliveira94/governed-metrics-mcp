@@ -1,9 +1,10 @@
-"""Ask the questions, score a recorded run, write its report, or check a release.
+"""Ask the questions, score a recorded run, write its report, settle a charge or check a release.
 
 uv run python evals/run.py dry --max-usd 5          # 5 questions on the sample; needs a key
 uv run python evals/run.py full --max-usd 12        # every question on Trino; needs a key
 uv run python evals/run.py score evals/runs/<id>    # writes scores.json into the run
 uv run python evals/run.py report evals/runs/<id>   # writes evals/reports/<id>.md
+uv run python evals/run.py settle evals/runs/<id> --request 7 --usd 0.012   # an unknown charge
 uv run python evals/run.py release-check            # fails if the newest full run is lower
 
 The key comes from GOVERNED_METRICS_EVAL_API_KEY and from nowhere else.
@@ -24,6 +25,7 @@ from harness.record import RunError, load_run, redacted, write_json, write_text
 from harness.release import release_check
 from harness.report import report
 from harness.results import load_reasons, score_sheet
+from harness.settle import settle
 
 EVALS = pathlib.Path(__file__).parent
 
@@ -64,6 +66,10 @@ def _parser() -> argparse.ArgumentParser:
         )
     for name in ("score", "report"):
         commands.add_parser(name).add_argument("run", type=pathlib.Path, help="the run's folder")
+    command = commands.add_parser("settle")
+    command.add_argument("run", type=pathlib.Path, help="the run's folder")
+    command.add_argument("--request", type=_count, required=True, help="its number")
+    command.add_argument("--usd", type=_usd, required=True, help="what the request did cost")
     commands.add_parser("release-check")
     return parser
 
@@ -109,6 +115,11 @@ def _read(options: argparse.Namespace, evals: pathlib.Path) -> int:
     return 0
 
 
+def _settle(options: argparse.Namespace, evals: pathlib.Path) -> int:
+    print(settle(options.run, options.request, options.usd))
+    return 0
+
+
 def _release_check(options: argparse.Namespace, evals: pathlib.Path) -> int:
     """Needs no key, platform or network either."""
     lines, problems = release_check(evals / "runs", qs.load(evals / "questions.yaml"))
@@ -124,6 +135,7 @@ _COMMANDS = {
     "full": _ask,
     "score": _read,
     "report": _read,
+    "settle": _settle,
     "release-check": _release_check,
 }
 

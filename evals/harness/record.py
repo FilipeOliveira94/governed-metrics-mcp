@@ -3,7 +3,7 @@
     run.json                          what ran: model, effort, date, question set, build, code
     questions.yaml                    the question set as it was
     transcripts/<question>.<arm>.json one conversation: requests with tokens, and each step
-    failed/<question>.<arm>.<n>.json  attempts an API or platform failure ended; they cost money too
+    failed/<question>.<arm>.<n>.json  attempts a failure or Ctrl+C ended; they cost money too
     scores.json                       written by `run.py score`, from the files above
 
 A file holds only the fields named here.
@@ -17,11 +17,12 @@ import os
 import pathlib
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
-from typing import IO, Any, Literal
+from typing import IO, Annotated, Any, Literal
 
 import yaml
-from pydantic import AwareDatetime, BaseModel, ConfigDict, ValidationError, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from harness.answer import Submission
 from harness.cost import Usage
@@ -79,6 +80,21 @@ class Call(BaseModel):
     rule: str | None = None
 
 
+Usd = Annotated[Decimal, Field(ge=0)]
+
+
+class Unpriced(BaseModel):
+    """The answer of a model without a price. `run.py settle` fills in `actual_usd`."""
+
+    model_config = _FORM
+    request: int
+    model: str
+    # None if the answer had none that could be read.
+    usage: Usage | None = None
+    reserved_usd: Usd
+    actual_usd: Usd | None = None
+
+
 class Transcript(BaseModel):
     model_config = _FORM
     question: str
@@ -88,6 +104,18 @@ class Transcript(BaseModel):
     error: str | None = None
     requests: list[Request]
     steps: list[Text | Call]
+    # What `spending.jsonl` held for it when it ended. Old runs have only token counts.
+    booked_usd: Usd | None = None
+    # The part of it that is only reserved, because nobody knows whether the request was billed.
+    retained_usd: Usd = Decimal(0)
+    unpriced: Unpriced | None = None
+
+    @property
+    def cost_usd(self) -> Decimal | None:
+        """None for an old run. An unknown charge counts as reserved until it is settled."""
+        if self.booked_usd is None or self.unpriced is None or self.unpriced.actual_usd is None:
+            return self.booked_usd
+        return self.booked_usd - self.unpriced.reserved_usd + self.unpriced.actual_usd
 
     @property
     def submission(self) -> Submission | None:
@@ -108,6 +136,8 @@ class Transcript(BaseModel):
     def _ending_fits(self) -> Transcript:
         if (self.ended is Ended.SUBMITTED) != (self.submission is not None):
             raise ValueError(f"ended as {self.ended}, which does not fit its submission")
+        if self.unpriced and self.booked_usd is None:
+            raise ValueError("an unknown charge without a booked cost")
         return self
 
 

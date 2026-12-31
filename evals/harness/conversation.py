@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
@@ -23,24 +25,38 @@ def tools_of(arm: Arm) -> list[dict[str, Any]]:
 
 
 async def converse(
-    api: Api, arm: Arm, name: ArmName, system: str, question_id: str, question: str
+    api: Api,
+    arm: Arm,
+    name: ArmName,
+    system: str,
+    question_id: str,
+    question: str,
+    on_interrupt: Callable[[Transcript], None] | None = None,
 ) -> Transcript:
     """The recorded conversation. It ends as `error`, with the reason, on a failure that is not
-    the model's, or when the next request could pass the spending limit."""
+    the model's, or when the next request could pass the spending limit. `on_interrupt` gets what
+    there is when anything else ends it, Ctrl+C included, before that error goes on."""
     requests: list[Request] = []
     steps: list[Text | Call] = []
-    ended, error = Ended.LIMIT, None
+
+    def result(ended: Ended, error: str | None = None) -> Transcript:
+        return Transcript(
+            question=question_id, arm=name, ended=ended, error=error, requests=requests, steps=steps
+        )
+
     try:
         ended = await _exchange(api, arm, system, question, requests, steps)
     except ApiFailure as exc:
-        ended, error = Ended.ERROR, f"API: {exc}"
+        return result(Ended.ERROR, f"API: {exc}")
     except PlatformFailure as exc:
-        ended, error = Ended.ERROR, f"platform: {exc}"
+        return result(Ended.ERROR, f"platform: {exc}")
     except SpendingLimit:
-        ended, error = Ended.ERROR, "the spending limit"
-    return Transcript(
-        question=question_id, arm=name, ended=ended, error=error, requests=requests, steps=steps
-    )
+        return result(Ended.ERROR, "the spending limit")
+    except (asyncio.CancelledError, KeyboardInterrupt, Exception):
+        if on_interrupt is not None:
+            on_interrupt(result(Ended.ERROR, "conversation interrupted"))
+        raise
+    return result(ended)
 
 
 async def _exchange(
