@@ -70,5 +70,6 @@ Language, size and risk, review gates and model policy: `~/.agents/claude/workfl
 - **Extra reviewers:** none
 - **Skip review:** none
 - **Model exceptions:** none
+- **OpenAI project access:** approved
 - **Actions minutes:** public (free)
 - **Shared resources:** the Open Data Platform Compose stack (one checkout at a time)
