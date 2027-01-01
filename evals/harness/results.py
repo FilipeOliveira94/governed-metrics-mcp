@@ -55,7 +55,14 @@ def usage(transcripts: Sequence[Transcript]) -> Usage:
 
 
 def cost(run: Run, transcripts: Sequence[Transcript]) -> Decimal:
-    return cost_usd(run.info.model, usage(transcripts))
+    """From the run's own files alone. An old run has no booked cost, only its tokens."""
+    booked = [t.cost_usd for t in transcripts if t.cost_usd is not None]
+    old = [t for t in transcripts if t.cost_usd is None]
+    return sum(booked, cost_usd(run.info.model, usage(old)) if old else Decimal(0))
+
+
+def has_unpriced_charge(run: Run) -> bool:
+    return any(t.unpriced and t.unpriced.actual_usd is None for t in run.failed)
 
 
 def score_sheet(run: Run) -> dict[str, Any]:
@@ -81,6 +88,7 @@ def score_sheet(run: Run) -> dict[str, Any]:
         "failed_attempts": len(run.failed),
         "usage": usage(everything).model_dump(),
         "cost_usd": str(cost(run, everything)),
+        **({"unpriced_charge": True} if has_unpriced_charge(run) else {}),
     }
 
 

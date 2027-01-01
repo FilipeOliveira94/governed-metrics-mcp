@@ -13,7 +13,7 @@ import pathlib
 import subprocess
 import tempfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractAsyncContextManager, suppress
 from decimal import Decimal
 from typing import Any, Literal
 
@@ -33,6 +33,7 @@ from harness.record import (
     Run,
     RunError,
     RunInfo,
+    Transcript,
     incomplete,
     load_run,
     transcript_file,
@@ -83,21 +84,27 @@ async def make_run(
             if info.uncommitted_changes:
                 raise RunError("commit first: a run records the code that made it")
             with Spending(runs / SPENDING_FILE, kind, resume or info.id, limit) as spending:
+                spending.require_settled()
                 path = _start(runs, info, questions, resume)
                 api = connect(spending)
                 try:
-                    await _ask_all(api, arms, system, data, path, say, pause_after)
+                    await _ask_all(api, spending, arms, system, data, path, say, pause_after)
                 finally:
-                    await api.close()
-                    say(f"{kind} runs have cost {spending.spent:.4f} USD of {limit} so far")
-                    # Also when the run stopped: CI scores every run that is committed.
-                    run = load_run(path)
-                    write_json(path / "scores.json", score_sheet(run))
+                    try:
+                        await api.close()
+                    finally:
+                        # Also when the run stopped: CI scores every run that is committed.
+                        run = load_run(path)
+                        write_json(path / "scores.json", score_sheet(run))
+                        say(f"{kind} runs have cost {spending.spent:.4f} USD of {limit} so far")
+                        if problem := spending.unknown_charge:
+                            say(f"{problem}, which counts as reserved until it is settled")
     return run
 
 
 async def _ask_all(
     api: Api,
+    spending: Spending,
     arms: Mapping[ArmName, Arm],
     system: str,
     data: Mapping[str, Any],
@@ -110,19 +117,67 @@ async def _ask_all(
     for question, name in _order(recorded.info.questions[:pause_after]):
         if (question, name) in recorded.transcripts:
             continue
-        found = await converse(api, arms[name], name, system, question, texts[question])
+        found = await _ask_one(
+            api, spending, arms[name], name, system, question, texts[question], path
+        )
+        _save(path, found)
         if found.ended is Ended.ERROR:
-            write_json(_failed_file(path, question, name), found)
             raise Stopped(
                 f"stopped at {question} {name}: {found.error}. Go on with --resume {path.name}"
             )
-        write_json(transcript_file(path, question, name), found)
         say(f"{question} {name}: {found.ended}, {len(found.requests)} requests")
     if pause_after is not None and incomplete(load_run(path)):
         questions = "question" if pause_after == 1 else "questions"
         raise Stopped(
             f"paused after {pause_after} {questions}, as asked. Go on with --resume {path.name}"
         )
+
+
+async def _ask_one(
+    api: Api,
+    spending: Spending,
+    arm: Arm,
+    name: ArmName,
+    system: str,
+    question: str,
+    text: str,
+    path: pathlib.Path,
+) -> Transcript:
+    """The conversation with its cost. An interrupted one is saved here, and its error goes on."""
+    spent, retained = spending.spent, spending.retained
+
+    def account(transcript: Transcript) -> None:
+        transcript.booked_usd = spending.spent - spent
+        transcript.retained_usd = spending.retained - retained
+        transcript.unpriced = spending.unpriced
+
+    def interrupted(transcript: Transcript) -> None:
+        account(transcript)
+        # What stopped the conversation matters more than a refused record, whose cost is saved.
+        with suppress(RunError):
+            _save(path, transcript)
+
+    found = await converse(api, arm, name, system, question, text, interrupted)
+    account(found)
+    return found
+
+
+def _save(run: pathlib.Path, found: Transcript) -> None:
+    """Writes the record. When it holds a secret, its cost is written alone and the error goes on:
+    the money was spent all the same."""
+    failed = _failed_file(run, found.question, found.arm)
+    done = found.ended is not Ended.ERROR
+    try:
+        write_json(transcript_file(run, found.question, found.arm) if done else failed, found)
+    except RunError:
+        without = {
+            "ended": Ended.ERROR,
+            "error": "not recorded: it held something like an API key or a password",
+            "requests": [],
+            "steps": [],
+        }
+        write_json(failed, found.model_copy(update=without))
+        raise
 
 
 def _order(questions: Sequence[str]) -> Iterator[tuple[str, ArmName]]:

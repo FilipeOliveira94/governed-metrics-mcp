@@ -13,6 +13,7 @@ from harness.results import (
     Change,
     changes,
     cost,
+    has_unpriced_charge,
     publishing_problems,
     run_before,
     scores,
@@ -200,7 +201,25 @@ def _cost(run: Run) -> list[str]:
         "## Tokens and cost",
         _table(header, rows),
         f"At the prices of {PRICES_SOURCE}, read on {PRICES_READ_ON}.",
+        *_reservations(run, parts["Total"]),
     ]
+
+
+def _reservations(run: Run, transcripts: Sequence[Transcript]) -> list[str]:
+    """What the total holds that is not a known cost, and why the tokens do not add up to it."""
+    lines = []
+    if retained := sum(t.retained_usd for t in transcripts):
+        lines.append(
+            f"The total includes {retained:.2f} USD reserved for requests with an unknown cost,"
+            " such as after a server error, a timeout or an interruption. The table has no tokens"
+            " for them."
+        )
+    if has_unpriced_charge(run):
+        lines.append(
+            "The total includes a reservation for the answer of a model without a price."
+            " Its actual cost is unknown."
+        )
+    return lines
 
 
 def _side(question: Mapping[str, Any] | None, fields: Sequence[str]) -> list[str]:
